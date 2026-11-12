@@ -1,0 +1,34 @@
+# 本地内部值（扫描脚本读取，绝不入库）
+scripts/internal-patterns.local
+# 环境与凭据
+.env
+.env.*
+# 依赖与产物
+node_modules/
+frontend/.output/
+frontend/.nuxt/
+frontend/dist/
+build/bin/
+backend/bin/
+.gen-check/
+# 随包第三方二进制与字体（由 build/fetch-*.sh 按锁文件下载）
+build/third_party/
+backend/assets/fonts/*.otf
+backend/assets/fonts/*.ttf
+# 本地数据目录（开发运行）
+.tabtv-data/
+# 杂项
+.DS_Store
+*.log
+build/wailsjs/
+frontend/dist
+backend/.test-it.log
+backend/headless
+build/ffmpeg/out/
+
+# 打包产物（build/package.sh）与 wails 生成的校验文件
+build/dist/
+frontend/package.json.md5
+
+# 需求、设计与任务卡只留在本地，不进仓库
+docs/
