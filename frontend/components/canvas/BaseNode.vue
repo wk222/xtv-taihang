@@ -82,6 +82,9 @@ const SmartcutNodeBody = defineAsyncComponent(() => import("./nodes/SmartcutNode
 const VideoNodeBody = defineAsyncComponent(() => import("./nodes/VideoNodeBody.vue"));
 /** 【太行二开】付费闸门的「等待批准」状态层：任务在等批准时才渲染，按需加载（画布页首屏包体有上限）。 */
 const GateNodeOverlay = defineAsyncComponent(() => import("../taihang/GateNodeOverlay.vue"));
+/** 【太行二开】评审会节点的角标与失败原因：只有评审会节点才渲染，同样按需加载（画布页首屏包体有上限）。 */
+const CouncilNodeChip = defineAsyncComponent(() => import("../taihang/CouncilNodeChip.vue"));
+const CouncilFailedReason = defineAsyncComponent(() => import("../taihang/CouncilFailedReason.vue"));
 const SmartcutSourceBadge = defineAsyncComponent(() => import("./SmartcutSourceBadge.vue"));
 /**
  * 图片工具条的四个编辑器（docs/agent/imagetools IMGD-21，IMG-N-06）：**只能异步引入** —— 画布页首屏包体只剩约 5 KB 余量，
@@ -115,6 +118,8 @@ const canvas = useCanvasStore();
 const icons = { text: FileText, image: ImageIcon, video: Video, audio: AudioLines, script: ScrollText, group: Layers, style: Palette, effect: Sparkles, document: NotebookText, director: Clapperboard, smartcut: Scissors };
 const icon = computed(() => icons[props.data.nodeType as keyof typeof icons] ?? FileText);
 const generation = computed(() => props.data.generation);
+/** 【太行二开】评审会节点（文本节点 + 评审会模型）：节点上出评审角标，失败时写出评审记录里的真实原因。 */
+const councilNode = computed(() => props.data.nodeType === "text" && councilIsCouncilModel(props.data.params.model));
 
 /**
  * 手写文本节点（「尝试：自己编写内容」，2026-10-30 用户反馈）：卡片本身就是输入框，内容存 `params.text`。
@@ -795,7 +800,8 @@ const suggestionIcons: Record<string, Component> = {
       <!-- 拿不到进度时显示等了多久（「生成中 · 12 秒」），不再挂着「0%」 -->
       <div v-else-if="generationActive && generation" class="node-status-overlay"><span class="status-ring" /><strong>{{ progressLabel.head }}</strong><small v-if="progressLabel.detail" aria-hidden="true">{{ progressLabel.detail }}</small><button v-if="generation.id" type="button" title="取消生成" @click.stop="generationStore.cancel(id, generation.id)"><Square :size="13" />取消</button></div>
       <component :is="GateNodeOverlay" v-if="generation?.status === 'awaiting_approval'" :generation-id="generation.id" />
-      <div v-if="generation?.status === 'failed'" class="node-status-overlay failed"><strong>{{ generation.errorCode === 'cancelled' ? '已取消' : '生成失败' }}</strong><small>{{ generation.error }}</small><button v-if="generation.id" type="button" title="重试生成" @click.stop="generationStore.retry(id, generation.id)"><RefreshCw :size="13" />重试</button></div>
+      <component :is="CouncilNodeChip" v-if="councilNode && generation?.id" :generation-id="generation.id" :status="generation.status" />
+      <div v-if="generation?.status === 'failed'" class="node-status-overlay failed"><strong>{{ generation.errorCode === 'cancelled' ? '已取消' : '生成失败' }}</strong><small>{{ generation.error }}</small><component :is="CouncilFailedReason" v-if="councilNode && generation.id" :generation-id="generation.id" /><button v-if="generation.id" type="button" title="重试生成" @click.stop="generationStore.retry(id, generation.id)"><RefreshCw :size="13" />重试</button></div>
       <DirectorSourceBadge
         v-if="publishedNode"
         part="chip"

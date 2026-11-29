@@ -13,8 +13,11 @@ import {
 // 审批对话框由这里挂载（全站只有这一个）：有任务要审批时才下载，徽标本身不显示（0 个待批准）时它也要能打开
 // —— 例如受理时撞上「同内容在等批准」，直接弹出那个任务的审批。
 const GateApproveDialog = defineAsyncComponent(() => import("./GateApproveDialog.vue"));
+// 评审抽屉同理（全站只有这一个）：节点角标、失败提示、审批卡上的「查看评审过程」都是 `council.open(...)`，打开时才下载。
+const CouncilDrawer = defineAsyncComponent(() => import("./CouncilDrawer.vue"));
 
 const gate = useGateStore();
+const council = useCouncilStore();
 const count = computed(() => gate.pending.length);
 const summary = computed(() => gate.summary);
 
@@ -96,6 +99,7 @@ function review(generationId: string) {
     </section>
   </div>
   <GateApproveDialog v-if="gate.dialogId" />
+  <CouncilDrawer v-if="council.openTarget" />
 </template>
 
 <style scoped>
