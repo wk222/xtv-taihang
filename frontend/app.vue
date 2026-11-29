@@ -7,4 +7,6 @@
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
+  <!-- 【太行二开】付费闸门：待批准徽标 + 审批对话框（components/taihang）。整块按需加载，不进首屏包。 -->
+  <LazyTaihangGatePendingBadge />
 </template>

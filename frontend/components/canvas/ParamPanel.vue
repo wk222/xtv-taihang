@@ -23,6 +23,7 @@ import { canvasCameraMove, type MaterialPlazaType } from "~/utils/materialPlaza"
 import { applyVoiceSelection } from "~/utils/voice";
 import { generationQuantities, isVideoModeCode, nodeParamLayout, paramKey, upstreamDefaultOf } from "~/utils/paramLayout";
 import { DIRECTOR_NODE_TYPE, directorSuggestionKey, directorSuggestions, type DirectorSuggestion, type DirectorSuggestionKind } from "~/utils/directorCanvas";
+import { gateHandleAcceptError } from "~/utils/gateAccept"; // 【太行二开】付费闸门：受理时撞上「同内容进行中」
 
 // ⚠️ 这个类型从 **生成的新契约** 取，不用 `types/legacy` 里那份老契约的抄本：
 //    新契约才有 `group`（`main`/`format`/`advanced`），老契约是 `scope` —— 而参数
@@ -136,6 +137,8 @@ const operation = computed(() => {
 });
 const status = computed(() => props.data.generation?.status);
 const running = computed(() => status.value === "queued" || status.value === "running");
+// 【太行二开】等批准的任务不能再点生成：再点一次要么撞「同内容进行中」，要么叠出第二个待批准任务
+const awaitingApproval = computed(() => status.value === "awaiting_approval");
 const selectedVoiceId = computed(() => String(props.data.params.voiceId ?? props.data.params.voice ?? ""));
 const hasRequiredVoice = computed(() => props.data.nodeType !== "audio" || Boolean(selectedVoiceId.value));
 const canGenerate = computed(() => isGeneratorKind(nodeConfig.value?.kind) && Boolean(operation.value) && typeof props.data.params.model === "string" && Boolean(props.data.params.model) && hasRequiredVoice.value && referencesReady.value && !presetTextMissing.value);
@@ -663,6 +666,8 @@ async function generate() {
     await generation.generate(props.nodeId, request);
     canvas.scheduleSave();
   } catch (cause) {
+    // 【太行二开】同内容的任务已在等批准 / 生成中（40990）：不当失败报，引导去批准那一个
+    if (await gateHandleAcceptError(cause, message => ElMessage.warning(message))) return;
     ElMessage.error(cause instanceof Error ? cause.message : "生成失败");
   }
 }
@@ -837,7 +842,7 @@ onMounted(async () => {
       </div>
       <!-- 原「预计积分」角标的位置（TT-T-14 删除金额）：保留空占位把发送键推到右侧，布局不变 -->
       <span class="node-estimate" aria-hidden="true" />
-      <button class="node-generate" type="button" :disabled="!canGenerate || running" :title="generateHint" @click="generate">
+      <button class="node-generate" type="button" :disabled="!canGenerate || running || awaitingApproval" :title="awaitingApproval ? '正在等待批准：请先批准或取消这次生成' : generateHint" @click="generate">
         <LoaderCircle v-if="running" :size="17" class="spin" />
         <ArrowUp v-else :size="18" />
       </button>

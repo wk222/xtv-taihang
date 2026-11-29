@@ -80,6 +80,8 @@ const SmartcutNodeBody = defineAsyncComponent(() => import("./nodes/SmartcutNode
  * 不能进画布页首屏包。
  */
 const VideoNodeBody = defineAsyncComponent(() => import("./nodes/VideoNodeBody.vue"));
+/** 【太行二开】付费闸门的「等待批准」状态层：任务在等批准时才渲染，按需加载（画布页首屏包体有上限）。 */
+const GateNodeOverlay = defineAsyncComponent(() => import("../taihang/GateNodeOverlay.vue"));
 const SmartcutSourceBadge = defineAsyncComponent(() => import("./SmartcutSourceBadge.vue"));
 /**
  * 图片工具条的四个编辑器（docs/agent/imagetools IMGD-21，IMG-N-06）：**只能异步引入** —— 画布页首屏包体只剩约 5 KB 余量，
@@ -792,6 +794,7 @@ const suggestionIcons: Record<string, Component> = {
       </div>
       <!-- 拿不到进度时显示等了多久（「生成中 · 12 秒」），不再挂着「0%」 -->
       <div v-else-if="generationActive && generation" class="node-status-overlay"><span class="status-ring" /><strong>{{ progressLabel.head }}</strong><small v-if="progressLabel.detail" aria-hidden="true">{{ progressLabel.detail }}</small><button v-if="generation.id" type="button" title="取消生成" @click.stop="generationStore.cancel(id, generation.id)"><Square :size="13" />取消</button></div>
+      <component :is="GateNodeOverlay" v-if="generation?.status === 'awaiting_approval'" :generation-id="generation.id" />
       <div v-if="generation?.status === 'failed'" class="node-status-overlay failed"><strong>{{ generation.errorCode === 'cancelled' ? '已取消' : '生成失败' }}</strong><small>{{ generation.error }}</small><button v-if="generation.id" type="button" title="重试生成" @click.stop="generationStore.retry(id, generation.id)"><RefreshCw :size="13" />重试</button></div>
       <DirectorSourceBadge
         v-if="publishedNode"

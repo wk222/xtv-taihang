@@ -6,6 +6,14 @@ import { authorizedMediaRequest } from "~/utils/authorizedMedia";
 import { isTerminalStatus, pollExhausted } from "~/utils/asyncState";
 import { eventTarget, workspaceTopic } from "~/utils/realtime";
 
+// 【太行二开】付费闸门：「等待批准」状态词（与 utils/gate 的 GATE_AWAITING 同值）。
+// ⚠️ 这里不 import utils/gate 与 stores/gate：本文件在画布页首屏包里，闸门代码要按需加载（包体上限见 scripts/director-bundle-check.mjs）。
+const isAwaitingApproval = (status: string | undefined) => status === "awaiting_approval";
+/** 通知闸门 store 刷新待批准列表（动态引入；失败不影响生成流程）。 */
+function refreshGatePending() {
+  void import("~/stores/gate").then(module => module.useGateStore().refreshPending()).catch(() => undefined);
+}
+
 /**
  * 受理请求 —— **形状由新后端决定**（`generation/transport.create`）。
  *
@@ -182,11 +190,28 @@ export const useGenerationStore = defineStore("generation", () => {
     void poll(nodeId, id);
   }
 
+  // 【太行二开】同一个任务同一时刻只许有一条轮询：等待批准的任务被批准后要重新接上轮询（见 applyResponse），
+  // 它与事件对账、恢复、重试几条路径可能撞在一起，各起一条就是每秒几倍的请求。
+  const polling = new Set<string>();
+
   async function poll(nodeId: string, generationId: string) {
+    if (polling.has(generationId)) return;
+    polling.add(generationId);
+    try {
+      await pollLoop(nodeId, generationId);
+    } finally {
+      polling.delete(generationId);
+    }
+  }
+
+  async function pollLoop(nodeId: string, generationId: string) {
     for (let attempt = 0; attempt < 180 && active.has(generationId); attempt += 1) {
       const response = await useApi()<GenerationResponse>(`/generations/${generationId}`);
       await applyResponse(nodeId, response);
       if (isTerminalStatus(response.status)) return;
+      // 【太行二开】等待批准：任务在等人，不是在跑 —— 不轮询（否则每秒一次要问到过期，三分钟后还会误报「仍在处理」）。
+      // 仍留在 active 里：批准后的状态推送与 refresh() 对账认得它，applyResponse 会在它离开该状态时重新接上轮询。
+      if (isAwaitingApproval(response.status)) return;
       await new Promise(resolve => setTimeout(resolve, 1000));
     }
     if (active.has(generationId)) {
@@ -206,6 +231,8 @@ export const useGenerationStore = defineStore("generation", () => {
     //    读错的话节点上**永远拿不到 ID 与失败原因** —— 状态能变，
     //    但"为什么失败"是空的，用户只看到一个红叉。
     const generationId = response.id ?? response.generationId;
+    // 【太行二开】对账之前节点是不是在等批准：离开这个状态（被批准了）要重新接上轮询，见本函数末尾。
+    const wasAwaiting = isAwaitingApproval(canvas.nodes.find(node => node.id === nodeId)?.data.generation?.status);
     // ⚠️ 新后端的「已取消」是**独立终态**（不再是 failed + errorCode=cancelled）。节点上沿用本页点取消时的
     //    呈现（failed + errorCode=cancelled → 「已取消」）：照原样写 cancelled 的话节点既不显示已取消，
     //    这个任务也不会被当成落定 —— 在别处（任务中心）取消的任务在画布上一直挂着。
@@ -229,6 +256,10 @@ export const useGenerationStore = defineStore("generation", () => {
       if (generationId) active.delete(generationId);
       if (onCanvas) canvas.scheduleSave();
       }
+    // 【太行二开】等待批准：让徽标立刻知道（新受理的任务没有推送事件）；离开该状态时重新接上轮询 ——
+    // pollLoop 在等批准时已经收手，而批准之后的 queued / running 要有人盯到终态。
+    if (isAwaitingApproval(response.status)) refreshGatePending();
+    else if (wasAwaiting && generationId && active.has(generationId)) void poll(nodeId, generationId);
   }
 
   function watch(nodeId: string, generationId: string, status: string) {
@@ -325,6 +356,23 @@ export const useGenerationStore = defineStore("generation", () => {
     }
   }
 
+  /**
+   * 【太行二开】按任务号对一次账：批准 / 驳回落定之后，画布上的节点要立刻跟上。
+   * 没在跟踪的任务（不在本页的画布上）什么也不做 —— 打开它所在的画布时 `restore()` 会按库里的状态接上。
+   *
+   * ⚠️ 不走 `reconcile` 的单飞保护：批准刚提交，若恰有一次更早发出的对账在途，它读到的可能还是「等待批准」，
+   *    这时跳过本次的话没有任何东西会再来更新节点（等待批准期间不轮询，也没有推送）。多发一次请求是无害的。
+   */
+  async function refresh(generationId: string) {
+    const nodeId = active.get(generationId);
+    if (!nodeId) return;
+    try {
+      await applyResponse(nodeId, await useApi()<GenerationResponse>(`/generations/${generationId}`));
+    } catch {
+      // 对账失败不处置：之后的推送、重连对账与重新打开画布都会再对上。
+    }
+  }
+
   async function restore() {
     for (const node of canvas.nodes) await restoreNode(node);
     ensureRealtime();
@@ -348,7 +396,7 @@ export const useGenerationStore = defineStore("generation", () => {
         // 老画布数据里可能只有 url 没有 id，按 url 兜底。
         await applyOutput(node.id, { type: generation.outputType, url: generation.outputUrl });
       }
-    } else if (generation.id && ["queued", "running", "unknown"].includes(generation.status ?? "")) {
+    } else if (generation.id && ["queued", "running", "unknown", "awaiting_approval"].includes(generation.status ?? "")) {
       // ⚠️ `unknown` 是「轮询耗尽、仍在处理」—— 节点上写着「稍后刷新查看结果」，
       //    刷新之后却不再去查的话，这个节点就永远停在那句话上。
       active.set(generation.id, node.id);
@@ -438,6 +486,7 @@ export const useGenerationStore = defineStore("generation", () => {
     open,
     close,
     restore,
+    refresh, // 【太行二开】批准 / 驳回后对账（见上）
     // 发布到画布的导演台截图（DRT-17）：节点是当场建的，`restore()` 只在页面挂载时跑过一次 ——
     // 不对新节点单独 restore 的话，它们直到刷新都是空的，看着像发布失败（DRB-7）
     restoreNode

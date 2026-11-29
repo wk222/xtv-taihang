@@ -861,7 +861,9 @@ const GENERATION_STATUS_LABELS: Record<string, string> = {
   failed: "生成失败",
   cancelled: "已取消",
   // 轮询次数用完还没落定（asyncState.pollExhausted）：服务端多半还在跑，不是失败
-  unknown: "处理中"
+  unknown: "处理中",
+  // 【太行二开】付费闸门：已受理、已扣费，在等人批准后才会提交给上游（internal/gate）
+  awaiting_approval: "等待批准"
 };
 
 /**
