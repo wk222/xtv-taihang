@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   起一套「闸门浏览器冒烟」环境：假上游 + 无窗口后端 + 种子数据（+ 可选 Nuxt 开发服务器）。
 
@@ -6,9 +6,10 @@
   用于太行二开的浏览器端到端验证（M2 起）。全部进程在后台，日志与 PID 都在 -Root 下；
   脚本自己阻塞等就绪，调用方不要轮询。用完跑 smoke_gate_down.ps1 清理。
 
-  1. fakeupstream（OpenAI Video 兼容假上游，数提交次数：GET /_stats）
+  1. fakeupstream（OpenAI Video 兼容假上游，数提交次数：GET /_stats；另有 OpenAI Chat 兼容的评审会发言，剧本见 cmd/fakeupstream/chat.go）
   2. headless（与桌面版同一套启动编排，API 在 127.0.0.1:8180）
-  3. 种子：厂商 gatefake + 模型 gate_video（9:16 / 5 秒）+ 闸门单价 + 一个项目与一块画布（含一个视频节点）
+  3. 种子：厂商 gatefake + 模型 gate_video（9:16 / 5 秒）+ 闸门单价；厂商 chatfake + 文本模型 council_chat（评审会发言用，
+     council.model 指向它）；一个项目与一块画布（含两个视频节点）
   4. -Nuxt：nuxt dev 在 127.0.0.1:3000，/api 代理到 8180
 
   结果写到 <Root>\smoke.json（项目号、画布地址、各端口）。
@@ -24,6 +25,7 @@ param(
   [int]$ApiPort = 8180,
   [int]$WebPort = 3000,
   [int]$CompleteAfter = 3,
+  [int]$ChatDelayMs = 1500,   # 评审会每次发言前等多久：评审会很快就开完，不放慢的话浏览器看不到「评审中」
   [switch]$Nuxt,
   [switch]$FreshData,
   [switch]$NoBuild   # 跳过编译（默认每次都编译，见下）
@@ -101,7 +103,7 @@ function Api($method, $path, $body) {
 }
 
 Write-Step '启动假上游'
-$procFake = Start-Bg 'fake' (Join-Path $Bin 'fakeupstream.exe') @('-addr', "127.0.0.1:$FakePort", '-complete-after', $CompleteAfter) $Root
+$procFake = Start-Bg 'fake' (Join-Path $Bin 'fakeupstream.exe') @('-addr', "127.0.0.1:$FakePort", '-complete-after', $CompleteAfter, '-chat-delay', "$($ChatDelayMs)ms") $Root
 Wait-Http "http://127.0.0.1:$FakePort/_stats" 30 '假上游' $procFake
 
 Write-Step '启动无窗口后端（内嵌 PG 首次启动要 30~60 秒）'
@@ -126,6 +128,23 @@ $null = Api PUT '/api/v1/admin/models/' (VideoModel 'disabled')
 $null = Api POST '/api/v1/admin/model-templates/recommend-bindings/gate_video' $null
 $null = Api PUT '/api/v1/admin/models/' (VideoModel 'enabled')
 $null = Api PUT '/api/v1/gate/policies/gate_video' @{ fenPerUnit = 6 }
+
+Write-Step '写种子：评审会的发言模型（假文本上游）'
+$null = Api PUT '/api/v1/admin/models/providers' @{
+  code = 'chatfake'; name = '评审假文本上游'; adapterType = 'configurable_http'; baseUrl = "http://127.0.0.1:$FakePort/v1"
+  authType = 'bearer'; apiKey = @{ action = 'replace'; value = 'sk-smoke-123456' }
+  connectTimeoutMs = 5000; requestTimeoutMs = 60000; idleTimeoutMs = 60000; maxRetries = 0; maxConcurrent = 3; status = 'enabled'
+}
+function ChatModel($status) {
+  @{
+    code = 'council_chat'; name = '评审假文本'; providerCode = 'chatfake'; domain = 'text'; upstreamModelCode = 'fake-chat'
+    apiProtocol = 'openai_chat'; submitPath = '/chat/completions'; estSeconds = 30; status = $status; sort = 2
+  }
+}
+$null = Api PUT '/api/v1/admin/models/' (ChatModel 'disabled')
+$null = Api POST '/api/v1/admin/model-templates/recommend-bindings/council_chat' $null
+$null = Api PUT '/api/v1/admin/models/' (ChatModel 'enabled')
+$null = Api PUT '/api/v1/settings' @{ 'provider.allow_private_network' = $true; 'council.model' = 'council_chat'; 'council.rounds' = 3 }
 
 Write-Step '写种子：项目与画布（两个内容相同的视频节点：第二个用来验「同内容撞车」）'
 $project = Api POST '/api/v1/projects' @{ name = '闸门冒烟' }

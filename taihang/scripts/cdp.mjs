@@ -19,7 +19,10 @@ export async function launchEdge({ port = 9333, profileDir = "D:\\tabtv\\tmp\\ed
   const child = spawn(exe, [
     "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
     `--remote-debugging-port=${port}`, `--user-data-dir=${profileDir}`, `--window-size=${width},${height}`,
-    "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "about:blank"
+    "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows",
+    // 窗口被别的窗口（比如 IDE）盖住时，Chrome 会当成「不可见」：不出帧、CSS 过渡停在半路、visibilityState 变 hidden，
+    // 抽屉 / 对话框的关闭动画永远不结束 —— 验收脚本会莫名其妙超时（M4 浏览器验收里碰到过）。关掉遮挡检测。
+    "--disable-features=CalculateNativeWinOcclusion", "about:blank"
   ], { stdio: "ignore", windowsHide: true });
   child.unref();
   const deadline = Date.now() + 30_000;
