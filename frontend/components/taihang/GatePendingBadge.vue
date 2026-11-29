@@ -7,7 +7,7 @@
  */
 import { ChevronDown, ShieldAlert } from "@lucide/vue";
 import {
-  gateFormatBudget, gateFormatFen, gateFormatSpend, gatePromptPreview, gateRecordTitle, gateRemainingText
+  gateFormatBudget, gateFormatFen, gateFormatSpend, gatePromptPreview, gateRecordTitle, gateRemainingText, gateSpecText
 } from "~/utils/gate";
 
 // 审批对话框由这里挂载（全站只有这一个）：有任务要审批时才下载，徽标本身不显示（0 个待批准）时它也要能打开
@@ -85,6 +85,7 @@ function review(generationId: string) {
             <p>{{ gatePromptPreview(item.effectivePrompt) || "（没有提示词）" }}</p>
             <small>
               预计 {{ gateFormatFen(item.estFen) }}
+              <template v-if="gateSpecText(item.spec, item.resultType)"> · <span data-testid="gate-badge-spec">{{ gateSpecText(item.spec, item.resultType) }}</span></template>
               <template v-if="gateRemainingText(item.expiresAt, now)"> · {{ gateRemainingText(item.expiresAt, now) }}</template>
               <template v-if="item.requiredOverrides.length > 0"> · <em>需要放行确认</em></template>
             </small>

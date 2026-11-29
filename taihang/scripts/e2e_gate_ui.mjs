@@ -122,6 +122,11 @@ async function main() {
     await cdp.waitFor(`/老卫生室/.test((document.querySelector('[data-testid="gate-prompt"]') || {}).innerText || '')`, { what: "对话框显示真正会发给上游的提示词" });
     check("② 对话框展示提示词全文", true);
     check("② 对话框显示预计花费 ¥0.06", (await cdp.text('[data-testid="gate-est"]')) === "¥0.06", await cdp.text('[data-testid="gate-est"]'));
+    // M2b：审批卡不只给总价 —— 几秒、几条、画幅，以及总价怎么算的（节点参数：时长 5、画幅 9:16，清晰度 720p 是参数面板的默认值；按次计价 6 分）。
+    const specText = await cdp.text('[data-testid="gate-spec"]');
+    check("② 对话框显示规格：5 秒 · 1 条 · 9:16 · 720p", specText === "5 秒 · 1 条 · 9:16 · 720p", specText ?? "(没有规格这一行)");
+    const formula = await cdp.text('[data-testid="gate-formula"]');
+    check("② 对话框显示计价算式：1 次 × ¥0.06 / 次 = ¥0.06", formula === "计价：1 次 × ¥0.06 / 次 = ¥0.06", formula ?? "(没有算式这一行)");
     const budget = await cdp.text('[data-testid="gate-budget"]');
     check("② 今日预算一栏是「已批准 ¥x / 不限」，不会出现「未设单价」", /^已批准 ¥\d+\.\d{2} \/ 不限$/.test(budget ?? ""), budget ?? "(没有这一栏)");
     // 详情还在加载时「批准」是禁用的（对话框不让人盲批）；提示词与预算已经显示出来并不代表详情加载完了，
@@ -191,6 +196,8 @@ async function main() {
     await cdp.waitFor(`!!document.querySelector('[data-testid="gate-badge-pill"]')`, { what: "刷新后徽标出现" });
     await cdp.click('[data-testid="gate-badge-pill"]');
     await cdp.waitFor(`!!document.querySelector('[data-testid="gate-badge-panel"]')`, { what: "徽标列表展开" });
+    const badgeSpec = await cdp.text('[data-testid="gate-badge-spec"]');
+    check("④ 待批准列表的每一行也带规格：5 秒 · 1 条 · 9:16 · 720p", badgeSpec === "5 秒 · 1 条 · 9:16 · 720p", badgeSpec ?? "(没有规格)");
     await shot(cdp, "05-badge-panel");
     await cdp.click('[data-testid="gate-badge-review"]');
     await cdp.waitFor(`!!document.querySelector('[data-testid="gate-dialog"]')`, { what: "从列表打开审批" });

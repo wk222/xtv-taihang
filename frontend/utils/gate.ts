@@ -16,6 +16,7 @@ export type GateRecord = components["schemas"]["GateRecord"];
 export type GateSummary = components["schemas"]["GateSummary"];
 export type GateOverride = components["schemas"]["GateOverride"];
 export type GateInput = components["schemas"]["GateInput"];
+export type GateSpec = components["schemas"]["GateSpec"];
 
 /** 生成任务的「等待批准」状态词（与后端 generation.status 一致）。 */
 export const GATE_AWAITING = "awaiting_approval";
@@ -58,6 +59,48 @@ export function gateFormatBudget(fen: number | null | undefined): string {
   const value = Number(fen);
   if (!Number.isFinite(value) || value <= 0) return "不限";
   return `¥${(value / 100).toFixed(2)}`;
+}
+
+// 计价单位的量词（算式里「5 秒 × ¥0.06 / 秒」用）与各类型的「条数」量词。
+const PRICE_UNIT_WORD: Record<string, string> = { per_second: "秒", per_image: "张", per_time: "次", per_kchar: "千字" };
+const COUNT_WORD: Record<string, string> = { video: "条", image: "张", audio: "条", text: "条" };
+
+/** 有没有规格：旧记录（M2b 之前受理的）条数为 0，没有规格。 */
+function hasSpec(spec: GateSpec | undefined | null): spec is GateSpec {
+  return spec != null && Number(spec.count) > 0;
+}
+
+/**
+ * 审批卡上的规格一行：「5 秒 · 1 条 · 9:16 · 720p · 无音频」。
+ *
+ * ⚠️ 没有规格（旧记录）返回空串，界面据此整行不显示 —— 不能拿默认值充数，否则卡上写的就不是受理时的事实。
+ *    画幅 / 清晰度 / 音频只写**参数里确实有**的：没写就不写，不替上游编一个默认值。
+ */
+export function gateSpecText(spec: GateSpec | undefined | null, resultType?: string): string {
+  if (!hasSpec(spec)) return "";
+  const parts: string[] = [];
+  if (spec.durationSec > 0) parts.push(`${spec.durationSec} 秒`);
+  parts.push(`${spec.count} ${COUNT_WORD[resultType ?? ""] ?? "个"}`);
+  if (spec.aspectRatio) parts.push(spec.aspectRatio);
+  if (spec.resolution) parts.push(spec.resolution);
+  if (spec.audio === true) parts.push("含音频");
+  else if (spec.audio === false) parts.push("无音频");
+  return parts.join(" · ");
+}
+
+/**
+ * 计价算式：「5 秒 × ¥0.06 / 秒 = ¥0.30」，让人看懂总价怎么来的。
+ *
+ * 只在算式**确实成立**时才给，否则返回空串（界面不写这一行）：
+ *  - 没有规格 / 没有计价单位 / 没设单价 —— 没有可写的算式（没设单价另有「未设单价」提示）；
+ *  - 数量 × 单价 ≠ 总价（估价被封顶）—— 一个与总价对不上的算式，比没有算式更糟。
+ */
+export function gateSpecFormula(spec: GateSpec | undefined | null, estFen: number | null | undefined): string {
+  if (!hasSpec(spec)) return "";
+  const word = PRICE_UNIT_WORD[spec.priceUnit];
+  if (!word || !(spec.fenPerUnit > 0) || !(spec.units > 0)) return "";
+  if (spec.units * spec.fenPerUnit !== Number(estFen)) return "";
+  return `${spec.units} ${word} × ${gateFormatFen(spec.fenPerUnit)} / ${word} = ${gateFormatFen(estFen)}`;
 }
 
 const OVERRIDE_SHORT: Record<string, string> = { lint: "机检", council: "评审会" };

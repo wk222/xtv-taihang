@@ -12,7 +12,7 @@ import { errorCode } from "~/utils/asyncState";
 import { mediaThumbUrl } from "~/utils/authorizedMedia";
 import {
   gateBlockedReason, gateDecisionText, gateErrorText, gateFormatBudget, gateFormatFen, gateFormatSpend,
-  gateOverrideLabel, gateRecordTitle, gateRemainingText
+  gateOverrideLabel, gateRecordTitle, gateRemainingText, gateSpecFormula, gateSpecText
 } from "~/utils/gate";
 import type { GateInput, GateOverride } from "~/utils/gate";
 
@@ -76,6 +76,9 @@ const councilText = computed(() => {
   return item.councilVerdict === "READY" ? "评审会：通过" : "评审会：未通过";
 });
 const summary = computed(() => gate.summary);
+// 规格与算式都来自服务端受理时存下的那一份，不在前端按当前设置重算（旧记录没有规格，两者都是空串，整行不显示）。
+const specText = computed(() => gateSpecText(record.value?.spec, record.value?.resultType));
+const specFormula = computed(() => gateSpecFormula(record.value?.spec, record.value?.estFen));
 
 function toggleOverride(item: GateOverride, on: boolean) {
   picked.value = on ? [...new Set([...picked.value, item])] : picked.value.filter(value => value !== item);
@@ -136,6 +139,10 @@ async function reject() {
       <p v-if="decided" class="gate-banner" data-testid="gate-decided">这个任务{{ gateDecisionText(record.decision) }}，不能再批准。</p>
 
       <dl class="gate-facts">
+        <div v-if="specText">
+          <dt>规格</dt>
+          <dd data-testid="gate-spec">{{ specText }}</dd>
+        </div>
         <div>
           <dt>预计花费</dt>
           <dd data-testid="gate-est">{{ gateFormatFen(record.estFen) }}</dd>
@@ -149,6 +156,7 @@ async function reject() {
           <dd data-testid="gate-budget">已批准 {{ gateFormatSpend(summary.todayApprovedFen) }} / {{ gateFormatBudget(summary.dailyBudgetFen) }}</dd>
         </div>
       </dl>
+      <p v-if="specFormula" class="gate-hint" data-testid="gate-formula">计价：{{ specFormula }}</p>
       <p v-if="record.estFen <= 0" class="gate-hint">这个模型还没设单价（或是免费通道）：系统估不出这次的花费，也不会计入今日预算。</p>
 
       <p v-if="record.prevSuccessId" class="gate-warn" data-testid="gate-prev-success">
