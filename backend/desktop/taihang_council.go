@@ -15,6 +15,7 @@ import (
 	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
 	"github.com/li904338203/tabtv/backend/internal/platform/settings"
 	providerapp "github.com/li904338203/tabtv/backend/internal/provider/app"
+	"github.com/li904338203/tabtv/backend/internal/provider/transport"
 )
 
 // 【太行二开】评审会的装配（M3，设计见 docs/太行tabtv二开_系统设计_2026-11-29.md §6、§15）。
@@ -24,12 +25,22 @@ import (
 // 能力校验与计价，而不是另开一条受理链路；真正的执行在 buildProvider 里被评审会按模型编码截走，
 // 所以下面的地址只是占位（.invalid 域名永远解析不了，万一走漏了也只会立刻失败，不会打到别人家）。
 
-// newCouncil 建评审会服务。发言默认用 tabtv 自己的文本模型（和脚本分镜、提示词优化同一条上游通道，
-// 同一套出网策略与调用日志）；以后换发言人只改这一处。
+// newCouncil 建评审会服务。发言人有两个，由 Router 按这场会记下的发言模型分派：
+//   - 默认：tabtv 自己的文本模型（和脚本分镜、提示词优化同一条上游通道，同一套出网策略与调用日志）；
+//   - 发言模型填 agentgo（设置 council.model 或会商指令「@会商 模型=agentgo」）：AgentGo 的持续会话，
+//     每位角色一个会话。AgentGo 在本机，走和别的上游同一个传输层与同一套出网策略，所以要
+//     provider.allow_private_network（allowPrivate 就是装配时定下来的那个值）。
 func newCouncil(pool *pgxpool.Pool, text *providerapp.HTTPProvider, catalog *catalogapp.Service,
-	genRepo *genrepo.Repo, st *settings.Store, nextID func() int64, log *slog.Logger) *councilapp.Service {
+	genRepo *genrepo.Repo, st *settings.Store, allowPrivate bool, nextID func() int64, log *slog.Logger) *councilapp.Service {
+	speaker := councilapp.Router{
+		Text: councilapp.TextModelSpeaker{C: councilapp.TextFrom(text)},
+		AgentGo: &councilapp.AgentGoSpeaker{
+			Client:   transport.NewClient(transport.URLPolicy{AllowPrivate: allowPrivate}),
+			Settings: st, Log: log,
+		},
+	}
 	return councilapp.New(councilrepo.New(pool), councilapp.GenerationsFrom(genRepo), councilapp.ModelsFrom(catalog), st,
-		councilapp.TextModelSpeaker{C: councilapp.TextFrom(text)}, nextID, log)
+		speaker, nextID, log)
 }
 
 const (

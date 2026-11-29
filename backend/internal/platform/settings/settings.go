@@ -64,13 +64,17 @@ const (
 	GateEnabled         = "gate.enabled"
 	GateDailyBudgetYuan = "gate.daily_budget_yuan"
 	GateExpireHours     = "gate.expire_hours"
-	// 【太行二开】评审会（internal/council）：谁来发言（文本模型码，空 = 第一个可用的文本模型）、最多几轮、
-	// 评审角色（逗号分隔）、评审并行度、机检严重度（enforce 命中即错误 / warn 只警告 / off 不查）。
+	// 【太行二开】评审会（internal/council）：谁来发言（文本模型码，空 = 第一个可用的文本模型；
+	// 填 agentgo = 让 AgentGo 的会话发言）、最多几轮、评审角色（逗号分隔）、评审并行度、
+	// 机检严重度（enforce 命中即错误 / warn 只警告 / off 不查）。
 	CouncilModel       = "council.model"
 	CouncilRounds      = "council.rounds"
 	CouncilCritics     = "council.critics"
 	CouncilMaxParallel = "council.max_parallel"
 	CouncilLintMode    = "council.lint_mode"
+	// AgentGo 发言人（council.model = agentgo 时用）：AgentGo 网关的地址与访问令牌（令牌可空）。
+	CouncilAgentGoURL   = "council.agentgo_url"
+	CouncilAgentGoToken = "council.agentgo_token"
 )
 
 // Definitions 是全部合法的键。
@@ -99,6 +103,8 @@ var Definitions = []Definition{
 	{Key: CouncilCritics, Kind: KindString, Default: "编剧,导演"},
 	{Key: CouncilMaxParallel, Kind: KindInt, Default: 2, Min: 1, Max: 4},
 	{Key: CouncilLintMode, Kind: KindString, Default: "enforce"},
+	{Key: CouncilAgentGoURL, Kind: KindString, Default: "http://127.0.0.1:8787"},
+	{Key: CouncilAgentGoToken, Kind: KindSecret, Default: ""},
 }
 
 func definition(key string) (Definition, bool) {

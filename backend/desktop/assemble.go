@@ -165,7 +165,7 @@ func assemble(ctx context.Context, cfg config.Config, deps *bootstrap.Deps, iden
 	genSvc.SetGate(gateSvc)
 
 	// ---- 【太行二开】评审会：给闸门提供机检与评审结论，并在 background 里接到执行器前面开会。
-	councilSvc := newCouncil(pool, core.TextProvider, catalogSvc, core.GenRepo, st, gen.Next, logger)
+	councilSvc := newCouncil(pool, core.TextProvider, catalogSvc, core.GenRepo, st, cfg.Dev.AllowPrivateNetwork, gen.Next, logger)
 	gateSvc.SetLinter(councilSvc.GateLinter())
 	gateSvc.SetCouncil(councilSvc.GateCouncil())
 

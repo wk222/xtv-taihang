@@ -191,6 +191,11 @@ func (s *Service) settle(parent context.Context, run *domain.Run, err error, tim
 	msg := userMessage(err)
 	s.log.Warn("评审会没开成", "generationId", run.GenerationID, "runId", run.ID, "error", err)
 	s.close(parent, run, domain.StatusFailed, msg)
+	if errors.Is(err, errConfig) {
+		// 发言人的配置有误（AgentGo 的地址、令牌、出网策略）：重试一百遍也一样，直接判失败，
+		// 失败原因留在评审记录里（修好配置后重新发起即可）。
+		return s.reject(permanent(msg)), nil
+	}
 	return s.reject(transient(msg, err)), nil
 }
 
