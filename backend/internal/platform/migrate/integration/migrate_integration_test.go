@@ -58,9 +58,10 @@ func TestIntegration_空库迁移与回滚(t *testing.T) {
 	// 而不是某次迁移顺手删表后没人发现。新增建表的迁移时同步改这里。
 	if got := count(t, r.DB(),
 		`select count(*) from information_schema.tables
-		 where table_schema='public' and table_name<>'schema_migration'`); got != 121 {
-		// 【太行二开】119 → 121：09001 新增 gate_record、gate_model_policy。
-		t.Errorf("期望 121 张业务表，实际 %d", got)
+		 where table_schema='public' and table_name<>'schema_migration'`); got != 122 {
+		// 【太行二开】119 → 121：09001 新增 gate_record、gate_model_policy；
+		// 121 → 122：09002 新增 council_run（评审会记录）。
+		t.Errorf("期望 122 张业务表，实际 %d", got)
 	}
 
 	// 版本号不写死：它随每次迁移递增，写死等于每加一条迁移就改一次测试，
@@ -500,8 +501,23 @@ func TestIntegration_09001付费闸门约束(t *testing.T) {
 	}
 
 	// 回滚：等待批准的任务被判为已取消，旧的五态约束能加回去，且之后再也插不进新状态。
-	if err := r.Down(ctx); err != nil {
-		t.Fatalf("09001 回滚失败: %v", err)
+	//
+	// ⚠️ Down 只退「当前最新」的一条。09 号段后面还会有别的里程碑（09002 评审会……），
+	// 所以这里一路退到 09001 也退掉为止，而不是写死「退一次」——否则每加一条 09xxx 迁移，这条测试就静默测错对象。
+	for i := 0; ; i++ {
+		v, err := r.Version(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if v < 9001 {
+			break
+		}
+		if i >= 10 {
+			t.Fatalf("回滚了 %d 次版本仍是 %d，回滚没有推进", i, v)
+		}
+		if err := r.Down(ctx); err != nil {
+			t.Fatalf("回滚 %d 失败: %v", v, err)
+		}
 	}
 	if n := count(t, db, `select count(*) from generation where id in (4) and status = 'cancelled'`); n != 1 {
 		t.Error("回滚时仍在等待批准的任务应被判为已取消")

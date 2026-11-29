@@ -42,11 +42,12 @@ type Canceller interface {
 	Cancel(ctx context.Context, workspaceID, id int64, reason string) error
 }
 
-// LintInput / LintResult / Linter 是机检端口。M1 不接（机检结果恒为空）；M3 评审会后端接入确定性规则。
+// LintInput / LintResult / Linter 是机检端口。没有接入时机检结果恒为空；
+// 评审会（internal/council）接入后，对视频提示词跑确定性规则（花钱之前拦下已知必翻车的写法）。
 type LintInput struct {
-	ModelCode, OperationCode, Prompt string
-	Params                           json.RawMessage
-	Inputs                           []domain.BriefInput
+	ModelCode, OperationCode, ResultType, Prompt string
+	Params                                       json.RawMessage
+	Inputs                                       []domain.BriefInput
 }
 
 type LintIssue struct {
@@ -63,12 +64,20 @@ type Linter interface {
 	Lint(ctx context.Context, in LintInput) LintResult
 }
 
+// CouncilChecker 回答「这段要花钱的提示词评审过没有」：找工作区里一场开完了的评审会，
+// 它的定稿整段出现在 prompt 里，返回那场会的编号与结论（READY / BLOCKED）；没有评审过返回 (0, "")。
+// 由评审会（internal/council）实现；没接入时一律当没评审过。
+type CouncilChecker interface {
+	Find(ctx context.Context, workspaceID int64, prompt string) (runID int64, verdict string)
+}
+
 type Service struct {
 	repo     *gaterepo.Repo
 	gen      *genrepo.Repo
 	settings Settings
 	cancel   Canceller
 	linter   Linter
+	council  CouncilChecker
 	nextID   func() int64
 	now      func() time.Time
 	log      *slog.Logger
@@ -86,8 +95,11 @@ func New(r *gaterepo.Repo, gen *genrepo.Repo, st Settings, nextID func() int64, 
 // SetCanceller 接上取消端口（驳回 / 过期要靠它真正停掉任务并退款）。
 func (s *Service) SetCanceller(c Canceller) { s.cancel = c }
 
-// SetLinter 接上机检（M3）。
+// SetLinter 接上机检（评审会提供）。
 func (s *Service) SetLinter(l Linter) { s.linter = l }
+
+// SetCouncil 接上评审结论的查询（评审会提供）。
+func (s *Service) SetCouncil(c CouncilChecker) { s.council = c }
 
 // SetClock 仅测试用：固定"现在"。
 func (s *Service) SetClock(f func() time.Time) { s.now = f }
@@ -143,8 +155,8 @@ func (s *Service) Evaluate(ctx context.Context, ask genapp.GateAsk) (*genapp.Gat
 	lint := LintResult{Errors: []LintIssue{}, Warnings: []LintIssue{}}
 	if s.linter != nil {
 		lint = s.linter.Lint(ctx, LintInput{
-			ModelCode: ask.ModelCode, OperationCode: ask.OperationCode, Prompt: prompt,
-			Params: ask.Params, Inputs: domain.Brief(inputs),
+			ModelCode: ask.ModelCode, OperationCode: ask.OperationCode, ResultType: ask.ResultType,
+			Prompt: prompt, Params: ask.Params, Inputs: domain.Brief(inputs),
 		})
 		if lint.Errors == nil {
 			lint.Errors = []LintIssue{}
@@ -156,6 +168,13 @@ func (s *Service) Evaluate(ctx context.Context, ask genapp.GateAsk) (*genapp.Gat
 	lintJSON, _ := json.Marshal(lint)
 	briefJSON, _ := json.Marshal(domain.Brief(inputs))
 
+	// 评审结论：这段提示词是不是评审会评过的定稿。无论策略要不要求评审都查并记下，审批卡上能看到。
+	var councilRun int64
+	var councilVerdict string
+	if s.council != nil {
+		councilRun, councilVerdict = s.council.Find(ctx, ask.WorkspaceID, prompt)
+	}
+
 	now := s.now()
 	return &genapp.GateHold{
 		ContentHash: hash,
@@ -165,8 +184,9 @@ func (s *Service) Evaluate(ctx context.Context, ask genapp.GateAsk) (*genapp.Gat
 			EstFen: domain.EstimateFen(ask.PriceUnit, pol.FenPerUnit, ask.Count, ask.DurationSec,
 				domain.PromptRunes(prompt)),
 			EffectivePrompt: prompt, InputsBrief: briefJSON, Lint: lintJSON,
-			RequireCouncil: pol.RequireCouncil, PrevSuccessID: prev,
-			RequestedBy: ask.UserID, ExpiresAt: now.Add(time.Duration(cfg.ExpireHours) * time.Hour),
+			RequireCouncil: pol.RequireCouncil, CouncilRunID: councilRun, CouncilVerdict: councilVerdict,
+			PrevSuccessID: prev,
+			RequestedBy:   ask.UserID, ExpiresAt: now.Add(time.Duration(cfg.ExpireHours) * time.Hour),
 		},
 	}, nil
 }

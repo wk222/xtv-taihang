@@ -48,6 +48,9 @@ type Speaker interface {
 // ErrStopped 是 ShouldStop 用来表示「不用继续了」（任务被取消等）。
 var ErrStopped = errors.New("评审会已停止")
 
+// ErrSave 表示记录落不了库。错误里带着底层原因（给日志），对用户只说 ErrSave 这一句。
+var ErrSave = errors.New("记录评审进度失败")
+
 // 单次发言的默认上限。整场会的上限由调用方给 ctx。
 const DefaultCallTimeout = 120 * time.Second
 
@@ -158,7 +161,7 @@ func Run(ctx context.Context, d Deps, run *domain.Run) error {
 
 func finishRound(r *domain.Round, at time.Time) { r.FinishedAt = &at }
 
-func saveErr(err error) error { return fmt.Errorf("记录评审进度失败：%w", err) }
+func saveErr(err error) error { return fmt.Errorf("%w：%w", ErrSave, err) }
 
 // concluded 续跑时：最后一个完整轮次已经通过、或修改员没改动方案的，直接收尾。
 // （轮数已用完的不在这里判：循环一轮都不进，自然落到「轮数用完」的收尾。）

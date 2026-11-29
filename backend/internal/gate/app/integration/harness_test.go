@@ -144,6 +144,24 @@ func (f fakeLinter) Lint(context.Context, gateapp.LintInput) gateapp.LintResult 
 	return r
 }
 
+// fakeCouncil 回答「这段提示词评审过没有」，并记下被问到的工作区与提示词。
+type fakeCouncil struct {
+	mu         sync.Mutex
+	runID      int64
+	verdict    string
+	asks       int
+	lastWS     int64
+	lastPrompt string
+}
+
+func (f *fakeCouncil) Find(_ context.Context, workspaceID int64, prompt string) (int64, string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.asks++
+	f.lastWS, f.lastPrompt = workspaceID, prompt
+	return f.runID, f.verdict
+}
+
 // ---- 环境
 
 type env struct {

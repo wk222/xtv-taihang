@@ -64,6 +64,13 @@ const (
 	GateEnabled         = "gate.enabled"
 	GateDailyBudgetYuan = "gate.daily_budget_yuan"
 	GateExpireHours     = "gate.expire_hours"
+	// 【太行二开】评审会（internal/council）：谁来发言（文本模型码，空 = 第一个可用的文本模型）、最多几轮、
+	// 评审角色（逗号分隔）、评审并行度、机检严重度（enforce 命中即错误 / warn 只警告 / off 不查）。
+	CouncilModel       = "council.model"
+	CouncilRounds      = "council.rounds"
+	CouncilCritics     = "council.critics"
+	CouncilMaxParallel = "council.max_parallel"
+	CouncilLintMode    = "council.lint_mode"
 )
 
 // Definitions 是全部合法的键。
@@ -87,6 +94,11 @@ var Definitions = []Definition{
 	{Key: GateEnabled, Kind: KindBool, Default: true},
 	{Key: GateDailyBudgetYuan, Kind: KindInt, Default: 0, Min: 0, Max: 1_000_000},
 	{Key: GateExpireHours, Kind: KindInt, Default: 24, Min: 1, Max: 720},
+	{Key: CouncilModel, Kind: KindString, Default: ""},
+	{Key: CouncilRounds, Kind: KindInt, Default: 3, Min: 1, Max: 5},
+	{Key: CouncilCritics, Kind: KindString, Default: "编剧,导演"},
+	{Key: CouncilMaxParallel, Kind: KindInt, Default: 2, Min: 1, Max: 4},
+	{Key: CouncilLintMode, Kind: KindString, Default: "enforce"},
 }
 
 func definition(key string) (Definition, bool) {

@@ -3,6 +3,7 @@
 package integration
 
 import (
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -128,6 +129,76 @@ func TestApprove_I5_要求评审会而没过必须放行(t *testing.T) {
 	}
 	if _, err := e.approve(id, "council"); err != nil {
 		t.Fatalf("带了 council 应批准：%v", err)
+	}
+}
+
+// 评审会接入：策略要求评审、而这段提示词被评审会评过且通过 —— 不需要再放行 council，结论写进记录。
+func TestApprove_评审通过则免放行_结论写进记录(t *testing.T) {
+	e := newEnv(t)
+	c := &fakeCouncil{runID: 77, verdict: "READY"}
+	e.gate.SetCouncil(c)
+	e.setPolicy(nil, true)
+	id := e.mustAccept("评审过的内容", "k-1")
+
+	d, _, err := e.gate.Detail(e.ctx, ws, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.CouncilRunID != 77 || d.CouncilVerdict != "READY" {
+		t.Fatalf("评审结论应写进记录：run=%d verdict=%q", d.CouncilRunID, d.CouncilVerdict)
+	}
+	if len(d.RequiredOverrides) != 0 {
+		t.Fatalf("评审通过就不该再要求放行 council：%v", d.RequiredOverrides)
+	}
+	if c.lastWS != ws || !strings.Contains(c.lastPrompt, "评审过的内容") || !strings.Contains(c.lastPrompt, "四只狗并排坐着") {
+		t.Fatalf("应当拿生效提示词（上游文本 + 节点提示词）问评审会：ws=%d prompt=%q", c.lastWS, c.lastPrompt)
+	}
+	if _, err := e.approve(id); err != nil {
+		t.Fatalf("评审通过的不带放行项应能批准：%v", err)
+	}
+}
+
+// 评审会给了 BLOCKED：策略要求评审时，批准必须明确放行 council；放行项记在决定里。
+func TestApprove_评审没通过必须放行council(t *testing.T) {
+	e := newEnv(t)
+	e.gate.SetCouncil(&fakeCouncil{runID: 78, verdict: "BLOCKED"})
+	e.setPolicy(nil, true)
+	id := e.mustAccept("评审没通过的内容", "k-1")
+
+	d, _, _ := e.gate.Detail(e.ctx, ws, id)
+	if d.CouncilVerdict != "BLOCKED" || len(d.RequiredOverrides) != 1 || d.RequiredOverrides[0] != "council" {
+		t.Fatalf("应记下 BLOCKED 并要求放行 council：%q %v", d.CouncilVerdict, d.RequiredOverrides)
+	}
+	if _, err := e.approve(id); bizCode(err) != errcode.GateOverrideRequired {
+		t.Fatalf("不带放行项应 422(GATE_OVERRIDE_REQUIRED)，实际：%v", err)
+	}
+	v, err := e.approve(id, "council")
+	if err != nil || len(v.Overrides) != 1 || v.Overrides[0] != "council" {
+		t.Fatalf("带了 council 应批准并记下放行项：%v %+v", err, v.Overrides)
+	}
+}
+
+// 策略没要求评审会时，评审结论照样记下来（审批卡上能看到），但不拦。
+func TestApprove_不要求评审时也记下结论_不拦(t *testing.T) {
+	e := newEnv(t)
+	e.gate.SetCouncil(&fakeCouncil{runID: 79, verdict: "BLOCKED"})
+	id := e.mustAccept("内容", "k-1")
+	d, _, _ := e.gate.Detail(e.ctx, ws, id)
+	if d.CouncilRunID != 79 || d.CouncilVerdict != "BLOCKED" || len(d.RequiredOverrides) != 0 {
+		t.Fatalf("结论应记下、不要求放行：%+v", d)
+	}
+	e.mustApprove(id)
+}
+
+// 没评审过（评审会回 0）：记录里不带评审结论；策略要求评审时同样要放行。
+func TestApprove_没评审过_不带结论(t *testing.T) {
+	e := newEnv(t)
+	e.gate.SetCouncil(&fakeCouncil{})
+	e.setPolicy(nil, true)
+	id := e.mustAccept("没评审过的内容", "k-1")
+	d, _, _ := e.gate.Detail(e.ctx, ws, id)
+	if d.CouncilRunID != 0 || d.CouncilVerdict != "" || len(d.RequiredOverrides) != 1 || d.RequiredOverrides[0] != "council" {
+		t.Fatalf("没评审过：不带结论，要求放行 council：%+v", d)
 	}
 }
 

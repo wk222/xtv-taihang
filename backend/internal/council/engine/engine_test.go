@@ -426,7 +426,7 @@ func TestRun_续跑时最后一轮已经通过_直接收尾(t *testing.T) {
 	done := time.Date(2026, 11, 29, 11, 30, 0, 0, time.UTC)
 	run.Rounds = []domain.Round{{
 		Index: 1, PlanIn: cleanPlan, PlanHash: domain.PlanHash(cleanPlan), Passed: true,
-		Opinions: []domain.Opinion{{Role: "编剧", Passed: true}, {Role: "导演", Passed: true}},
+		Opinions:  []domain.Opinion{{Role: "编剧", Passed: true}, {Role: "导演", Passed: true}},
 		StartedAt: done, FinishedAt: &done,
 	}}
 	if err := engine.Run(context.Background(), h.deps, run); err != nil {
