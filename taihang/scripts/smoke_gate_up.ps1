@@ -25,7 +25,8 @@ param(
   [int]$WebPort = 3000,
   [int]$CompleteAfter = 3,
   [switch]$Nuxt,
-  [switch]$FreshData
+  [switch]$FreshData,
+  [switch]$NoBuild   # 跳过编译（默认每次都编译，见下）
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -36,6 +37,20 @@ function Write-Step($text) { Write-Output ("[{0:HH:mm:ss}] {1}" -f (Get-Date), $
 # 已经有一套在跑就先拆掉，避免端口冲突
 $downScript = Join-Path $PSScriptRoot 'smoke_gate_down.ps1'
 if (Test-Path (Join-Path $Root 'pids.json')) { & $downScript -Root $Root }
+
+# 先编译再起。冒烟环境跑的是预编译的 exe：改了后端不重编译，浏览器验收测的就是旧后端 —— 会「假绿」（M2b 里差点这样）。
+# 必须放在上面的拆除之后：Windows 上正在运行的 exe 不能被覆盖。热缓存下增量编译只要 2 秒左右，所以默认总是编译。
+if (-not $NoBuild) {
+  Write-Step '编译 headless 与 fakeupstream（增量；-NoBuild 跳过）'
+  New-Item -ItemType Directory -Force $Bin | Out-Null
+  Push-Location (Join-Path $repo 'backend')
+  try {
+    go build -o (Join-Path $Bin 'headless.exe') ./cmd/headless
+    if ($LASTEXITCODE -ne 0) { throw 'headless 编译失败' }
+    go build -o (Join-Path $Bin 'fakeupstream.exe') ./cmd/fakeupstream
+    if ($LASTEXITCODE -ne 0) { throw 'fakeupstream 编译失败' }
+  } finally { Pop-Location }
+}
 
 if ($FreshData -and (Test-Path (Join-Path $Root 'data'))) { Remove-Item -Recurse -Force (Join-Path $Root 'data') }
 New-Item -ItemType Directory -Force (Join-Path $Root 'data') | Out-Null

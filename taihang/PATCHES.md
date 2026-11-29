@@ -22,7 +22,7 @@
 
 | 类别 | 数量 | 说明 |
 |---|---|---|
-| 手写的上游源文件补丁 | 24 | 预算 ≤ 25：M1 用掉 19（后端），M2 用掉 5（前端，见 §3.6），**M3 用掉 0** |
+| 手写的上游源文件补丁 | 24 | 预算 ≤ 25：M1 用掉 19（后端），M2 用掉 5（前端，见 §3.6），**M3 用掉 0，M2b 用掉 0** |
 | 上游测试文件补丁 | 3 | 不计入预算：`execute_test.go`、`migrate_integration_test.go`、`content/domain/task_test.go` |
 | 生成产物 | 4 | `api_gen.go`、`errcode_gen.go`、`api.ts`、`errors.ts` |
 | 新增文件 | 见 §2 | 全部在新目录或新文件，不碰上游内容 |
@@ -30,16 +30,17 @@
 ⚠️ **只剩 1 个名额，留给 M4 的前端**（评审抽屉要挂进文本节点）。
 - M2 实际比预估少用一个：`utils/asyncState.ts` **没有**改（等待批准不是终态，`isTerminalStatus` 本来就不认它，测试钉住了这一点）。
 - M3 **没有新增任何上游源文件补丁**（原计划要动 `provider/app/routing.go` 与 `wiring/core.go`，会超预算）。做法：评审会在目录里是一个用既有协议 `generic_sync` 的普通文本模型，执行时由 `council.Wrap` 按**模型码**把它截走（见 §3.2）；装配只用到已在清单里的 `desktop/assemble.go`、`desktop/background.go`、`platform/settings/settings.go`、`api/openapi.yaml`。
+- M2b（审批卡补规格）**也没有新增上游源文件补丁**：后端全在 gate 包与新迁移 `09003` 里，契约只在已登记的 `api/openapi.yaml` 里加了 `GateSpec` 与 `GateRecord.spec`，前端只改 `components/taihang/` 与 `utils/gate.ts`（都是新文件，见 §2）。
 
 ## 2. 新增文件（不会与上游冲突）
 
 | 路径 | 作用 |
 |---|---|
-| `backend/internal/gate/domain/` | 内容哈希、有效提示词、策略、估价（纯函数，无库无网络） |
+| `backend/internal/gate/domain/` | 内容哈希、有效提示词、策略、估价（纯函数，无库无网络）。**M2b**：`spec.go`——审批卡的规格与计价算式（`BuildSpec`、`EstimateUnits`；画幅 / 清晰度 / 音频取自用户参数） |
 | `backend/internal/gate/repo/` | `gate_record`、`gate_model_policy` 的读写；预算锁；账本；过期扫描 |
 | `backend/internal/gate/app/` | `Evaluate` / `RecordInTx` / `BeforeSubmit`；批准、驳回、过期扫描；账本与配置视图 |
 | `backend/internal/gate/transport/` | 8 个 HTTP 接口 |
-| `backend/internal/gate/app/integration/` | I1～I6 不变量的真库测试（25 条） |
+| `backend/internal/gate/app/integration/` | I1～I6 不变量的真库测试（33 条）；**M2b** 的 `gate_spec_test.go`：规格落库、列表 / 详情 / 账本一致、受理后改价不改卡、旧记录读得出来 |
 | `backend/internal/generation/app/gate.go` | 生成域的闸门端口（`Gate`、`GateHold`、`Executor.SetGuard`） |
 | `backend/internal/generation/repo/gate.go` | 内容哈希相关查询、放行事务用的写入 |
 | `backend/migrations/09001_gate.sql` | 状态约束、`content_hash`、部分唯一索引、两张新表 |
@@ -55,13 +56,14 @@
 | `backend/internal/council/app/` | 应用层：`Provider`（接在执行器前，按模型码截走评审会任务）、开会 / 续跑 / 收尾、孤儿收尾 `Sweep`、发言人适配（tabtv 文本模型）、闸门适配（机检与评审结论）、各域窄口适配 |
 | `backend/internal/council/transport/` | `GET /generations/{id}/council` |
 | `backend/migrations/09002_council.sql` | `council_run` 表（约束：状态四种、结论两种、开完必有结论） |
+| `backend/migrations/09003_gate_spec.sql` | M2b：`gate_record.spec jsonb not null default '{}'`（受理时存下的规格；旧记录是 `{}`） |
 | `backend/desktop/taihang_council.go` | 启动时幂等写入评审会的厂商 / 模型 / 操作 / 能力（只在不存在时装，用户改过的不覆盖）+ 装配评审会服务 |
 | `backend/desktop/council_e2e_test.go` | 端到端：目录里有评审会模型 → 文本任务开一场会 → 评审记录接口 → 视频任务带着评审结论过闸门 → 没评审的被要求放行 → 上游视频只提交 1 次 |
 | `taihang/scripts/golden/` | 机检金标：用例生成脚本（`gen_lint_cases.ps1`）与 Python 原版生成金标的脚本（`gen_lint_golden.py`，一次性开发工具，不进部署物） |
 | `taihang/scripts/verify_council.ps1` | 评审会验收：单测（带 `-race`）+ 集成 + 桌面端到端，串行计时；`-Full` 跑整个 desktop 包 |
 | `backend/cmd/fakeupstream/` | OpenAI Video 兼容的假上游，只数提交次数（`GET /_stats`）：验收「批准前一次不碰」的依据 |
-| `taihang/scripts/smoke_gate_up.ps1`、`smoke_gate_down.ps1` | 起 / 拆浏览器冒烟环境：假上游 + 无窗口后端 + 种子数据（+ nuxt dev） |
-| `taihang/scripts/e2e_gate_ui.mjs`、`cdp.mjs` | 真实 Edge（无头）驱动的闸门端到端验收，27 条断言；`cdp.mjs` 是零依赖的 CDP 客户端 |
+| `taihang/scripts/smoke_gate_up.ps1`、`smoke_gate_down.ps1` | 起 / 拆浏览器冒烟环境：假上游 + 无窗口后端 + 种子数据（+ nuxt dev）。`up` 默认先增量编译 headless 与假上游（不然浏览器验收测的是上一版二进制），`-NoBuild` 跳过；种子写入不幂等，数据目录里已有种子时要加 `-FreshData` |
+| `taihang/scripts/e2e_gate_ui.mjs`、`cdp.mjs` | 真实 Edge（无头）驱动的闸门端到端验收，30 条断言（M2b 加了 3 条：审批卡的规格、计价算式、列表行的规格）；`cdp.mjs` 是零依赖的 CDP 客户端 |
 | `taihang/scripts/gen.ps1` | Windows 上替代 `make gen` 的契约生成脚本 |
 | `taihang/scripts/verify_gate.ps1` | 闸门验收：单测 + 集成 + 端到端，串行计时；默认走快速档，收尾清测试库 |
 | `taihang/scripts/fast_env.ps1` | 快速档：把测试集群 / 临时目录 / 冒烟数据指到 NVMe（F:）；D: 是机械盘，一次刷盘 44 ms vs 0.5 ms |
@@ -126,7 +128,7 @@
 | 文件 | 改动 |
 |---|---|
 | `api/errors.yaml` | 新增 `40990 GATE_DUPLICATE_LIVE`（HTTP 409）、`42290 GATE_OVERRIDE_REQUIRED`（HTTP 422），取 90 号段避开上游 |
-| `api/openapi.yaml` | tag `gate`；8 个接口；`Gate*` 模型；`GenerationStatus` 与 `SmartcutGeneration.status` 枚举加 `awaiting_approval`。**M3**：tag `council`；接口 `GET /generations/{generationId}/council`（`getGenerationCouncil`）；模型 `CouncilStatus`、`CouncilVerdict`、`CouncilConfig`、`CouncilOpinion`、`CouncilRevision`、`CouncilRound`、`CouncilRun`；`GateLint` 的说明改成「评审会域的机检」 |
+| `api/openapi.yaml` | tag `gate`；8 个接口；`Gate*` 模型；`GenerationStatus` 与 `SmartcutGeneration.status` 枚举加 `awaiting_approval`。**M3**：tag `council`；接口 `GET /generations/{generationId}/council`（`getGenerationCouncil`）；模型 `CouncilStatus`、`CouncilVerdict`、`CouncilConfig`、`CouncilOpinion`、`CouncilRevision`、`CouncilRound`、`CouncilRun`；`GateLint` 的说明改成「评审会域的机检」。**M2b**：模型 `GateSpec`（时长、条数、计价单位 / 数量 / 单价、画幅、清晰度、音频）；`GateRecord` 加必有字段 `spec` |
 
 ### 3.6 前端（frontend）
 
@@ -153,7 +155,7 @@
 
 1. `git fetch upstream`，在新分支上 `git merge upstream/main`。
 2. 冲突只会出现在 §3 的文件里；按各表「合并时注意」解决。生成产物的冲突一律取任意一边，再跑 `gen.ps1` 覆盖。
-3. 迁移：上游新增的 `00xxx` 号迁移与我们的 `09001`、`09002` 共存（`WithAllowMissing`）；表数断言（`migrate_integration_test.go`，现为 122）要按合并后的实际数更新。同一个测试里「回滚 09001」是一路回滚到 09001 也退掉为止（`Down` 只退最新一条），不要改回写死「退一次」。
+3. 迁移：上游新增的 `00xxx` 号迁移与我们的 `09001`、`09002`、`09003` 共存（`WithAllowMissing`）；表数断言（`migrate_integration_test.go`，现为 122）要按合并后的实际数更新。同一个测试里「回滚 09001」、以及 `09003` 的规格列测试，都是一路回滚到该版本也退掉为止（`Down` 只退最新一条），不要改回写死「退一次」。
 4. 跑 `go build ./...`、`go vet ./...`，再跑闸门集成测试与桌面端到端（`taihang\scripts\verify_gate.ps1`）。
 5. 合并后**重新审计状态词**：上游若新增了读生成状态的代码，对照 §3.4 的做法确认它对 `awaiting_approval` 正确。
 6. 前端：`pnpm exec vitest run`、`pnpm exec nuxt typecheck`、`pnpm exec eslint .`，再起浏览器冒烟（`smoke_gate_up.ps1 -Nuxt` → `node taihang\scripts\e2e_gate_ui.mjs` → `smoke_gate_down.ps1`）。**界面断言必须在真浏览器里跑**：单测里 `gateFormatFen` 没错，也没拦住「已批准 未设单价 / 不限」这种读不通的文案。
@@ -162,5 +164,4 @@
 
 | 里程碑 | 文件 | 改动 |
 |---|---|---|
-| M2b | `api/openapi.yaml`（已在清单内） | `GateRecord` 加 `spec`：时长 / 张数 / 计价单位与数量 / 画幅等参数（需新迁移 **`09003`**，`09002` 已被评审会占用；其余都在 gate 包内）。审批卡现在只显示模型、总价、提示词，看不出是几秒几张 |
 | M4 | 前端：优先复用已打过补丁的文件 | 文本节点挂「评审过程」入口：候选 `components/canvas/BaseNode.vue`（已在清单内，再加一行异步组件，**不占新名额**）；抽屉本身是 `components/taihang/` 下的新文件。只有必须动清单外的上游文件时才用掉最后一个名额 |
