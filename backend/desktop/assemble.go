@@ -3,6 +3,7 @@ package desktop
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"regexp"
@@ -26,6 +27,7 @@ import (
 	contentapp "github.com/li904338203/tabtv/backend/internal/content/app"
 	contentrepo "github.com/li904338203/tabtv/backend/internal/content/repo"
 	contenthttp "github.com/li904338203/tabtv/backend/internal/content/transport"
+	councilhttp "github.com/li904338203/tabtv/backend/internal/council/transport"
 	directorhttp "github.com/li904338203/tabtv/backend/internal/director/transport"
 	gateapp "github.com/li904338203/tabtv/backend/internal/gate/app"
 	gaterepo "github.com/li904338203/tabtv/backend/internal/gate/repo"
@@ -108,6 +110,10 @@ func assemble(ctx context.Context, cfg config.Config, deps *bootstrap.Deps, iden
 	if err := catalogSvc.SyncProtocols(ctx); err != nil {
 		return nil, err
 	}
+	// 【太行二开】评审会模型进目录（幂等；要在协议同步之后、价格兜底（start.go 里 freePricing）之后）。
+	if err := installCouncilModel(ctx, catalogSvc, ident.AdminID, logger); err != nil {
+		return nil, fmt.Errorf("写入评审会模型失败：%w", err)
+	}
 	subjectID := func(r *http.Request) int64 {
 		c := identityhttp.ClaimsFrom(r.Context())
 		if c == nil {
@@ -157,6 +163,11 @@ func assemble(ctx context.Context, cfg config.Config, deps *bootstrap.Deps, iden
 	gateSvc := gateapp.New(gaterepo.New(pool), core.GenRepo, st, gen.Next, logger)
 	gateSvc.SetCanceller(genSvc)
 	genSvc.SetGate(gateSvc)
+
+	// ---- 【太行二开】评审会：给闸门提供机检与评审结论，并在 background 里接到执行器前面开会。
+	councilSvc := newCouncil(pool, core.TextProvider, catalogSvc, core.GenRepo, st, gen.Next, logger)
+	gateSvc.SetLinter(councilSvc.GateLinter())
+	gateSvc.SetCouncil(councilSvc.GateCouncil())
 
 	// ---- 时间线（含渲染受理）与智能剪辑
 	tlSvc := wiring.NewTimelineService(wiring.TimelineInput{
@@ -300,6 +311,7 @@ func assemble(ctx context.Context, cfg config.Config, deps *bootstrap.Deps, iden
 		contentHandler.MountTasks(r, identity.RequireUser, wsGuard, wsCtx)
 		genHandler.Mount(r, identity.RequireUser, wsGuard, userID)
 		gatehttp.NewHandler(gateSvc).Mount(r, identity.RequireUser, wsGuard, userID)
+		councilhttp.NewHandler(councilSvc).Mount(r, identity.RequireUser, wsGuard)
 		// 项目 zip 导出 / 导入（TT-T-33）：跨画布、脚本、时间线、导演台多张表的整体搬运，单机版在装配层编排。
 		projectpkg.NewHandler(projectpkg.New(pool, deps.ObjStore, gen.Next, buildinfo.Version),
 			func(*http.Request) projectpkg.Owner {
@@ -311,7 +323,7 @@ func assemble(ctx context.Context, cfg config.Config, deps *bootstrap.Deps, iden
 		cfg: cfg, deps: deps, gen: gen, logger: logger,
 		media: mediaSvc, catalog: catalogSvc, core: core, timeline: tlSvc, smartcut: smartcutSvc,
 		agent: agentSvc, analysisWake: analysisWake, billing: billingRepo, settings: st,
-		gate: gateSvc,
+		gate: gateSvc, council: councilSvc,
 	}
 	return &assembled{handler: r, bg: bg}, nil
 }

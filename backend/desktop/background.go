@@ -19,6 +19,7 @@ import (
 	canvasapp "github.com/li904338203/tabtv/backend/internal/canvas/app"
 	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
 	collabrepo "github.com/li904338203/tabtv/backend/internal/collaboration/repo"
+	councilapp "github.com/li904338203/tabtv/backend/internal/council/app"
 	gateapp "github.com/li904338203/tabtv/backend/internal/gate/app"
 	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
 	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
@@ -71,6 +72,8 @@ type background struct {
 	settings     *settings.Store
 	// gate 【太行二开】付费闸门：执行器提交前的守卫 + 每分钟的过期扫描。nil = 不启用（与上游一致）。
 	gate *gateapp.Service
+	// council 【太行二开】评审会：接在执行器的上游适配器前面，评审会模型的任务由它开会。nil = 不启用。
+	council *councilapp.Service
 
 	broker *memqueue.Broker
 	wg     sync.WaitGroup
@@ -272,6 +275,15 @@ func (b *background) Start(ctx context.Context) error {
 			}
 		}))
 	}
+	if b.council != nil {
+		// 【太行二开】评审会每分钟一轮：开会的进程被杀、任务又被判了失败 / 取消时，把还挂着「进行中」的评审记录收尾
+		// （收尾了几场由 Sweep 自己逐场记日志）。
+		b.go_(ctx, every(time.Minute, true, func(c context.Context) {
+			if _, err := b.council.Sweep(c); err != nil && c.Err() == nil {
+				log.Warn("评审会孤儿扫描部分失败（下次重试）", "error", err)
+			}
+		}))
+	}
 	provLogs := providerrepo.New(pool, nextID)
 	b.go_(ctx, every(time.Hour, true, func(c context.Context) {
 		retention := cfg.LogRetention
@@ -369,7 +381,12 @@ func (b *background) buildProvider(ctx context.Context, ffSem *ffsem.Sem) provid
 		dev = genapp.DevProvider{}
 		log.Warn("开发假适配器已启用，dev_fake 协议的模型不会调用真实上游")
 	}
-	return providers{routing: providerapp.NewRouting(h, dev), http: h}
+	var routing genapp.Provider = providerapp.NewRouting(h, dev)
+	if b.council != nil {
+		// 【太行二开】评审会模型的任务由评审会自己开会，其余原样交给上游路由。
+		routing = b.council.Wrap(routing)
+	}
+	return providers{routing: routing, http: h}
 }
 
 // startAgent 装 Agent 的工具注册表、轮次消费者与扫描循环（原 Worker 的 Agent 段）。

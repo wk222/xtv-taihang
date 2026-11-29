@@ -955,6 +955,87 @@ func (e ComposeItemStatus) Valid() bool {
 	}
 }
 
+// Defines values for CouncilConfigLintMode.
+const (
+	CouncilConfigLintModeEnforce CouncilConfigLintMode = "enforce"
+	CouncilConfigLintModeOff     CouncilConfigLintMode = "off"
+	CouncilConfigLintModeWarn    CouncilConfigLintMode = "warn"
+)
+
+// Valid indicates whether the value is a known member of the CouncilConfigLintMode enum.
+func (e CouncilConfigLintMode) Valid() bool {
+	switch e {
+	case CouncilConfigLintModeEnforce:
+		return true
+	case CouncilConfigLintModeOff:
+		return true
+	case CouncilConfigLintModeWarn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CouncilRunNote.
+const (
+	NoChange        CouncilRunNote = "no_change"
+	RoundsExhausted CouncilRunNote = "rounds_exhausted"
+)
+
+// Valid indicates whether the value is a known member of the CouncilRunNote enum.
+func (e CouncilRunNote) Valid() bool {
+	switch e {
+	case NoChange:
+		return true
+	case RoundsExhausted:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CouncilStatus.
+const (
+	CouncilStatusCancelled CouncilStatus = "cancelled"
+	CouncilStatusDone      CouncilStatus = "done"
+	CouncilStatusFailed    CouncilStatus = "failed"
+	CouncilStatusRunning   CouncilStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the CouncilStatus enum.
+func (e CouncilStatus) Valid() bool {
+	switch e {
+	case CouncilStatusCancelled:
+		return true
+	case CouncilStatusDone:
+		return true
+	case CouncilStatusFailed:
+		return true
+	case CouncilStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CouncilVerdict.
+const (
+	BLOCKED CouncilVerdict = "BLOCKED"
+	READY   CouncilVerdict = "READY"
+)
+
+// Valid indicates whether the value is a known member of the CouncilVerdict enum.
+func (e CouncilVerdict) Valid() bool {
+	switch e {
+	case BLOCKED:
+		return true
+	case READY:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreationCoverType.
 const (
 	CreationCoverTypeAudio CreationCoverType = "audio"
@@ -7049,6 +7130,130 @@ type ComposeResult struct {
 	Quote ComposeQuote  `json:"quote"`
 }
 
+// CouncilConfig 开会那一刻的配置（之后改设置不影响已经开始的会）。
+type CouncilConfig struct {
+	// Critics 评审角色，按发言顺序（编剧 / 导演）
+	Critics []string `json:"critics"`
+
+	// LintMode 机检严重度
+	LintMode CouncilConfigLintMode `json:"lintMode"`
+
+	// MaxParallel 同一轮里评审并行发言的上限
+	MaxParallel int `json:"maxParallel"`
+
+	// Model 发言用的文本模型编码
+	Model string `json:"model"`
+
+	// Rounds 最多开几轮
+	Rounds int `json:"rounds"`
+}
+
+// CouncilConfigLintMode 机检严重度
+type CouncilConfigLintMode string
+
+// CouncilOpinion 一位评审对某一版方案的裁决。
+type CouncilOpinion struct {
+	// Issues 必改项
+	Issues []string `json:"issues"`
+
+	// Note 解析失败、自相矛盾等说明，不参与判定
+	Note   *string `json:"note,omitempty"`
+	Passed bool    `json:"passed"`
+
+	// PlanHash 这份裁决评的是哪一版方案
+	PlanHash string `json:"planHash"`
+
+	// Raw 模型原话（截断），复盘评审为什么这么说
+	Raw  *string `json:"raw,omitempty"`
+	Role string  `json:"role"`
+
+	// Suggestions 建议（不拦）
+	Suggestions []string `json:"suggestions"`
+}
+
+// CouncilRevision 修改员按必改项改出来的新方案。
+type CouncilRevision struct {
+	Text string `json:"text"`
+
+	// Unreviewed 为真表示这是最后一轮之后的修改稿，没有再经过评审
+	Unreviewed *bool `json:"unreviewed,omitempty"`
+}
+
+// CouncilRound 一轮：机检 → 评审（并行）→ 有意见则修改。进行中的轮次没有 `finishedAt`。
+type CouncilRound struct {
+	FinishedAt *time.Time `json:"finishedAt,omitempty"`
+	Index      int        `json:"index"`
+
+	// Lint 机检结果（确定性规则，由评审会域提供；只查视频提示词，别的类型两个数组都是空）。
+	// `errors` 非空时批准必须放行 `lint`。评审会的每一轮、定稿也用同一个结构。
+	Lint     GateLint         `json:"lint"`
+	Opinions []CouncilOpinion `json:"opinions"`
+
+	// Passed 本轮机检无错误、且全部评审通过
+	Passed   bool   `json:"passed"`
+	PlanHash string `json:"planHash"`
+
+	// PlanIn 这一轮评的方案
+	PlanIn string `json:"planIn"`
+
+	// Revision 修改员按必改项改出来的新方案。
+	Revision  *CouncilRevision `json:"revision,omitempty"`
+	StartedAt time.Time        `json:"startedAt"`
+}
+
+// CouncilRun 一场评审会的完整记录。
+type CouncilRun struct {
+	// Config 开会那一刻的配置（之后改设置不影响已经开始的会）。
+	Config CouncilConfig `json:"config"`
+
+	// Error 没开成时的原因（给用户看的）
+	Error     *string `json:"error,omitempty"`
+	FinalHash *string `json:"finalHash,omitempty"`
+
+	// FinalText 到目前为止最好的方案：READY 时是通过评审的那一版；BLOCKED 时是最后一版修改稿；进行中是输入原文或上一轮的产出
+	FinalText  string     `json:"finalText"`
+	FinishedAt *time.Time `json:"finishedAt,omitempty"`
+
+	// GenerationId Snowflake id。内部 int64，**对外一律 string**（GO-34）。
+	GenerationId Id `json:"generationId"`
+
+	// Id Snowflake id。内部 int64，**对外一律 string**（GO-34）。
+	Id Id `json:"id"`
+
+	// Input 开会时拼好的输入（上游文本 + 节点提示词 + 素材词，去掉会商指令行）：既是第 1 轮的待评方案，也是评审的需求单
+	Input string `json:"input"`
+
+	// Lint 机检结果（确定性规则，由评审会域提供；只查视频提示词，别的类型两个数组都是空）。
+	// `errors` 非空时批准必须放行 `lint`。评审会的每一轮、定稿也用同一个结构。
+	Lint GateLint `json:"lint"`
+
+	// Note BLOCKED 的原因：轮数用完 / 修改员一个字没改（再评也是同样的结论，提前结束）
+	Note      *CouncilRunNote `json:"note,omitempty"`
+	Rounds    []CouncilRound  `json:"rounds"`
+	StartedAt time.Time       `json:"startedAt"`
+
+	// Status 进行中 / 开完（有结论）/ 没开成（失败，可重试续开）/ 被取消
+	Status    CouncilStatus `json:"status"`
+	UpdatedAt time.Time     `json:"updatedAt"`
+
+	// Verdict 结论。`READY`：机检无错误且评审全部通过；`BLOCKED`：轮数用完、或修改员没有改动方案，仍有必改项
+	// （定稿是最后一版修改稿，批准花钱前要明确放行 `council`）。
+	Verdict *CouncilVerdict `json:"verdict,omitempty"`
+
+	// Version 评审规则版本（角色指令、清单、机检规则任一处改了就加一）
+	Version int `json:"version"`
+}
+
+// CouncilRunNote BLOCKED 的原因：轮数用完 / 修改员一个字没改（再评也是同样的结论，提前结束）
+type CouncilRunNote string
+
+// CouncilStatus 进行中 / 开完（有结论）/ 没开成（失败，可重试续开）/ 被取消
+type CouncilStatus string
+
+// CouncilVerdict 结论。`READY`：机检无错误且评审全部通过；`BLOCKED`：轮数用完、或修改员没有改动方案，仍有必改项
+// （定稿是最后一版修改稿，批准花钱前要明确放行 `council`）。
+type CouncilVerdict string
+
 // Creation defines model for Creation.
 type Creation struct {
 	// Cover 首个产物（按 idx）。
@@ -7699,7 +7904,8 @@ type GateLedger struct {
 	Summary    GateSummary  `json:"summary"`
 }
 
-// GateLint 机检结果（确定性规则，M3 接入；未接入时两个数组都是空）。`errors` 非空时批准必须放行 `lint`。
+// GateLint 机检结果（确定性规则，由评审会域提供；只查视频提示词，别的类型两个数组都是空）。
+// `errors` 非空时批准必须放行 `lint`。评审会的每一轮、定稿也用同一个结构。
 type GateLint struct {
 	Errors   []GateLintIssue `json:"errors"`
 	Warnings []GateLintIssue `json:"warnings"`
@@ -7779,7 +7985,8 @@ type GateRecord struct {
 	GenerationStatus GenerationStatus `json:"generationStatus"`
 	Inputs           []GateInput      `json:"inputs"`
 
-	// Lint 机检结果（确定性规则，M3 接入；未接入时两个数组都是空）。`errors` 非空时批准必须放行 `lint`。
+	// Lint 机检结果（确定性规则，由评审会域提供；只查视频提示词，别的类型两个数组都是空）。
+	// `errors` 非空时批准必须放行 `lint`。评审会的每一轮、定稿也用同一个结构。
 	Lint          GateLint        `json:"lint"`
 	ModelCode     string          `json:"modelCode"`
 	NodeId        *string         `json:"nodeId,omitempty"`
@@ -12026,6 +12233,13 @@ type ApproveGenerationParams struct {
 
 // CancelGenerationParams defines parameters for CancelGeneration.
 type CancelGenerationParams struct {
+	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
+}
+
+// GetGenerationCouncilParams defines parameters for GetGenerationCouncil.
+type GetGenerationCouncilParams struct {
 	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
 	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
 	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
@@ -17829,6 +18043,9 @@ type ServerInterface interface {
 	// (POST /generations/{generationId}/cancel)
 	CancelGeneration(w http.ResponseWriter, r *http.Request, generationId GenerationId, params CancelGenerationParams)
 
+	// (GET /generations/{generationId}/council)
+	GetGenerationCouncil(w http.ResponseWriter, r *http.Request, generationId GenerationId, params GetGenerationCouncilParams)
+
 	// (GET /generations/{generationId}/gate)
 	GetGenerationGate(w http.ResponseWriter, r *http.Request, generationId GenerationId, params GetGenerationGateParams)
 
@@ -19090,6 +19307,11 @@ func (_ Unimplemented) ApproveGeneration(w http.ResponseWriter, r *http.Request,
 
 // (POST /generations/{generationId}/cancel)
 func (_ Unimplemented) CancelGeneration(w http.ResponseWriter, r *http.Request, generationId GenerationId, params CancelGenerationParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// (GET /generations/{generationId}/council)
+func (_ Unimplemented) GetGenerationCouncil(w http.ResponseWriter, r *http.Request, generationId GenerationId, params GetGenerationCouncilParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -25047,6 +25269,60 @@ func (siw *ServerInterfaceWrapper) CancelGeneration(w http.ResponseWriter, r *ht
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CancelGeneration(w, r, generationId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetGenerationCouncil operation middleware
+func (siw *ServerInterfaceWrapper) GetGenerationCouncil(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "generationId" -------------
+	var generationId GenerationId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "generationId", chi.URLParam(r, "generationId"), &generationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "generationId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetGenerationCouncilParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Workspace-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Workspace-Id")]; found {
+		var XWorkspaceId WorkspaceId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Workspace-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Workspace-Id", valueList[0], &XWorkspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Workspace-Id", Err: err})
+			return
+		}
+
+		params.XWorkspaceId = XWorkspaceId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Workspace-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Workspace-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetGenerationCouncil(w, r, generationId, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -35764,6 +36040,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 		r.Post(options.BaseURL+"/generations/{generationId}/reject", wrapper.RejectGeneration)
 	})
 	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/generations/{generationId}/council", wrapper.GetGenerationCouncil)
+	})
+	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/generations/{generationId}/outputs/{index}", wrapper.GetGenerationOutput)
 	})
 	r.Group(func(r chi.Router) {
@@ -43625,6 +43904,43 @@ func (response CancelGeneration409JSONResponse) VisitCancelGenerationResponse(w 
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetGenerationCouncilRequestObject struct {
+	GenerationId GenerationId `json:"generationId"`
+	Params       GetGenerationCouncilParams
+}
+
+type GetGenerationCouncilResponseObject interface {
+	VisitGetGenerationCouncilResponse(w http.ResponseWriter) error
+}
+
+type GetGenerationCouncil200JSONResponse CouncilRun
+
+func (response GetGenerationCouncil200JSONResponse) VisitGetGenerationCouncilResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetGenerationCouncil404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response GetGenerationCouncil404JSONResponse) VisitGetGenerationCouncilResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -53579,6 +53895,9 @@ type StrictServerInterface interface {
 	// (POST /generations/{generationId}/cancel)
 	CancelGeneration(ctx context.Context, request CancelGenerationRequestObject) (CancelGenerationResponseObject, error)
 
+	// (GET /generations/{generationId}/council)
+	GetGenerationCouncil(ctx context.Context, request GetGenerationCouncilRequestObject) (GetGenerationCouncilResponseObject, error)
+
 	// (GET /generations/{generationId}/gate)
 	GetGenerationGate(ctx context.Context, request GetGenerationGateRequestObject) (GetGenerationGateResponseObject, error)
 
@@ -58250,6 +58569,33 @@ func (sh *strictHandler) CancelGeneration(w http.ResponseWriter, r *http.Request
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(CancelGenerationResponseObject); ok {
 		if err := validResponse.VisitCancelGenerationResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetGenerationCouncil operation middleware
+func (sh *strictHandler) GetGenerationCouncil(w http.ResponseWriter, r *http.Request, generationId GenerationId, params GetGenerationCouncilParams) {
+	var request GetGenerationCouncilRequestObject
+
+	request.GenerationId = generationId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetGenerationCouncil(ctx, request.(GetGenerationCouncilRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetGenerationCouncil")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetGenerationCouncilResponseObject); ok {
+		if err := validResponse.VisitGetGenerationCouncilResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

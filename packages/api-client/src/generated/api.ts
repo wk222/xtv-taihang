@@ -3458,6 +3458,37 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/generations/{generationId}/council": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                generationId: components["parameters"]["GenerationId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * @description 一个评审会任务（选了「评审会」模型的文本任务）的评审记录：每一轮的机检、每位评审的裁决、
+         *     修改员的新稿、最终结论。会开到一半时也能读（`status=running`，已经开完的轮次都在，界面可以边开边看）。
+         *
+         *     开会本身不走这里：选评审会模型再点生成，走 `POST /generations` 现成的受理。
+         *     这个任务没开过评审会（不是评审会模型的任务、或还没轮到执行）时 404。
+         */
+        get: operations["getGenerationCouncil"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/generations/{generationId}/outputs/{index}": {
         parameters: {
             query?: never;
@@ -8923,10 +8954,107 @@ export interface components {
             code: string;
             message: string;
         };
-        /** @description 机检结果（确定性规则，M3 接入；未接入时两个数组都是空）。`errors` 非空时批准必须放行 `lint`。 */
+        /**
+         * @description 机检结果（确定性规则，由评审会域提供；只查视频提示词，别的类型两个数组都是空）。
+         *     `errors` 非空时批准必须放行 `lint`。评审会的每一轮、定稿也用同一个结构。
+         */
         GateLint: {
             errors: components["schemas"]["GateLintIssue"][];
             warnings: components["schemas"]["GateLintIssue"][];
+        };
+        /**
+         * @description 进行中 / 开完（有结论）/ 没开成（失败，可重试续开）/ 被取消
+         * @enum {string}
+         */
+        CouncilStatus: "running" | "done" | "failed" | "cancelled";
+        /**
+         * @description 结论。`READY`：机检无错误且评审全部通过；`BLOCKED`：轮数用完、或修改员没有改动方案，仍有必改项
+         *     （定稿是最后一版修改稿，批准花钱前要明确放行 `council`）。
+         * @enum {string}
+         */
+        CouncilVerdict: "READY" | "BLOCKED";
+        /** @description 开会那一刻的配置（之后改设置不影响已经开始的会）。 */
+        CouncilConfig: {
+            /** @description 发言用的文本模型编码 */
+            model: string;
+            /** @description 最多开几轮 */
+            rounds: number;
+            /** @description 评审角色，按发言顺序（编剧 / 导演） */
+            critics: string[];
+            /** @description 同一轮里评审并行发言的上限 */
+            maxParallel: number;
+            /**
+             * @description 机检严重度
+             * @enum {string}
+             */
+            lintMode: "enforce" | "warn" | "off";
+        };
+        /** @description 一位评审对某一版方案的裁决。 */
+        CouncilOpinion: {
+            role: string;
+            passed: boolean;
+            /** @description 必改项 */
+            issues: string[];
+            /** @description 建议（不拦） */
+            suggestions: string[];
+            /** @description 解析失败、自相矛盾等说明，不参与判定 */
+            note?: string;
+            /** @description 这份裁决评的是哪一版方案 */
+            planHash: string;
+            /** @description 模型原话（截断），复盘评审为什么这么说 */
+            raw?: string;
+        };
+        /** @description 修改员按必改项改出来的新方案。 */
+        CouncilRevision: {
+            text: string;
+            /** @description 为真表示这是最后一轮之后的修改稿，没有再经过评审 */
+            unreviewed?: boolean;
+        };
+        /** @description 一轮：机检 → 评审（并行）→ 有意见则修改。进行中的轮次没有 `finishedAt`。 */
+        CouncilRound: {
+            index: number;
+            /** @description 这一轮评的方案 */
+            planIn: string;
+            planHash: string;
+            lint: components["schemas"]["GateLint"];
+            opinions: components["schemas"]["CouncilOpinion"][];
+            /** @description 本轮机检无错误、且全部评审通过 */
+            passed: boolean;
+            revision?: components["schemas"]["CouncilRevision"];
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            finishedAt?: string;
+        };
+        /** @description 一场评审会的完整记录。 */
+        CouncilRun: {
+            id: components["schemas"]["Id"];
+            generationId: components["schemas"]["Id"];
+            status: components["schemas"]["CouncilStatus"];
+            verdict?: components["schemas"]["CouncilVerdict"];
+            /** @description 评审规则版本（角色指令、清单、机检规则任一处改了就加一） */
+            version: number;
+            config: components["schemas"]["CouncilConfig"];
+            /** @description 开会时拼好的输入（上游文本 + 节点提示词 + 素材词，去掉会商指令行）：既是第 1 轮的待评方案，也是评审的需求单 */
+            input: string;
+            rounds: components["schemas"]["CouncilRound"][];
+            /** @description 到目前为止最好的方案：READY 时是通过评审的那一版；BLOCKED 时是最后一版修改稿；进行中是输入原文或上一轮的产出 */
+            finalText: string;
+            finalHash?: string;
+            lint: components["schemas"]["GateLint"];
+            /**
+             * @description BLOCKED 的原因：轮数用完 / 修改员一个字没改（再评也是同样的结论，提前结束）
+             * @enum {string}
+             */
+            note?: "rounds_exhausted" | "no_change";
+            /** @description 没开成时的原因（给用户看的） */
+            error?: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            finishedAt?: string;
         };
         /**
          * @description 一条闸门记录：这次生成要花多少钱、用的什么内容、机检与评审的结论、有没有被批准。
@@ -16932,6 +17060,35 @@ export interface operations {
             };
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    getGenerationCouncil: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                generationId: components["parameters"]["GenerationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 评审记录 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouncilRun"];
+                };
+            };
+            404: components["responses"]["NotFound"];
         };
     };
     getGenerationOutput: {
