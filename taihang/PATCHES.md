@@ -22,13 +22,14 @@
 
 | 类别 | 数量 | 说明 |
 |---|---|---|
-| 手写的上游源文件补丁 | 24 | 预算 ≤ 25：M1 用掉 19（后端），M2 用掉 5（前端，见 §3.6） |
+| 手写的上游源文件补丁 | 24 | 预算 ≤ 25：M1 用掉 19（后端），M2 用掉 5（前端，见 §3.6），**M3 用掉 0** |
 | 上游测试文件补丁 | 3 | 不计入预算：`execute_test.go`、`migrate_integration_test.go`、`content/domain/task_test.go` |
 | 生成产物 | 4 | `api_gen.go`、`errcode_gen.go`、`api.ts`、`errors.ts` |
 | 新增文件 | 见 §2 | 全部在新目录或新文件，不碰上游内容 |
 
-⚠️ **只剩 1 个名额。** M3 在 §6 里排了 2 个后端文件（`provider/app/routing.go`、`wiring/core.go`），按现在的算法会到 26。动工前先想办法省下一个（候选：评审会 Provider 直接在已打过补丁的 `desktop/assemble.go` 里注入，不再动 `wiring/core.go`）；省不下来就回设计文档改预算并写明原因，不要悄悄超。
-M2 实际比预估少用一个：`utils/asyncState.ts` **没有**改（等待批准不是终态，`isTerminalStatus` 本来就不认它，测试钉住了这一点）。
+⚠️ **只剩 1 个名额，留给 M4 的前端**（评审抽屉要挂进文本节点）。
+- M2 实际比预估少用一个：`utils/asyncState.ts` **没有**改（等待批准不是终态，`isTerminalStatus` 本来就不认它，测试钉住了这一点）。
+- M3 **没有新增任何上游源文件补丁**（原计划要动 `provider/app/routing.go` 与 `wiring/core.go`，会超预算）。做法：评审会在目录里是一个用既有协议 `generic_sync` 的普通文本模型，执行时由 `council.Wrap` 按**模型码**把它截走（见 §3.2）；装配只用到已在清单里的 `desktop/assemble.go`、`desktop/background.go`、`platform/settings/settings.go`、`api/openapi.yaml`。
 
 ## 2. 新增文件（不会与上游冲突）
 
@@ -48,6 +49,16 @@ M2 实际比预估少用一个：`utils/asyncState.ts` **没有**改（等待批
 | `frontend/stores/gate.ts`（+ `.test.ts`） | 待批准列表、详情缓存、批准 / 驳回、每 15 秒与回到页面时刷新 |
 | `frontend/stores/generation.gate.test.ts` | 生成 store 的闸门行为测试（等待批准不轮询、批准后重新接上、刷新后重新跟踪） |
 | `frontend/components/taihang/` | `GateNodeOverlay.vue`（节点上的「等待批准」）、`GatePendingBadge.vue`（全站徽标 + 列表）、`GateApproveDialog.vue`（审批对话框） |
+| `backend/internal/council/domain/` | 评审会领域（M3）：类型、机检（移植自 `prompt_lint.py`，482 条金标用例对拍）、裁决解析、提示词、`@会商` 指令、两份评审清单；纯函数，无库无网络 |
+| `backend/internal/council/engine/` | 评审会引擎：机检 → 评审（并行）→ 修改员的循环；发言人是 `Speaker` 端口；从最后一个完整轮次续跑；每一步先落库 |
+| `backend/internal/council/repo/` | `council_run` 的读写：一个任务一场会（唯一键）、写入只认进行中、重开、闸门找「评审过的提示词」、孤儿扫描的「久没动静」查询 |
+| `backend/internal/council/app/` | 应用层：`Provider`（接在执行器前，按模型码截走评审会任务）、开会 / 续跑 / 收尾、孤儿收尾 `Sweep`、发言人适配（tabtv 文本模型）、闸门适配（机检与评审结论）、各域窄口适配 |
+| `backend/internal/council/transport/` | `GET /generations/{id}/council` |
+| `backend/migrations/09002_council.sql` | `council_run` 表（约束：状态四种、结论两种、开完必有结论） |
+| `backend/desktop/taihang_council.go` | 启动时幂等写入评审会的厂商 / 模型 / 操作 / 能力（只在不存在时装，用户改过的不覆盖）+ 装配评审会服务 |
+| `backend/desktop/council_e2e_test.go` | 端到端：目录里有评审会模型 → 文本任务开一场会 → 评审记录接口 → 视频任务带着评审结论过闸门 → 没评审的被要求放行 → 上游视频只提交 1 次 |
+| `taihang/scripts/golden/` | 机检金标：用例生成脚本（`gen_lint_cases.ps1`）与 Python 原版生成金标的脚本（`gen_lint_golden.py`，一次性开发工具，不进部署物） |
+| `taihang/scripts/verify_council.ps1` | 评审会验收：单测（带 `-race`）+ 集成 + 桌面端到端，串行计时；`-Full` 跑整个 desktop 包 |
 | `backend/cmd/fakeupstream/` | OpenAI Video 兼容的假上游，只数提交次数（`GET /_stats`）：验收「批准前一次不碰」的依据 |
 | `taihang/scripts/smoke_gate_up.ps1`、`smoke_gate_down.ps1` | 起 / 拆浏览器冒烟环境：假上游 + 无窗口后端 + 种子数据（+ nuxt dev） |
 | `taihang/scripts/e2e_gate_ui.mjs`、`cdp.mjs` | 真实 Edge（无头）驱动的闸门端到端验收，27 条断言；`cdp.mjs` 是零依赖的 CDP 客户端 |
@@ -75,15 +86,15 @@ M2 实际比预估少用一个：`utils/asyncState.ts` **没有**改（等待批
 
 | 文件 | 改动 |
 |---|---|
-| `desktop/assemble.go` | 构造闸门服务、接入生成域与取消器、挂载路由 |
-| `desktop/background.go` | 执行器接守卫；每分钟一次过期与修复扫描 |
+| `desktop/assemble.go` | 构造闸门服务、接入生成域与取消器、挂载路由。**M3**：目录同步协议之后装入评审会模型（`installCouncilModel`）；构造评审会服务并把它的机检与评审结论接到闸门（`SetLinter`、`SetCouncil`）；挂载评审记录接口 |
+| `desktop/background.go` | 执行器接守卫；每分钟一次过期与修复扫描。**M3**：`buildProvider` 里用 `council.Wrap` 把评审会模型的任务截走（其余原样交给后面的路由）；每分钟一次评审会孤儿收尾 |
 
 ### 3.3 迁移与设置（platform）
 
 | 文件 | 改动 |
 |---|---|
 | `platform/migrate/migrate.go` | `Up` 加 `goose.WithAllowMissing()`：`09xxx` 号段与上游后补的小号迁移能共存 |
-| `platform/settings/settings.go` | 三个键：`gate.enabled`、`gate.daily_budget_yuan`、`gate.expire_hours`（见该文件） |
+| `platform/settings/settings.go` | 三个闸门键：`gate.enabled`、`gate.daily_budget_yuan`、`gate.expire_hours`；**M3** 五个评审会键：`council.model`（空 = 第一个可用文本模型）、`council.rounds`（3，1–5）、`council.critics`（`编剧,导演`）、`council.max_parallel`（2，1–4）、`council.lint_mode`（`enforce` / `warn` / `off`，默认 `enforce`） |
 
 ### 3.4 状态词审计（其他域）
 
@@ -115,7 +126,7 @@ M2 实际比预估少用一个：`utils/asyncState.ts` **没有**改（等待批
 | 文件 | 改动 |
 |---|---|
 | `api/errors.yaml` | 新增 `40990 GATE_DUPLICATE_LIVE`（HTTP 409）、`42290 GATE_OVERRIDE_REQUIRED`（HTTP 422），取 90 号段避开上游 |
-| `api/openapi.yaml` | tag `gate`；8 个接口；`Gate*` 模型；`GenerationStatus` 与 `SmartcutGeneration.status` 枚举加 `awaiting_approval` |
+| `api/openapi.yaml` | tag `gate`；8 个接口；`Gate*` 模型；`GenerationStatus` 与 `SmartcutGeneration.status` 枚举加 `awaiting_approval`。**M3**：tag `council`；接口 `GET /generations/{generationId}/council`（`getGenerationCouncil`）；模型 `CouncilStatus`、`CouncilVerdict`、`CouncilConfig`、`CouncilOpinion`、`CouncilRevision`、`CouncilRound`、`CouncilRun`；`GateLint` 的说明改成「评审会域的机检」 |
 
 ### 3.6 前端（frontend）
 
@@ -142,7 +153,7 @@ M2 实际比预估少用一个：`utils/asyncState.ts` **没有**改（等待批
 
 1. `git fetch upstream`，在新分支上 `git merge upstream/main`。
 2. 冲突只会出现在 §3 的文件里；按各表「合并时注意」解决。生成产物的冲突一律取任意一边，再跑 `gen.ps1` 覆盖。
-3. 迁移：上游新增的 `00xxx` 号迁移与我们的 `09001` 共存（`WithAllowMissing`）；表数断言（`migrate_integration_test.go`）要按合并后的实际数更新。
+3. 迁移：上游新增的 `00xxx` 号迁移与我们的 `09001`、`09002` 共存（`WithAllowMissing`）；表数断言（`migrate_integration_test.go`，现为 122）要按合并后的实际数更新。同一个测试里「回滚 09001」是一路回滚到 09001 也退掉为止（`Down` 只退最新一条），不要改回写死「退一次」。
 4. 跑 `go build ./...`、`go vet ./...`，再跑闸门集成测试与桌面端到端（`taihang\scripts\verify_gate.ps1`）。
 5. 合并后**重新审计状态词**：上游若新增了读生成状态的代码，对照 §3.4 的做法确认它对 `awaiting_approval` 正确。
 6. 前端：`pnpm exec vitest run`、`pnpm exec nuxt typecheck`、`pnpm exec eslint .`，再起浏览器冒烟（`smoke_gate_up.ps1 -Nuxt` → `node taihang\scripts\e2e_gate_ui.mjs` → `smoke_gate_down.ps1`）。**界面断言必须在真浏览器里跑**：单测里 `gateFormatFen` 没错，也没拦住「已批准 未设单价 / 不限」这种读不通的文案。
@@ -151,6 +162,5 @@ M2 实际比预估少用一个：`utils/asyncState.ts` **没有**改（等待批
 
 | 里程碑 | 文件 | 改动 |
 |---|---|---|
-| M2b | `api/openapi.yaml`（已在清单内） | `GateRecord` 加 `spec`：时长 / 张数 / 计价单位与数量 / 画幅等参数（需新迁移 `09002`，其余都在 gate 包内）。审批卡现在只显示模型、总价、提示词，看不出是几秒几张 |
-| M3 | `provider/app/routing.go` | 协议码 `council` 分派到评审会 Provider |
-| M3 | `wiring/core.go` 等 | 构造并注入评审会（⚠️ 会超预算，见 §1：先试 `desktop/assemble.go`） |
+| M2b | `api/openapi.yaml`（已在清单内） | `GateRecord` 加 `spec`：时长 / 张数 / 计价单位与数量 / 画幅等参数（需新迁移 **`09003`**，`09002` 已被评审会占用；其余都在 gate 包内）。审批卡现在只显示模型、总价、提示词，看不出是几秒几张 |
+| M4 | 前端：优先复用已打过补丁的文件 | 文本节点挂「评审过程」入口：候选 `components/canvas/BaseNode.vue`（已在清单内，再加一行异步组件，**不占新名额**）；抽屉本身是 `components/taihang/` 下的新文件。只有必须动清单外的上游文件时才用掉最后一个名额 |
