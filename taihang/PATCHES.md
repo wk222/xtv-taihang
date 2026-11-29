@@ -13,6 +13,7 @@
    - 3.3 迁移与设置（platform）
    - 3.4 状态词审计（其他域）
    - 3.5 契约（api）
+   - 3.6 前端（frontend）
 4. 生成产物（不手工合并，合并后重新生成）
 5. 合并上游的步骤
 6. 待办补丁（后续里程碑）
@@ -21,12 +22,13 @@
 
 | 类别 | 数量 | 说明 |
 |---|---|---|
-| 手写的上游源文件补丁 | 19 | 预算 ≤ 25，M1 用掉 19 |
+| 手写的上游源文件补丁 | 24 | 预算 ≤ 25：M1 用掉 19（后端），M2 用掉 5（前端，见 §3.6） |
 | 上游测试文件补丁 | 3 | 不计入预算：`execute_test.go`、`migrate_integration_test.go`、`content/domain/task_test.go` |
 | 生成产物 | 4 | `api_gen.go`、`errcode_gen.go`、`api.ts`、`errors.ts` |
 | 新增文件 | 见 §2 | 全部在新目录或新文件，不碰上游内容 |
 
-⚠️ M2（前端）预计再补 5～6 个上游前端文件（`utils/canvas.ts`、`utils/asyncState.ts`、`stores/generation.ts`、`BaseNode.vue`、`ParamPanel.vue` 等），合计会逼近 25。超出前要先回设计文档改预算并写明原因。
+⚠️ **只剩 1 个名额。** M3 在 §6 里排了 2 个后端文件（`provider/app/routing.go`、`wiring/core.go`），按现在的算法会到 26。动工前先想办法省下一个（候选：评审会 Provider 直接在已打过补丁的 `desktop/assemble.go` 里注入，不再动 `wiring/core.go`）；省不下来就回设计文档改预算并写明原因，不要悄悄超。
+M2 实际比预估少用一个：`utils/asyncState.ts` **没有**改（等待批准不是终态，`isTerminalStatus` 本来就不认它，测试钉住了这一点）。
 
 ## 2. 新增文件（不会与上游冲突）
 
@@ -41,8 +43,18 @@
 | `backend/internal/generation/repo/gate.go` | 内容哈希相关查询、放行事务用的写入 |
 | `backend/migrations/09001_gate.sql` | 状态约束、`content_hash`、部分唯一索引、两张新表 |
 | `backend/desktop/gate_e2e_test.go`、`backend/desktop/testdata/one_second.mp4` | 端到端：受理 → 等待批准 → 重启 → 批准 → 上游只提交 1 次 |
+| `frontend/utils/gate.ts`（+ `.test.ts`） | 前端闸门纯函数：状态词、金额（估价与已花费分开）、批准条件、错误翻成人话、倒计时 |
+| `frontend/utils/gateAccept.ts`（+ `.test.ts`） | 受理被拦（40990）时的转交：动态引入闸门 store，不让首屏包变大 |
+| `frontend/stores/gate.ts`（+ `.test.ts`） | 待批准列表、详情缓存、批准 / 驳回、每 15 秒与回到页面时刷新 |
+| `frontend/stores/generation.gate.test.ts` | 生成 store 的闸门行为测试（等待批准不轮询、批准后重新接上、刷新后重新跟踪） |
+| `frontend/components/taihang/` | `GateNodeOverlay.vue`（节点上的「等待批准」）、`GatePendingBadge.vue`（全站徽标 + 列表）、`GateApproveDialog.vue`（审批对话框） |
+| `backend/cmd/fakeupstream/` | OpenAI Video 兼容的假上游，只数提交次数（`GET /_stats`）：验收「批准前一次不碰」的依据 |
+| `taihang/scripts/smoke_gate_up.ps1`、`smoke_gate_down.ps1` | 起 / 拆浏览器冒烟环境：假上游 + 无窗口后端 + 种子数据（+ nuxt dev） |
+| `taihang/scripts/e2e_gate_ui.mjs`、`cdp.mjs` | 真实 Edge（无头）驱动的闸门端到端验收，27 条断言；`cdp.mjs` 是零依赖的 CDP 客户端 |
 | `taihang/scripts/gen.ps1` | Windows 上替代 `make gen` 的契约生成脚本 |
-| `taihang/scripts/verify_gate.ps1` | 闸门验收：单测 + 集成 + 端到端，串行计时，约 6 分钟 |
+| `taihang/scripts/verify_gate.ps1` | 闸门验收：单测 + 集成 + 端到端，串行计时；默认走快速档，收尾清测试库 |
+| `taihang/scripts/fast_env.ps1` | 快速档：把测试集群 / 临时目录 / 冒烟数据指到 NVMe（F:）；D: 是机械盘，一次刷盘 44 ms vs 0.5 ms |
+| `taihang/scripts/test_clean.ps1` | 清共享测试集群里累积的测试库（`-Stop` 同时停集群）；直接用 `go test` 跑集成测试后要靠它收拾 |
 | `taihang/PATCHES.md` | 本文 |
 
 ## 3. 对上游文件的补丁
@@ -105,6 +117,18 @@
 | `api/errors.yaml` | 新增 `40990 GATE_DUPLICATE_LIVE`（HTTP 409）、`42290 GATE_OVERRIDE_REQUIRED`（HTTP 422），取 90 号段避开上游 |
 | `api/openapi.yaml` | tag `gate`；8 个接口；`Gate*` 模型；`GenerationStatus` 与 `SmartcutGeneration.status` 枚举加 `awaiting_approval` |
 
+### 3.6 前端（frontend）
+
+共 5 个文件，合计约 40 行改动，其余全部在新文件里（见 §2）。
+
+| 文件 | 改动 | 为什么 | 合并时注意 |
+|---|---|---|---|
+| `utils/canvas.ts` | `GENERATION_STATUS_LABELS` 加 `awaiting_approval: "等待批准"` | 节点头部的状态词 | — |
+| `stores/generation.ts` | ① 本地常量 `isAwaitingApproval` + `refreshGatePending()`（动态引入）；② `poll` 拆成 `poll`（单飞）+ `pollLoop`，等待批准时收手不轮询；③ `applyResponse`：离开等待批准要重新接上轮询，进入时通知闸门刷新；④ `restoreNode` 认 `awaiting_approval`；⑤ 新增导出 `refresh(id)` | 等待批准不是在跑，轮询要停；批准后要有人盯到终态；刷新页面后要重新跟踪 | ⚠️ **不许在这里静态 import `utils/gate` 或 `stores/gate`**：本文件在画布页首屏包里，闸门代码必须按需加载（实测静态引入 +3.6 KB gz，改成动态后 +2.0 KB gz） |
+| `components/canvas/BaseNode.vue` | `defineAsyncComponent` 引入 `GateNodeOverlay`；在失败遮罩那行前加一行 `<component :is>`（`generation?.status === 'awaiting_approval'` 时显示） | 节点上直接批准 / 取消 | 插在 `failed` 遮罩之前，别动其余遮罩的顺序 |
+| `components/canvas/ParamPanel.vue` | 「生成」按钮 `:disabled` 加 `awaitingApproval`，`:title` 说明原因；`generate()` 的 catch 里先交给 `gateHandleAcceptError` | 等批准期间不能再点；40990 要引导去批准已有任务而不是报「生成失败」 | catch 里这一行要在原有错误处理之前 |
+| `app.vue` | 模板里加一行 `<LazyTaihangGatePendingBadge />` | 全站徽标，不依赖当前页面 | 上游若给 `app.vue` 加了 `<script>`，注意不要把徽标放进条件块 |
+
 ## 4. 生成产物（不手工合并，合并后重新生成）
 
 运行 `taihang\scripts\gen.ps1` 重新生成：
@@ -119,14 +143,14 @@
 1. `git fetch upstream`，在新分支上 `git merge upstream/main`。
 2. 冲突只会出现在 §3 的文件里；按各表「合并时注意」解决。生成产物的冲突一律取任意一边，再跑 `gen.ps1` 覆盖。
 3. 迁移：上游新增的 `00xxx` 号迁移与我们的 `09001` 共存（`WithAllowMissing`）；表数断言（`migrate_integration_test.go`）要按合并后的实际数更新。
-4. 跑 `go build ./...`、`go vet ./...`，再跑闸门集成测试与桌面端到端（见 §6 之前的验收命令）。
+4. 跑 `go build ./...`、`go vet ./...`，再跑闸门集成测试与桌面端到端（`taihang\scripts\verify_gate.ps1`）。
 5. 合并后**重新审计状态词**：上游若新增了读生成状态的代码，对照 §3.4 的做法确认它对 `awaiting_approval` 正确。
+6. 前端：`pnpm exec vitest run`、`pnpm exec nuxt typecheck`、`pnpm exec eslint .`，再起浏览器冒烟（`smoke_gate_up.ps1 -Nuxt` → `node taihang\scripts\e2e_gate_ui.mjs` → `smoke_gate_down.ps1`）。**界面断言必须在真浏览器里跑**：单测里 `gateFormatFen` 没错，也没拦住「已批准 未设单价 / 不限」这种读不通的文案。
 
 ## 6. 待办补丁（后续里程碑）
 
 | 里程碑 | 文件 | 改动 |
 |---|---|---|
-| M2 | `frontend/utils/canvas.ts`、`utils/asyncState.ts`、`stores/generation.ts` | 状态词表、不判终态但不轮询超时 |
-| M2 | `frontend/components/canvas/BaseNode.vue`、`ParamPanel.vue` | 等待批准徽标与按钮、生成按钮禁用条件 |
+| M2b | `api/openapi.yaml`（已在清单内） | `GateRecord` 加 `spec`：时长 / 张数 / 计价单位与数量 / 画幅等参数（需新迁移 `09002`，其余都在 gate 包内）。审批卡现在只显示模型、总价、提示词，看不出是几秒几张 |
 | M3 | `provider/app/routing.go` | 协议码 `council` 分派到评审会 Provider |
-| M3 | `wiring/core.go` 等 | 构造并注入评审会 |
+| M3 | `wiring/core.go` 等 | 构造并注入评审会（⚠️ 会超预算，见 §1：先试 `desktop/assemble.go`） |
