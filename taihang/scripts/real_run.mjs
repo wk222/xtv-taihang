@@ -63,6 +63,13 @@ function draftText() {
 }
 
 async function stageCouncil() {
+  // --speaker agentgo|qwen：这场会由谁发言（写全局设置 council.model；agentgo 是保留名）
+  const si = process.argv.indexOf("--speaker");
+  if (si > 0) {
+    const who = process.argv[si + 1];
+    must(await api("PUT", "/settings", { "council.model": who === "agentgo" ? "agentgo" : "council_qwen" }), "设发言人");
+    log(`发言人：${who === "agentgo" ? "AgentGo（常驻会话）" : "千问（secretary-api）"}`);
+  }
   const res = await api("POST", "/generations", {
     projectId: info.projectId, nodeId: "n_council", operation: "text2text", modelCode: "taihang_council",
     count: 1, text: draftText(), params: {}, inputs: []

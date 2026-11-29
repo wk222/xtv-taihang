@@ -73,6 +73,7 @@
 | `taihang/scripts/e2e_gate_ui.mjs`、`cdp.mjs` | 真实 Edge（无头）驱动的闸门端到端验收，30 条断言（M2b 加了 3 条：审批卡的规格、计价算式、列表行的规格）；`cdp.mjs` 是零依赖的 CDP 客户端（**M4**：启动参数关掉了窗口遮挡检测，否则窗口被别的窗口盖住时页面被当成不可见，抽屉 / 对话框的关闭动画停在半路） |
 | `taihang/scripts/e2e_council_ui.mjs` | **M4**：评审会的浏览器端到端验收：开会时节点角标与抽屉实时更新、抽屉内容、审批卡的评审结论与追加内容高亮、评审会没开成时失败层写真实原因、轮数用完没通过的会、没评审过又要求评审的视频；每次用新节点号与全新浏览器档案 |
 | `backend/cmd/musebridge/` | **M5**：把 tabtv 的 `openai_video` 协议翻成 muse2api 的接口（免费视频通道）：提交 / 查询 / 取片三个端点 + `/v1/models`；提交前就拒掉 muse 做不了的（超 10 秒、视频 / 音频参考、首尾帧、多图）；首帧图自己取回转 data URI；只监听回环；密钥不进日志。**不占上游补丁名额** |
+| `taihang/scripts/real_deps.ps1` | **M5**：起 / 停真跑依赖的外部服务（muse2api、secretary-api、AgentGo `--serve`）；只记录并停自己起的进程（`<Root>\ext_pids.json`） |
 | `taihang/scripts/real_up.ps1`、`real_run.mjs` | **M5**：真跑环境（真实文本模型 + muse）与驱动（`council` / `video [--approve]` / `collect`）。文本模型密钥运行时取，不落盘；拆除用 `smoke_gate_down.ps1 -Root <Root>` |
 | `taihang/scripts/gen.ps1` | Windows 上替代 `make gen` 的契约生成脚本 |
 | `taihang/scripts/verify_gate.ps1` | 闸门验收：单测 + 集成 + 端到端，串行计时；默认走快速档，收尾清测试库 |

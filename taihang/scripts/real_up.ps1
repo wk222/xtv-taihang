@@ -25,6 +25,7 @@ param(
   [string]$SecretaryExe = 'D:\云电脑穿透\secretary-api\secretary-api.exe',
   [string]$TextModel = 'qwen/qwen3.7-max',
   [int]$WebPort = 3000,
+  [string]$AgentGoInfo = 'C:\Users\wgk\AppData\Local\agentgo-serve.json',   # AgentGo --serve 写的连接信息（含令牌）
   [switch]$Nuxt,
   [switch]$FreshData,
   [switch]$NoBuild
@@ -136,6 +137,12 @@ Model @{
   apiProtocol = 'openai_chat'; submitPath = '/chat/completions'; estSeconds = 30; sort = 2
 }
 $null = Api PUT '/api/v1/settings' @{ 'provider.allow_private_network' = $true; 'council.model' = 'council_qwen'; 'council.rounds' = 3 }
+if (Test-Path $AgentGoInfo) {
+  # AgentGo 常驻网关在跑：把地址与令牌写进设置（令牌只经内存，不打印不落盘）。选谁发言由驱动的 --speaker 决定。
+  $ag = Get-Content $AgentGoInfo -Raw | ConvertFrom-Json
+  $null = Api PUT '/api/v1/settings' @{ 'council.agentgo_url' = "http://$($ag.addr)"; 'council.agentgo_token' = [string]$ag.token }
+  Write-Step "AgentGo 网关已登记：http://$($ag.addr)"
+}
 
 Write-Step '写种子：项目与画布（评审会节点 → 视频节点）'
 $project = Api POST '/api/v1/projects' @{ name = '太行犬四狗开口（真跑）' }

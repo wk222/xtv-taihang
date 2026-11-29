@@ -51,6 +51,12 @@ func TestPrompts_形状(t *testing.T) {
 	if !strings.Contains(sys, "编剧") || !strings.Contains(sys, "不要提") {
 		t.Errorf("评审员系统指令不对：%s", sys)
 	}
+	// 真跑里编剧要求把台词补进提示词、机检又不许有，三轮来回翻；这几句是把它拉住的。
+	for _, want := range []string{"台词原文只在需求单里", "不要要求把台词补进提示词", "需求单没给台词原文时，台词类条目视为通过"} {
+		if !strings.Contains(sys, want) {
+			t.Errorf("评审员系统指令缺 %q：%s", want, sys)
+		}
+	}
 	user := CriticUser("需求单正文", "清单正文", "方案正文")
 	for _, want := range []string{"需求单（评审依据）：\n需求单正文", "你的清单：\n清单正文", "待评审提示词：\n方案正文", `"pass"`} {
 		if !strings.Contains(user, want) {
