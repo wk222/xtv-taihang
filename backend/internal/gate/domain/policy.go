@@ -72,6 +72,16 @@ func EstimateFen(unit string, fenPerUnit int64, count, durationSec, promptRunes 
 	if fenPerUnit <= 0 {
 		return 0
 	}
+	units := EstimateUnits(unit, count, durationSec, promptRunes)
+	if units > maxFen/fenPerUnit {
+		return maxFen
+	}
+	return fenPerUnit * units
+}
+
+// EstimateUnits 算计价数量：估价里被单价乘的那个数。估价（EstimateFen）与审批卡上的计价算式（Spec.Units）
+// 都用它，保证卡上写的「5 秒 × ¥0.06 = ¥0.30」与总价一致。
+func EstimateUnits(unit string, count, durationSec, promptRunes int) int64 {
 	units := int64(count)
 	if units < 1 {
 		units = 1
@@ -88,10 +98,7 @@ func EstimateFen(unit string, fenPerUnit int64, count, durationSec, promptRunes 
 			units = 1
 		}
 	}
-	if units > maxFen/fenPerUnit {
-		return maxFen
-	}
-	return fenPerUnit * units
+	return units
 }
 
 // PromptRunes 提示词的码点数（按千字计价用；不是字节数）。

@@ -529,3 +529,83 @@ func TestIntegration_09001付费闸门约束(t *testing.T) {
 		t.Fatalf("回滚后重新迁移失败: %v", err)
 	}
 }
+
+// 【太行二开】09003 审批卡规格：加列、默认值、非空、回滚后再迁移。
+//
+// 旧记录（没有规格）必须读得出来，不能因为加了一列让整张待批准列表读不出 ——
+// 「加列时已经存在的行」「回滚后再迁移」都要在真库里证明，读 SQL 推断不算数。
+func TestIntegration_09003审批卡规格列(t *testing.T) {
+	dsn := startPG(t)
+	r, err := migrate.Open(dsn, migrations.FS, migrations.Dir, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	ctx := context.Background()
+	if err := r.Up(ctx); err != nil {
+		t.Fatal(err)
+	}
+	db := r.DB()
+
+	hasSpec := func() int {
+		return count(t, db, `select count(*) from information_schema.columns
+			where table_schema = 'public' and table_name = 'gate_record' and column_name = 'spec'`)
+	}
+	if hasSpec() != 1 {
+		t.Fatal("迁移后 gate_record 应有 spec 列")
+	}
+
+	// 老写法的插入（不带 spec）仍然合法，读出来是 {}。
+	ins := `insert into gate_record (generation_id, workspace_id, content_hash, model_code, operation_code,
+		result_type, expires_at) values ($1, 1, 'h', 'm', 'op', 'video', now())`
+	if _, err := db.Exec(ins, 1); err != nil {
+		t.Fatalf("不带 spec 的插入应合法: %v", err)
+	}
+	if n := count(t, db, `select count(*) from gate_record where generation_id = 1 and spec = '{}'::jsonb`); n != 1 {
+		t.Error("没写规格的记录应默认为 {}")
+	}
+	if _, err := db.Exec(`update gate_record set spec = null where generation_id = 1`); err == nil {
+		t.Error("spec 不允许为空")
+	}
+	if _, err := db.Exec(`update gate_record set spec = '{"count":2}'::jsonb where generation_id = 1`); err != nil {
+		t.Fatalf("写入规格应成功: %v", err)
+	}
+
+	// 回滚到 09003 之前：列没了，库里已有的行还在（只是丢了规格），此时新来的行也能写。
+	// ⚠️ Down 只退「当前最新」的一条，后面还会有别的里程碑迁移，所以循环退到 09003 退掉为止。
+	for i := 0; ; i++ {
+		v, err := r.Version(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if v < 9003 {
+			break
+		}
+		if i >= 10 {
+			t.Fatalf("回滚了 %d 次版本仍是 %d，回滚没有推进", i, v)
+		}
+		if err := r.Down(ctx); err != nil {
+			t.Fatalf("回滚 %d 失败: %v", v, err)
+		}
+	}
+	if hasSpec() != 0 {
+		t.Fatal("回滚后不该再有 spec 列")
+	}
+	if n := count(t, db, `select count(*) from gate_record`); n != 1 {
+		t.Fatalf("回滚不该丢记录，期望 1 行，实际 %d", n)
+	}
+	if _, err := db.Exec(ins, 2); err != nil {
+		t.Fatalf("回滚后（没有 spec 列）插入应合法: %v", err)
+	}
+
+	// 再迁移：加列时已经存在的行（一条回滚前写的、一条回滚后写的）都读得出来，规格都是 {}。
+	if err := r.Up(ctx); err != nil {
+		t.Fatalf("回滚后重新迁移失败: %v", err)
+	}
+	if hasSpec() != 1 {
+		t.Fatal("再迁移后应又有 spec 列")
+	}
+	if n := count(t, db, `select count(*) from gate_record where spec = '{}'::jsonb`); n != 2 {
+		t.Errorf("加列时已存在的行规格应都是 {}，期望 2 行，实际 %d", n)
+	}
+}

@@ -9057,7 +9057,40 @@ export interface components {
             finishedAt?: string;
         };
         /**
-         * @description 一条闸门记录：这次生成要花多少钱、用的什么内容、机检与评审的结论、有没有被批准。
+         * @description 这次生成的规格与计价算式：批准的人据此看懂这笔钱买的是什么（几秒、几条、什么画幅）、总价怎么算的。
+         *     受理时由服务端算好存下，之后不重算（事后改了单价，这张卡上的数字也不变）。
+         *
+         *     `units × fenPerUnit` 等于记录的 `estFen`；例外：没设单价（`fenPerUnit` 为 0，估价为 0），
+         *     或乘积超过封顶值（估价被封顶），这两种情况界面不写算式。
+         *
+         *     M2b 之前受理的旧记录没有规格：`count` 为 0、其余必有项为 0 / 空串，界面不显示规格行。
+         */
+        GateSpec: {
+            /** @description 受理采用的时长（秒）。视频没传时长时是默认值 5；没有时长概念的类型为 0。 */
+            durationSec: number;
+            /** @description 张数 / 条数 / 次数，至少 1；0 只出现在旧记录 */
+            count: number;
+            /** @description 报价的计价单位：`per_second` / `per_image` / `per_time` / `per_kchar`；没有报价为空串。 */
+            priceUnit: string;
+            /**
+             * Format: int64
+             * @description 计价数量：按秒 = 秒数；按千字 = 千字数（向上取整、至少 1）；其余 = 张数 / 次数。
+             */
+            units: number;
+            /**
+             * Format: int64
+             * @description 本次采用的单价（分 / 计价单位）；0 = 没设单价（估价为 0）。
+             */
+            fenPerUnit: number;
+            /** @description 画幅，如 9:16；参数里没有则缺省（不替上游编默认值） */
+            aspectRatio?: string;
+            /** @description 清晰度，如 720p；参数里没有则缺省 */
+            resolution?: string;
+            /** @description 是否带音频；参数里没有则缺省 */
+            audio?: boolean;
+        };
+        /**
+         * @description 一条闸门记录：这次生成要花多少钱、规格是什么、用的什么内容、机检与评审的结论、有没有被批准。
          *     `decision` 缺省表示还没有决定（待批准）。
          */
         GateRecord: {
@@ -9075,6 +9108,7 @@ export interface components {
              * @description 预估花费（分）。按模型策略里的单价估，免费通道为 0。
              */
             estFen: number;
+            spec: components["schemas"]["GateSpec"];
             /** @description 真正发给上游的提示词全文（上游文本 + 自身 prompt + 素材词） */
             effectivePrompt: string;
             inputs: components["schemas"]["GateInput"][];

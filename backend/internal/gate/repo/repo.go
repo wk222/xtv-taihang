@@ -28,6 +28,7 @@ type Record struct {
 	OperationCode   string
 	ResultType      string
 	EstFen          int64
+	Spec            json.RawMessage // 受理时算好的规格与计价算式（domain.Spec 的 JSON，迁移 09003）；旧记录是 {}
 	EffectivePrompt string
 	InputsBrief     json.RawMessage
 	Lint            json.RawMessage
@@ -59,14 +60,15 @@ const recCols = `r.generation_id, r.workspace_id, r.content_hash, r.model_code, 
 	r.result_type, r.est_fen, r.effective_prompt, r.inputs_brief, r.lint, r.require_council,
 	coalesce(r.council_run_id,0), coalesce(r.council_verdict,''), coalesce(r.prev_success_id,0),
 	r.requested_by, r.requested_at, r.expires_at, coalesce(r.decision,''), r.decided_at,
-	coalesce(r.decided_by,0), r.overrides, coalesce(r.note,''), r.submitted_at`
+	coalesce(r.decided_by,0), r.overrides, coalesce(r.note,''), r.submitted_at, r.spec`
 
+// recTargets 与 recCols 一一对应、顺序一致：列与扫描目标错位不会编译报错，只会把数据读进别的字段。
 func recTargets(r *Record) []any {
 	return []any{&r.GenerationID, &r.WorkspaceID, &r.ContentHash, &r.ModelCode, &r.OperationCode,
 		&r.ResultType, &r.EstFen, &r.EffectivePrompt, &r.InputsBrief, &r.Lint, &r.RequireCouncil,
 		&r.CouncilRunID, &r.CouncilVerdict, &r.PrevSuccessID,
 		&r.RequestedBy, &r.RequestedAt, &r.ExpiresAt, &r.Decision, &r.DecidedAt,
-		&r.DecidedBy, &r.Overrides, &r.Note, &r.SubmittedAt}
+		&r.DecidedBy, &r.Overrides, &r.Note, &r.SubmittedAt, &r.Spec}
 }
 
 func scanRow(row pgx.Row) (Row, error) {
@@ -86,12 +88,13 @@ func (r *Repo) InsertInTx(ctx context.Context, tx pgx.Tx, x Record) error {
 	_, err := tx.Exec(ctx, `
 		insert into gate_record (generation_id, workspace_id, content_hash, model_code, operation_code,
 			result_type, est_fen, effective_prompt, inputs_brief, lint, require_council,
-			council_run_id, council_verdict, prev_success_id, requested_by, requested_at, expires_at)
+			council_run_id, council_verdict, prev_success_id, requested_by, requested_at, expires_at, spec)
 		values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,
-			nullif($12::bigint,0), nullif($13,''), nullif($14::bigint,0), $15, now(), $16)`,
+			nullif($12::bigint,0), nullif($13,''), nullif($14::bigint,0), $15, now(), $16, $17)`,
 		x.GenerationID, x.WorkspaceID, x.ContentHash, x.ModelCode, x.OperationCode,
 		x.ResultType, x.EstFen, x.EffectivePrompt, jsonOr(x.InputsBrief, "[]"), jsonOr(x.Lint, "{}"),
-		x.RequireCouncil, x.CouncilRunID, x.CouncilVerdict, x.PrevSuccessID, x.RequestedBy, x.ExpiresAt)
+		x.RequireCouncil, x.CouncilRunID, x.CouncilVerdict, x.PrevSuccessID, x.RequestedBy, x.ExpiresAt,
+		jsonOr(x.Spec, "{}"))
 	return err
 }
 

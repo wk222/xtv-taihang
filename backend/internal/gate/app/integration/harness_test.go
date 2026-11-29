@@ -237,7 +237,16 @@ func (e *env) setPolicy(approve *bool, requireCouncil bool) {
 }
 
 func (e *env) accept(prompt, key string) (genapp.AcceptResult, error) {
-	params, _ := json.Marshal(map[string]any{"prompt": prompt})
+	return e.acceptWith(prompt, key, nil)
+}
+
+// acceptWith 在默认参数之外再带一组用户参数（画幅、清晰度、是否带音频……）。
+func (e *env) acceptWith(prompt, key string, extra map[string]any) (genapp.AcceptResult, error) {
+	p := map[string]any{"prompt": prompt}
+	for k, v := range extra {
+		p[k] = v
+	}
+	params, _ := json.Marshal(p)
 	return e.svc.Accept(e.ctx, genapp.AcceptInput{
 		WorkspaceID: ws, PayerAccountID: payer, UserID: user, ProjectID: proj,
 		NodeID: "n_video_1", OperationCode: "text2video", ModelCode: modelCode,
@@ -247,7 +256,12 @@ func (e *env) accept(prompt, key string) (genapp.AcceptResult, error) {
 
 func (e *env) mustAccept(prompt, key string) int64 {
 	e.t.Helper()
-	res, err := e.accept(prompt, key)
+	return e.mustAcceptWith(prompt, key, nil)
+}
+
+func (e *env) mustAcceptWith(prompt, key string, extra map[string]any) int64 {
+	e.t.Helper()
+	res, err := e.acceptWith(prompt, key, extra)
 	if err != nil {
 		e.t.Fatalf("受理失败：%v", err)
 	}

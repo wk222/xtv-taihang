@@ -131,6 +131,33 @@ func gateStr(m map[string]any, k string) string {
 	}
 }
 
+// gateNum 取一个数字字段（JSON 数字解码成 float64）；缺字段或不是数字返回 0。
+func gateNum(m map[string]any, k string) int64 {
+	f, _ := m[k].(float64)
+	return int64(f)
+}
+
+// checkGateSpec 断言一条闸门记录的规格：5 秒 / 1 条 / 9:16、带计价单位与单价、数量 × 单价 = 总价。
+// 返回单价（调用方用它证明「受理后改价不影响卡上的数字」）。
+func checkGateSpec(t *testing.T, rec map[string]any) int64 {
+	t.Helper()
+	spec, _ := rec["spec"].(map[string]any)
+	if spec == nil {
+		t.Fatalf("闸门记录应带规格：%v", rec)
+	}
+	if gateNum(spec, "durationSec") != 5 || gateNum(spec, "count") != 1 || gateStr(spec, "aspectRatio") != "9:16" {
+		t.Fatalf("规格应是 5 秒 / 1 条 / 9:16：%v", spec)
+	}
+	if gateStr(spec, "priceUnit") == "" || gateNum(spec, "fenPerUnit") <= 0 {
+		t.Fatalf("规格应带计价单位与单价：%v", spec)
+	}
+	est := gateNum(rec, "estFen")
+	if est <= 0 || gateNum(spec, "units")*gateNum(spec, "fenPerUnit") != est {
+		t.Fatalf("「数量 × 单价」应等于总价 %d：%v", est, spec)
+	}
+	return gateNum(spec, "fenPerUnit")
+}
+
 func TestGateE2E_付费闸门端到端(t *testing.T) {
 	if _, err := resources.Postgres(); err != nil {
 		t.Skipf("没有 PG 二进制：%v", err)
@@ -238,6 +265,22 @@ func TestGateE2E_付费闸门端到端(t *testing.T) {
 	if !strings.Contains(gateStr(view, "effectivePrompt"), "老卫生室") {
 		t.Fatalf("审批页应展示将发给上游的提示词：%v", view["effectivePrompt"])
 	}
+	// 审批卡的规格与算式（M2b）：不只给一个总价 —— 时长、条数、画幅都在，且「数量 × 单价 = 总价」。
+	spec1 := checkGateSpec(t, view)
+
+	// 受理之后改了单价：已经摆在卡上的规格与总价不变（批准的是当时看到的那一版）。
+	code, out = call(http.MethodPut, "/api/v1/gate/policies/gate_video", map[string]any{"fenPerUnit": 600})
+	ok2xx("改闸门单价", code, out)
+	code, out = call(http.MethodGet, "/api/v1/gate/pending", nil)
+	ok2xx("改价后的待批准列表", code, out)
+	repriced, _ := out["items"].([]any)
+	if len(repriced) != 1 {
+		t.Fatalf("改价后仍应有 1 条待批准：%v", out)
+	}
+	if after, _ := repriced[0].(map[string]any); checkGateSpec(t, after) != spec1 ||
+		gateNum(after, "estFen") != gateNum(view, "estFen") {
+		t.Fatalf("受理后改单价，卡上的单价 / 总价不该变：之前 %v 之后 %v", view, after)
+	}
 
 	// ④ 同内容再来一次（换了幂等键，模拟另一个入口）：被拦，并指向已有任务。
 	code, out = accept(prompt)
@@ -302,8 +345,13 @@ func TestGateE2E_付费闸门端到端(t *testing.T) {
 	// ⑧ 账本：这一笔在账上。
 	code, out = call(http.MethodGet, "/api/v1/gate/ledger", nil)
 	ok2xx("账本", code, out)
-	if rows, _ := out["items"].([]any); len(rows) != 1 {
+	rows, _ := out["items"].([]any)
+	if len(rows) != 1 {
 		t.Fatalf("账本应有 1 笔：%v", out)
+	}
+	// 账本里的规格与受理时一致（不是按改价之后的单价重算）。
+	if row, _ := rows[0].(map[string]any); checkGateSpec(t, row) != spec1 {
+		t.Fatalf("账本里的单价应仍是受理时的 %d：%v", spec1, rows[0])
 	}
 
 	// ⑨ 同内容已成功：不拦、不静默复用 —— 照常停在等待批准，并告诉你上次成片是哪个任务；驳回后上游次数不变。

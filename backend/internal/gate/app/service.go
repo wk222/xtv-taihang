@@ -175,14 +175,22 @@ func (s *Service) Evaluate(ctx context.Context, ask genapp.GateAsk) (*genapp.Gat
 		councilRun, councilVerdict = s.council.Find(ctx, ask.WorkspaceID, prompt)
 	}
 
+	// 估价与规格出自同一组事实：卡片上的「数量 × 单价」与总价从同一个 EstimateUnits 来，不会对不上。
+	// 规格此刻存下、之后不重算（批准的是当时看到的那一版）。
+	promptRunes := domain.PromptRunes(prompt)
+	specJSON, _ := json.Marshal(domain.BuildSpec(domain.SpecInput{
+		ResultType: ask.ResultType, PriceUnit: ask.PriceUnit, FenPerUnit: pol.FenPerUnit,
+		Count: ask.Count, DurationSec: ask.DurationSec, PromptRunes: promptRunes, Params: ask.Params,
+	}))
+
 	now := s.now()
 	return &genapp.GateHold{
 		ContentHash: hash,
 		Record: gaterepo.Record{
 			WorkspaceID: ask.WorkspaceID, ContentHash: hash,
 			ModelCode: ask.ModelCode, OperationCode: ask.OperationCode, ResultType: ask.ResultType,
-			EstFen: domain.EstimateFen(ask.PriceUnit, pol.FenPerUnit, ask.Count, ask.DurationSec,
-				domain.PromptRunes(prompt)),
+			EstFen:          domain.EstimateFen(ask.PriceUnit, pol.FenPerUnit, ask.Count, ask.DurationSec, promptRunes),
+			Spec:            specJSON,
 			EffectivePrompt: prompt, InputsBrief: briefJSON, Lint: lintJSON,
 			RequireCouncil: pol.RequireCouncil, CouncilRunID: councilRun, CouncilVerdict: councilVerdict,
 			PrevSuccessID: prev,
@@ -265,6 +273,7 @@ type View struct {
 	OperationCode    string          `json:"operationCode"`
 	ResultType       string          `json:"resultType"`
 	EstFen           int64           `json:"estFen"`
+	Spec             domain.Spec     `json:"spec"`
 	EffectivePrompt  string          `json:"effectivePrompt"`
 	Inputs           json.RawMessage `json:"inputs"`
 	Lint             json.RawMessage `json:"lint"`
@@ -291,11 +300,14 @@ func toView(r gaterepo.Row) View {
 	}
 	var overrides []string
 	_ = json.Unmarshal(r.Overrides, &overrides)
+	// 旧记录（迁移 09003 之前受理的）存的是 {}：读出来是零值（count 为 0），界面据此不显示规格行。
+	var spec domain.Spec
+	_ = json.Unmarshal(r.Spec, &spec)
 	return View{
 		GenerationID: r.GenerationID, ProjectID: r.ProjectID, NodeID: r.NodeID,
 		GenerationStatus: r.GenStatus, ContentHash: r.ContentHash,
 		ModelCode: r.ModelCode, OperationCode: r.OperationCode, ResultType: r.ResultType,
-		EstFen: r.EstFen, EffectivePrompt: r.EffectivePrompt,
+		EstFen: r.EstFen, Spec: spec, EffectivePrompt: r.EffectivePrompt,
 		Inputs: rawOr(r.InputsBrief, "[]"), Lint: rawOr(r.Lint, "{}"),
 		RequireCouncil: r.RequireCouncil, CouncilRunID: r.CouncilRunID, CouncilVerdict: r.CouncilVerdict,
 		RequiredOverrides: required, PrevSuccessID: r.PrevSuccessID,
