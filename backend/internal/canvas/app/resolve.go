@@ -314,6 +314,10 @@ func upstreamMessage(node, status string) string {
 	switch status {
 	case "queued":
 		return fmt.Sprintf("上游节点 %s 还在排队，请等它完成", node)
+	case "awaiting_approval":
+		// 【太行二开】付费闸门：上游是个视频节点，停在等人批准。说清楚「要人动手」，
+		// 否则用户会一直等一个不会自己开始的节点。
+		return fmt.Sprintf("上游节点 %s 在等待批准，请先批准它", node)
 	case "running":
 		return fmt.Sprintf("上游节点 %s 正在生成，请等它完成", node)
 	case "failed":

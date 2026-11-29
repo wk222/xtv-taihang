@@ -7,6 +7,7 @@ import "strings"
 // ⚠️ **四类任务的状态词表并不一致**，这是真实存在的差异：
 //
 //	generation    queued / running / success / failed / cancelled
+//	              + awaiting_approval（【太行二开】付费闸门：已受理、等人批准，还没花钱）
 //	render_job    queued / running / success / failed / cancelled
 //	export_task   queued / running / success / failed            （没有 cancelled）
 //	workflow_run  pending / running / success / partial_success / failed / cancelled
@@ -61,7 +62,10 @@ func NormalizeState(kind TaskKind, raw string) TaskState {
 	switch strings.TrimSpace(raw) {
 	// ⚠️ `pending` 只有整图运行在用 —— 少了这一行，整张图的排队任务
 	// 会全部落进 failed，而用户看到的是一排"失败"的运行。
-	case "pending", "queued":
+	//
+	// 【太行二开】`awaiting_approval` 也落进 queued：它是「还没开始」的一种，用户要在
+	// 「排队中」里找到它去批准；落进 failed 的话每条等批准的任务都会被当成失败显示。
+	case "pending", "queued", "awaiting_approval":
 		return StateQueued
 	case "running":
 		return StateRunning
@@ -115,7 +119,7 @@ func ParseState(s string) (TaskState, bool) {
 func RawStatesFor(s TaskState) []string {
 	switch s {
 	case StateQueued:
-		return []string{"queued", "pending"}
+		return []string{"queued", "pending", "awaiting_approval"}
 	case StateRunning:
 		return []string{"running"}
 	case StateSuccess:
@@ -137,7 +141,7 @@ func RawStatesFor(s TaskState) []string {
 // 而任务中心是唯一一个必须认得全部的地方。
 func AllRawStates() map[TaskKind][]string {
 	return map[TaskKind][]string{
-		KindGeneration: {"queued", "running", "success", "failed", "cancelled"},
+		KindGeneration: {"queued", "running", "success", "failed", "cancelled", "awaiting_approval"},
 		KindRender:     {"queued", "running", "success", "failed", "cancelled"},
 		KindExport:     {"queued", "running", "success", "failed"},
 		KindWorkflow: {"pending", "running", "success", "partial_success",

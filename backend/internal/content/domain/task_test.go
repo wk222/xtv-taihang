@@ -13,13 +13,15 @@ import (
 // 四类里有一类的状态词对不上，那一类就整体消失 —— 而列表看起来很正常。
 func TestNormalizeState_覆盖每个域的每个取值(t *testing.T) {
 	want := map[string]TaskState{
-		"queued":          StateQueued,
-		"pending":         StateQueued, // ⚠️ 只有整图运行用 pending
-		"running":         StateRunning,
-		"success":         StateSuccess,
-		"partial_success": StatePartial,
-		"failed":          StateFailed,
-		"cancelled":       StateCancelled,
+		"queued":  StateQueued,
+		"pending": StateQueued, // ⚠️ 只有整图运行用 pending
+		// 【太行二开】付费闸门的「等待批准」：落 failed 的话每条等批准的任务都显示成失败。
+		"awaiting_approval": StateQueued,
+		"running":           StateRunning,
+		"success":           StateSuccess,
+		"partial_success":   StatePartial,
+		"failed":            StateFailed,
+		"cancelled":         StateCancelled,
 	}
 	for kind, raws := range AllRawStates() {
 		for _, raw := range raws {

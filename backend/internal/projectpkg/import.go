@@ -300,7 +300,8 @@ func fixup(t string, row map[string]any, ops, models map[string]string) {
 		row["idempotency_key"] = "import:" + fmt.Sprint(row["id"])
 		row["retry_of_id"] = nil
 		// 进行中的任务在新机器上没有任何执行者：判失败，免得节点永远转圈。
-		if st := fmt.Sprint(row["status"]); st == "queued" || st == "running" {
+		// 【太行二开】等待批准的任务同理：批准记录（gate_record）不随包走，新机器上没人能批它。
+		if st := fmt.Sprint(row["status"]); st == "queued" || st == "running" || st == "awaiting_approval" {
 			row["status"] = "failed"
 			row["error_code"] = "import_incomplete"
 			row["error_message"] = "导出时任务尚未完成"

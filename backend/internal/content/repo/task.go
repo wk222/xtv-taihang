@@ -89,6 +89,8 @@ const taskUnionTemplate = `
 	select g.id, 'generation' as kind,
 	       case g.status
 	         when 'queued' then 'queued' when 'running' then 'running'
+	         -- 【太行二开】等批准 = 还没开始，落进排队中（与 domain.NormalizeState 一致）。
+	         when 'awaiting_approval' then 'queued'
 	         when 'success' then 'success' when 'cancelled' then 'cancelled'
 	         else 'failed' end as state,
 	       -- generation 存的是 operation_id 不是 code，要关联取名字；

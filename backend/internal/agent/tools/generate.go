@@ -269,10 +269,16 @@ func (t Generate) submit(ctx context.Context, rc app.RunContext, a GenerateArgs,
 	wait := a.Wait == nil || *a.Wait
 	genID := strconv.FormatInt(res.GenerationID, 10)
 	orch.Link(ctx, c, nodeID, res.GenerationID)
-	content, _ := json.Marshal(map[string]any{
+	result := map[string]any{
 		"generationId": genID, "nodeId": nodeID, "credits": accepted.Credits,
 		"status": accepted.Status, "waiting": wait,
-	})
+	}
+	// 【太行二开】付费闸门：视频受理后停在「等待批准」，批准只能由用户在界面里点（批准接口不在工具清单里）。
+	// 把这件事告诉模型，免得它为一个"没动静"的任务再发一次同样的生成（那会被 409 拦下，但白白多一轮对话）。
+	if accepted.Status == "awaiting_approval" {
+		result["message"] = "已受理，正在等待用户在界面里批准；批准前不会提交上游、不会花钱。请不要重复发起同样的生成。"
+	}
+	content, _ := json.Marshal(result)
 	display, _ := json.Marshal(map[string]any{
 		"generationId": genID, "nodeId": nodeID, "credits": accepted.Credits,
 		"modelCode": a.ModelCode, "operationCode": a.OperationCode,

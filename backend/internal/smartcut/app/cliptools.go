@@ -290,7 +290,8 @@ func (s *Service) clipBusy(ctx context.Context, ws, tid, clipID int64) error {
 	if err != nil {
 		return httpx.Wrap(errcode.Internal, err)
 	}
-	if status == "queued" || status == "running" {
+	// 【太行二开】awaiting_approval（等待批准）也算"还在途中"：这一段的重拍还没批准，不能再发起第二次。
+	if status == "queued" || status == "running" || status == "awaiting_approval" {
 		return httpx.Errf(errcode.InvalidStateTransition, "这一段正在重新生成，等它完成再试")
 	}
 	_, _ = s.clipTools.Pending.ClearClipPending(ctx, ws, tid, clipID, pending)
@@ -388,7 +389,8 @@ func regenUnsuitable(detail string) error {
 }
 
 func (s *Service) markPending(ctx context.Context, ws, tid, clipID int64, acc ClipAccepted) {
-	if acc.Status != "queued" && acc.Status != "running" {
+	// 【太行二开】等待批准的任务同样要打上"生成中"标记（否则剪辑台看不到这一段在等批准、还会放行第二次重拍）。
+	if acc.Status != "queued" && acc.Status != "running" && acc.Status != "awaiting_approval" {
 		return
 	}
 	if _, err := s.clipTools.Pending.SetClipPending(ctx, ws, tid, clipID, acc.GenerationID); err != nil {
