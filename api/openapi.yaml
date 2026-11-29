@@ -41,6 +41,8 @@ tags:
     description: 积分账本、余额与流水
   - name: generation
     description: 生成任务
+  - name: gate
+    description: 【太行二开】付费闸门：视频等花钱的生成先等人批准，再提交上游（待批准、详情、批准、驳回、账本、策略）
   - name: media
     description: 上传与受保护媒体
   - name: workflow
@@ -4341,6 +4343,165 @@ paths:
               schema: { $ref: '#/components/schemas/Generation' }
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/UnprocessableEntity' }
+
+  # ==================== 【太行二开】付费闸门 ====================
+  # 默认所有视频生成先等人批准（`awaiting_approval`），批准后才排队、才提交上游；免费通道在策略里标 `approve=false`。
+  # 批准接口不暴露给内置 Agent 的工具：花钱的决定只能由人在界面上做。
+  /gate/pending:
+    get:
+      tags: [gate]
+      operationId: listGatePending
+      description: 待批准的任务（按受理时间新到旧，最多 200 条）与汇总（待批准条数 / 预估金额、今日已批、今日预算）。
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceId'
+      responses:
+        '200':
+          description: 待批准列表
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GatePending' }
+
+  /gate/ledger:
+    get:
+      tags: [gate]
+      operationId: listGateLedger
+      description: |
+        账本：已决定的记录（批准 / 驳回 / 过期），按决定时间新到旧，游标分页。
+        批准的每一笔都带估价、覆盖项与第一次提交上游的时间 —— 事后对账用。
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: 账本一页
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GateLedger' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /gate/config:
+    get:
+      tags: [gate]
+      operationId: getGateConfig
+      description: |
+        闸门的全局配置与全部模型策略。全局三项（`gate.enabled` / `gate.daily_budget_yuan` / `gate.expire_hours`）
+        在 `PUT /settings` 里改；模型策略用 `PUT /gate/policies/{modelCode}`。
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceId'
+      responses:
+        '200':
+          description: 配置
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GateConfig' }
+
+  /gate/policies/{modelCode}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: modelCode
+        in: path
+        required: true
+        description: 模型编码
+        schema: { type: string, minLength: 1, maxLength: 64 }
+    put:
+      tags: [gate]
+      operationId: setGatePolicy
+      description: |
+        写入一个模型的闸门策略：`approve` 为 null 按默认（视频要批准）、true 一定要批准、false 免批准（免费通道）；
+        `fenPerUnit` 是每个计价单位多少分（估价用，免费通道填 0）；`requireCouncil` 为 true 时批准前必须过评审会。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GatePolicyInput' }
+      responses:
+        '200':
+          description: 保存后的策略
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GatePolicy' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+    delete:
+      tags: [gate]
+      operationId: deleteGatePolicy
+      description: 删掉一个模型的策略，回到全部默认。
+      responses:
+        '204': { description: 已删除 }
+
+  /generations/{generationId}/gate:
+    parameters:
+      - $ref: '#/components/parameters/GenerationId'
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      tags: [gate]
+      operationId: getGenerationGate
+      description: |
+        一条任务的审批详情：生效提示词全文、参考图、估价、机检结果、评审结论、同内容以前成功过的任务、
+        需要明确放行的项。任务不归闸门管（没有记录）时 404。
+      responses:
+        '200':
+          description: 审批详情
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GateDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /generations/{generationId}/approve:
+    parameters:
+      - $ref: '#/components/parameters/GenerationId'
+      - $ref: '#/components/parameters/WorkspaceId'
+    post:
+      tags: [gate]
+      operationId: approveGeneration
+      description: |
+        批准并提交：同一个事务里完成「校验 → 今日预算 → awaiting_approval 变 queued → 写 outbox → 记决定」。
+        需要 `generate` 权限（花钱的决定）。
+
+        - `contentHash` 必须是详情里给人看的那一份的哈希，不一致 409（`VERSION_CONFLICT`）：批准的是"看到的内容"；
+        - 机检有错误、或策略要求过评审会而没过：必须在 `overrides` 里带上对应的项（`lint` / `council`），
+          否则 422（`GATE_OVERRIDE_REQUIRED`，`details.missing` 列出缺哪些）；
+        - 超出今日预算 422（`QUOTA_EXCEEDED`，`details.reason=gate_over_budget`）；
+        - 已经批准 / 驳回 / 过期 / 取消的 409（`INVALID_STATE_TRANSITION`）。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GateApproveRequest' }
+      responses:
+        '200':
+          description: 已批准（任务已排队）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GateRecord' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
+
+  /generations/{generationId}/reject:
+    parameters:
+      - $ref: '#/components/parameters/GenerationId'
+      - $ref: '#/components/parameters/WorkspaceId'
+    post:
+      tags: [gate]
+      operationId: rejectGeneration
+      description: |
+        驳回：先记决定（与批准互斥），再取消任务并退款。已经批准 / 驳回 / 过期 / 取消的 409。
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GateRejectRequest' }
+      responses:
+        '200':
+          description: 已驳回（任务已取消）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GateRecord' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
 
   /generations/{generationId}/outputs/{index}:
     parameters:
@@ -10512,10 +10673,14 @@ components:
     # ---------- 生成 ----------
     GenerationStatus:
       type: string
-      enum: [queued, running, success, failed, cancelled]
+      enum: [awaiting_approval, queued, running, success, failed, cancelled]
       description: |
         **`cancelled` 是独立终态**，不再用 `failed + errorCode=cancelled` 表达。
         审核状态不在此枚举内——那属于 work.reviewStatus，不是任务状态。
+
+        【太行二开】`awaiting_approval` 是付费闸门的等待态：已受理、已扣费，但**没有排队、没有死线**，
+        Worker 看不见它；批准后变 `queued`，驳回 / 过期 / 取消变 `cancelled`（退款）。
+        它只出现在受理响应与查询里，不会出现在 `generation.update` 事件中（事件只推排队之后的状态）。
 
     GenerationInput:
       type: object
@@ -11296,6 +11461,180 @@ components:
             items:
               type: array
               items: { $ref: '#/components/schemas/Generation' }
+
+    # ---------- 【太行二开】付费闸门 ----------
+    GateOverride:
+      type: string
+      enum: [lint, council]
+      description: 批准时可以明确放行的项：`lint` 机检有错误；`council` 策略要求过评审会而没过。
+
+    GateDecision:
+      type: string
+      enum: [approved, rejected, expired]
+
+    GateInput:
+      type: object
+      description: 给人看的输入摘要（参考图、上游文本等）。图片 / 视频用 `mediaId` 经受保护媒体端点取缩略图。
+      required: [order, kind]
+      properties:
+        order: { type: integer, minimum: 1 }
+        kind: { type: string, description: 'reference / text / generation / voice / material 等' }
+        role: { type: string, description: 'first_frame / last_frame 等；没有则缺省' }
+        mediaId: { $ref: '#/components/schemas/Id' }
+        mediaKind: { type: string }
+        generationId: { $ref: '#/components/schemas/Id' }
+        sourceNodeId: { type: string }
+        textPreview: { type: string, description: 文本的前若干字，全文在生效提示词里 }
+        rangeMs:
+          type: array
+          items: { type: integer, minimum: 0 }
+          minItems: 2
+          maxItems: 2
+
+    GateLintIssue:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+
+    GateLint:
+      type: object
+      description: 机检结果（确定性规则，M3 接入；未接入时两个数组都是空）。`errors` 非空时批准必须放行 `lint`。
+      required: [errors, warnings]
+      properties:
+        errors: { type: array, items: { $ref: '#/components/schemas/GateLintIssue' } }
+        warnings: { type: array, items: { $ref: '#/components/schemas/GateLintIssue' } }
+
+    GateRecord:
+      type: object
+      description: |
+        一条闸门记录：这次生成要花多少钱、用的什么内容、机检与评审的结论、有没有被批准。
+        `decision` 缺省表示还没有决定（待批准）。
+      required: [generationId, projectId, generationStatus, contentHash, modelCode, operationCode, resultType,
+                 estFen, effectivePrompt, inputs, lint, requireCouncil, requiredOverrides, requestedAt, expiresAt]
+      properties:
+        generationId: { $ref: '#/components/schemas/Id' }
+        projectId: { $ref: '#/components/schemas/Id' }
+        nodeId: { type: string }
+        generationStatus: { $ref: '#/components/schemas/GenerationStatus' }
+        contentHash:
+          type: string
+          description: 内容哈希（模型 + 操作 + 归一化提示词 + 规范化参数 + 参考图内容 + 时长张数）。批准时原样带回。
+        modelCode: { type: string }
+        operationCode: { type: string }
+        resultType: { type: string }
+        estFen:
+          type: integer
+          format: int64
+          minimum: 0
+          description: 预估花费（分）。按模型策略里的单价估，免费通道为 0。
+        effectivePrompt: { type: string, description: 真正发给上游的提示词全文（上游文本 + 自身 prompt + 素材词） }
+        inputs: { type: array, items: { $ref: '#/components/schemas/GateInput' } }
+        lint: { $ref: '#/components/schemas/GateLint' }
+        requireCouncil: { type: boolean }
+        councilRunId: { $ref: '#/components/schemas/Id' }
+        councilVerdict: { type: string, description: 'READY / BLOCKED；没开过评审会则缺省' }
+        requiredOverrides:
+          type: array
+          items: { $ref: '#/components/schemas/GateOverride' }
+          description: 批准时必须明确放行的项；空数组表示没有问题可以直接批准。
+        prevSuccessId:
+          $ref: '#/components/schemas/Id'
+        requestedAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time, description: 到这个时间没人决定就自动取消并退款 }
+        decision: { $ref: '#/components/schemas/GateDecision' }
+        decidedAt: { type: string, format: date-time }
+        decidedBy: { $ref: '#/components/schemas/Id' }
+        overrides:
+          type: array
+          items: { $ref: '#/components/schemas/GateOverride' }
+        note: { type: string }
+        submittedAt:
+          type: string
+          format: date-time
+          description: 第一次向上游提交的时间；没有表示批准了但还没提交（排队中）或没有批准。
+
+    GateSummary:
+      type: object
+      required: [pendingCount, pendingFen, todayApprovedCount, todayApprovedFen, dailyBudgetFen]
+      properties:
+        pendingCount: { type: integer, minimum: 0 }
+        pendingFen: { type: integer, format: int64, minimum: 0 }
+        todayApprovedCount: { type: integer, minimum: 0 }
+        todayApprovedFen: { type: integer, format: int64, minimum: 0 }
+        dailyBudgetFen: { type: integer, format: int64, minimum: 0, description: 今日预算上限（分），0 = 不限 }
+
+    GatePending:
+      type: object
+      required: [items, summary]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/GateRecord' } }
+        summary: { $ref: '#/components/schemas/GateSummary' }
+
+    GateLedger:
+      allOf:
+        - $ref: '#/components/schemas/CursorPage'
+        - type: object
+          required: [items, summary]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/GateRecord' } }
+            summary: { $ref: '#/components/schemas/GateSummary' }
+
+    GateDetail:
+      type: object
+      required: [record, summary]
+      properties:
+        record: { $ref: '#/components/schemas/GateRecord' }
+        summary: { $ref: '#/components/schemas/GateSummary' }
+
+    GatePolicyInput:
+      type: object
+      required: [approve, fenPerUnit, requireCouncil]
+      properties:
+        approve:
+          type: [boolean, 'null']
+          description: null 按默认（视频要批准）；true 一定要批准；false 免批准（免费通道）
+        fenPerUnit:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 100000000
+          description: 每个计价单位多少分（按秒 / 按张 / 按次 / 按千字，随模型报价的单位）
+        requireCouncil: { type: boolean }
+
+    GatePolicy:
+      allOf:
+        - $ref: '#/components/schemas/GatePolicyInput'
+        - type: object
+          required: [modelCode]
+          properties:
+            modelCode: { type: string }
+
+    GateConfig:
+      type: object
+      required: [enabled, dailyBudgetFen, expireHours, policies]
+      properties:
+        enabled: { type: boolean }
+        dailyBudgetFen: { type: integer, format: int64, minimum: 0 }
+        expireHours: { type: integer, minimum: 1 }
+        policies: { type: array, items: { $ref: '#/components/schemas/GatePolicy' } }
+
+    GateApproveRequest:
+      type: object
+      required: [contentHash]
+      properties:
+        contentHash: { type: string, description: 详情里给人看的那一份的内容哈希 }
+        overrides:
+          type: array
+          items: { $ref: '#/components/schemas/GateOverride' }
+          description: 对机检有错 / 评审没过明确放行的项；未知项 400
+        note: { type: string, maxLength: 500 }
+
+    GateRejectRequest:
+      type: object
+      properties:
+        note: { type: string, maxLength: 500 }
 
     # ---------- 媒体 ----------
     UploadReference:
@@ -12327,7 +12666,7 @@ components:
       properties:
         generationId: { $ref: '#/components/schemas/Id' }
         kind: { type: string, enum: [asr, regen, fill, desubtitle, music, sfx] }
-        status: { type: string, enum: [queued, running, success, failed, cancelled] }
+        status: { type: string, enum: [awaiting_approval, queued, running, success, failed, cancelled] }
         progress: { type: integer, minimum: 0, maximum: 100 }
         credits: { type: integer }
         clipId: { type: string }

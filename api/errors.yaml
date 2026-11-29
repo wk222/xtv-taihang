@@ -99,6 +99,10 @@ codes:
   # 凭据开了「花钱需在 seeAitv 页面确认」而用户还没在审批页上批准（MCPT-13）：没有扣费、quote 保持未用；
   # details.approvalUrl 是审批页地址，用户批准后带同一个 confirmQuoteId 原样重调。客户端的回显金额不算同意。
   - { code: 40913, name: MCP_APPROVAL_PENDING,  http: 409, message: 等待用户在 seeAitv 页面批准这笔花费, retryable: false }
+  # 【太行二开】付费闸门：同样内容（模型 + 提示词 + 参数 + 参考图）的任务已在等待批准 / 排队 / 生成中，不再重复提交。
+  # details:{reason:"gate_duplicate_live", existingId, existingState}；前端据此给「查看已有任务」的出路。
+  # 编号取 90 段：避开上游以后在 409 类里顺序新增的号。
+  - { code: 40990, name: GATE_DUPLICATE_LIVE,   http: 409, message: 相同内容的任务已经在进行中,   retryable: false }
 
   # ---- 413 / 415 上传 ----
   - { code: 41301, name: PAYLOAD_TOO_LARGE,     http: 413, message: 文件超过大小上限,         retryable: false }
@@ -139,6 +143,9 @@ codes:
   # 图片工具条·情绪调节：人物框是在另一张图上框选的（上游换了图）。details:{expectedMediaId, actualMediaId}。
   # 重新框选人物即可，所以前端给「重新框选」的出路（docs/agent/imagetools IMGD-11）。
   - { code: 42219, name: TOOL_SOURCE_CHANGED, http: 422, message: 上游图片已变化，请重新框选人物, retryable: false }
+  # 【太行二开】付费闸门：这条待批准的任务机检有错误、或策略要求过评审会而没过，批准必须带上明确放行项。
+  # details:{reason:"gate_override_required", missing:["lint"|"council", ...]}；前端据此勾选「我已知晓并放行」。
+  - { code: 42290, name: GATE_OVERRIDE_REQUIRED, http: 422, message: 批准这条任务需要明确放行有问题的检查项, retryable: false }
 
   # ---- 429 限流 ----
   - { code: 42901, name: RATE_LIMITED,          http: 429, message: 请求过于频繁,             retryable: true }

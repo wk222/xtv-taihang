@@ -60,6 +60,10 @@ const (
 	S3SignTTLHours       = "storage.s3.sign_ttl_hours"
 	// AppCloseMinimize 有任务在跑时关窗口不再询问、总是最小化（TT-T-30）。
 	AppCloseMinimize = "app.close_always_minimize"
+	// 【太行二开】付费闸门（internal/gate）：总开关、今日预算（元，0 = 不限）、等待批准多久自动取消（小时）。
+	GateEnabled         = "gate.enabled"
+	GateDailyBudgetYuan = "gate.daily_budget_yuan"
+	GateExpireHours     = "gate.expire_hours"
 )
 
 // Definitions 是全部合法的键。
@@ -80,6 +84,9 @@ var Definitions = []Definition{
 	{Key: S3Prefix, Kind: KindString, Default: "relay/", Restart: true},
 	{Key: S3SignTTLHours, Kind: KindInt, Default: 6, Min: 1, Max: 168, Restart: true},
 	{Key: AppCloseMinimize, Kind: KindBool, Default: false},
+	{Key: GateEnabled, Kind: KindBool, Default: true},
+	{Key: GateDailyBudgetYuan, Kind: KindInt, Default: 0, Min: 0, Max: 1_000_000},
+	{Key: GateExpireHours, Kind: KindInt, Default: 24, Min: 1, Max: 720},
 }
 
 func definition(key string) (Definition, bool) {

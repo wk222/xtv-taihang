@@ -23,6 +23,12 @@ func Transition(from, to string) error {
 		return fmt.Errorf("%w: %s 是终态，不能再变为 %s", ErrTerminal, from, to)
 	}
 	switch from {
+	case StatusAwaitingApproval:
+		// 【太行二开】批准 → queued；驳回 / 过期 → cancelled；守卫发现越权 → failed。
+		switch to {
+		case StatusQueued, StatusCancelled, StatusFailed:
+			return nil
+		}
 	case StatusQueued:
 		switch to {
 		case StatusRunning, StatusFailed, StatusCancelled:

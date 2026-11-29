@@ -48,8 +48,13 @@ func Open(dsn string, fsys embed.FS, dir string, logOut io.Writer) (*Runner, err
 
 func (r *Runner) Close() error { return r.db.Close() }
 
+// Up 迁移到最新。
+//
+// 【太行二开】带 WithAllowMissing：我们的迁移用 09xxx 号段，已经升到 09001 的库，
+// 以后合并上游新增的 000xx 迁移时版本号比库里的当前版本低 —— goose 默认会把这种
+// "缺失的低版本"当错误拒绝，加上这个选项才会补跑。
 func (r *Runner) Up(ctx context.Context) error {
-	return goose.UpContext(ctx, r.db, r.dir)
+	return goose.UpContext(ctx, r.db, r.dir, goose.WithAllowMissing())
 }
 
 // UpTo 迁移到指定版本为止。供数据迁移（补登、回填）的集成测试用：

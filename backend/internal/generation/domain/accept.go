@@ -40,13 +40,16 @@ func ValidateIdempotencyKey(key string) error {
 	return nil
 }
 
-// Status 是任务状态。⚠️ 只有五态（CD-06）：reviewing 已移出。
+// Status 是任务状态。⚠️ 上游只有五态（CD-06）：reviewing 已移出。
 const (
 	StatusQueued    = "queued"
 	StatusRunning   = "running"
 	StatusSuccess   = "success"
 	StatusFailed    = "failed"
 	StatusCancelled = "cancelled"
+	// StatusAwaitingApproval 【太行二开】等待人工批准：任务已受理、没有 outbox 消息、没有死线，
+	// 在批准之前任何路径都不会把它交给 Worker（领取只认 queued）。批准 → queued，驳回 / 过期 → cancelled。
+	StatusAwaitingApproval = "awaiting_approval"
 )
 
 // Snapshot 是受理时冻结的任务快照。

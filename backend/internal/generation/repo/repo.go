@@ -16,7 +16,12 @@ import (
 var (
 	ErrNotFound  = errors.New("任务不存在")
 	ErrDuplicate = errors.New("幂等键已存在")
+	// ErrContentLive 【太行二开】同一内容的任务已在「等待批准 / 排队 / 运行」中。
+	ErrContentLive = errors.New("相同内容的任务正在进行")
 )
+
+// ConstraintContentLive 是「同内容进行中唯一」索引的名字（迁移 09001）。
+const ConstraintContentLive = "uk_generation_content_live"
 
 type Repo struct{ pool *pgxpool.Pool }
 
@@ -65,6 +70,8 @@ type Generation struct {
 	// SmartcutTarget 智能剪辑名下的任务要回写到哪里（`generation.smartcut_target`，docs/agent/smartcut SCD-32/33）：
 	// `{timelineId, kind, mediaId?, clipId?, …}`，ID 一律字符串（索引按 `->>'timelineId'` 取）。为空表示不是。
 	SmartcutTarget json.RawMessage
+	// ContentHash 【太行二开】受付费闸门管辖的任务的内容哈希（见 internal/gate）。空 = 不受闸门管辖。
+	ContentHash string
 }
 
 // InsertInTx 在调用方的事务里写入任务。
@@ -78,17 +85,24 @@ func (r *Repo) InsertInTx(ctx context.Context, tx pgx.Tx, g Generation) error {
 			project_id, node_id, group_item_id, shot_id, script_asset_id,
 			operation_id, model_id, result_type,
 			params_snapshot, inputs_snapshot, request_count, credits_cost,
-			idempotency_key, retry_of_id, status, deadline_at, input_fingerprint, smartcut_target)
+			idempotency_key, retry_of_id, status, deadline_at, input_fingerprint, smartcut_target,
+			content_hash)
 		values ($1,$2,$3,$4,$5,nullif($6,''),
 		        nullif($7::bigint,0), nullif($8::bigint,0), nullif($9::bigint,0),
 		        $10,$11,$12,$13,$14,$15,$16,$17,
-		        nullif($18::bigint,0),$19,$20,nullif($21,''),$22)`,
+		        nullif($18::bigint,0),$19,$20,nullif($21,''),$22,nullif($23,''))`,
 		g.ID, g.WorkspaceID, g.PayerAccountID, g.CreatedByUserID, g.ProjectID, g.NodeID,
 		g.GroupItemID, g.ShotID, g.ScriptAssetID,
 		g.OperationID, g.ModelID, g.ResultType, g.ParamsSnapshot,
 		g.InputsSnapshot, g.RequestCount, g.CreditsCost, g.IdempotencyKey, g.RetryOfID,
-		g.Status, g.DeadlineAt, g.InputFingerprint, nullJSON(g.SmartcutTarget))
+		g.Status, g.DeadlineAt, g.InputFingerprint, nullJSON(g.SmartcutTarget), g.ContentHash)
 	if isDuplicate(err) {
+		// 【太行二开】两条唯一索引要分开：幂等键撞了是"重复提交"（返回已有任务），
+		// 内容哈希撞了是"同内容正在进行"（拒绝并告知已有任务）。混成一个错误的话，
+		// 受理会把后者当成幂等重放去找一个不存在的任务，再报一个看不懂的"并发冲突"。
+		if constraintOf(err) == ConstraintContentLive {
+			return ErrContentLive
+		}
 		return ErrDuplicate
 	}
 	return err
@@ -127,7 +141,7 @@ const selectCols = `
 	       params_snapshot, inputs_snapshot, request_count, credits_cost,
 	       idempotency_key, coalesce(retry_of_id,0), status, progress, attempt,
 	       coalesce(error_code,''), coalesce(error_message,''),
-	       deadline_at, created_at, updated_at, smartcut_target `
+	       deadline_at, created_at, updated_at, smartcut_target, coalesce(content_hash,'') `
 
 // scanTargets 是 `selectCols` 的扫描目标，**必须与它逐列对应**。
 //
@@ -142,7 +156,8 @@ func scanTargets(g *Generation) []any {
 		&g.OperationID, &g.ModelID, &g.ResultType,
 		&g.ParamsSnapshot, &g.InputsSnapshot, &g.RequestCount, &g.CreditsCost,
 		&g.IdempotencyKey, &g.RetryOfID, &g.Status, &g.Progress, &g.Attempt,
-		&g.ErrorCode, &g.ErrorMessage, &g.DeadlineAt, &g.CreatedAt, &g.UpdatedAt, &g.SmartcutTarget}
+		&g.ErrorCode, &g.ErrorMessage, &g.DeadlineAt, &g.CreatedAt, &g.UpdatedAt, &g.SmartcutTarget,
+		&g.ContentHash}
 }
 
 // nullJSON 让空的 jsonb 字段落成 NULL（而不是解析失败的空串）。
@@ -263,6 +278,15 @@ func (r *Repo) MarkOutboxFailed(ctx context.Context, id int64, reason string) er
 func isDuplicate(err error) bool {
 	var pgErr *pgconn.PgError
 	return errors.As(err, &pgErr) && pgErr.Code == "23505"
+}
+
+// constraintOf 取违反的约束名（不是 PgError 时为空）。
+func constraintOf(err error) string {
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) {
+		return pgErr.ConstraintName
+	}
+	return ""
 }
 
 // NodeSnapshot 是某个画布节点最近一次成功任务的快照。

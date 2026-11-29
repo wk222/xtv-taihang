@@ -1402,6 +1402,45 @@ func (e ExportTaskStatus) Valid() bool {
 	}
 }
 
+// Defines values for GateDecision.
+const (
+	GateDecisionApproved GateDecision = "approved"
+	GateDecisionExpired  GateDecision = "expired"
+	GateDecisionRejected GateDecision = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the GateDecision enum.
+func (e GateDecision) Valid() bool {
+	switch e {
+	case GateDecisionApproved:
+		return true
+	case GateDecisionExpired:
+		return true
+	case GateDecisionRejected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GateOverride.
+const (
+	Council GateOverride = "council"
+	Lint    GateOverride = "lint"
+)
+
+// Valid indicates whether the value is a known member of the GateOverride enum.
+func (e GateOverride) Valid() bool {
+	switch e {
+	case Council:
+		return true
+	case Lint:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GenerationEstimateRequestTool.
 const (
 	GenerationEstimateRequestToolExpressionEdit GenerationEstimateRequestTool = "expression_edit"
@@ -1548,16 +1587,19 @@ func (e GenerationRequestParamsTool) Valid() bool {
 
 // Defines values for GenerationStatus.
 const (
-	GenerationStatusCancelled GenerationStatus = "cancelled"
-	GenerationStatusFailed    GenerationStatus = "failed"
-	GenerationStatusQueued    GenerationStatus = "queued"
-	GenerationStatusRunning   GenerationStatus = "running"
-	GenerationStatusSuccess   GenerationStatus = "success"
+	GenerationStatusAwaitingApproval GenerationStatus = "awaiting_approval"
+	GenerationStatusCancelled        GenerationStatus = "cancelled"
+	GenerationStatusFailed           GenerationStatus = "failed"
+	GenerationStatusQueued           GenerationStatus = "queued"
+	GenerationStatusRunning          GenerationStatus = "running"
+	GenerationStatusSuccess          GenerationStatus = "success"
 )
 
 // Valid indicates whether the value is a known member of the GenerationStatus enum.
 func (e GenerationStatus) Valid() bool {
 	switch e {
+	case GenerationStatusAwaitingApproval:
+		return true
 	case GenerationStatusCancelled:
 		return true
 	case GenerationStatusFailed:
@@ -3108,16 +3150,19 @@ func (e SmartcutGenerationKind) Valid() bool {
 
 // Defines values for SmartcutGenerationStatus.
 const (
-	SmartcutGenerationStatusCancelled SmartcutGenerationStatus = "cancelled"
-	SmartcutGenerationStatusFailed    SmartcutGenerationStatus = "failed"
-	SmartcutGenerationStatusQueued    SmartcutGenerationStatus = "queued"
-	SmartcutGenerationStatusRunning   SmartcutGenerationStatus = "running"
-	SmartcutGenerationStatusSuccess   SmartcutGenerationStatus = "success"
+	SmartcutGenerationStatusAwaitingApproval SmartcutGenerationStatus = "awaiting_approval"
+	SmartcutGenerationStatusCancelled        SmartcutGenerationStatus = "cancelled"
+	SmartcutGenerationStatusFailed           SmartcutGenerationStatus = "failed"
+	SmartcutGenerationStatusQueued           SmartcutGenerationStatus = "queued"
+	SmartcutGenerationStatusRunning          SmartcutGenerationStatus = "running"
+	SmartcutGenerationStatusSuccess          SmartcutGenerationStatus = "success"
 )
 
 // Valid indicates whether the value is a known member of the SmartcutGenerationStatus enum.
 func (e SmartcutGenerationStatus) Valid() bool {
 	switch e {
+	case SmartcutGenerationStatusAwaitingApproval:
+		return true
 	case SmartcutGenerationStatusCancelled:
 		return true
 	case SmartcutGenerationStatusFailed:
@@ -7595,6 +7640,184 @@ type Folder struct {
 	Sort         *int `json:"sort,omitempty"`
 }
 
+// GateApproveRequest defines model for GateApproveRequest.
+type GateApproveRequest struct {
+	// ContentHash 详情里给人看的那一份的内容哈希
+	ContentHash string  `json:"contentHash"`
+	Note        *string `json:"note,omitempty"`
+
+	// Overrides 对机检有错 / 评审没过明确放行的项；未知项 400
+	Overrides *[]GateOverride `json:"overrides,omitempty"`
+}
+
+// GateConfig defines model for GateConfig.
+type GateConfig struct {
+	DailyBudgetFen int64        `json:"dailyBudgetFen"`
+	Enabled        bool         `json:"enabled"`
+	ExpireHours    int          `json:"expireHours"`
+	Policies       []GatePolicy `json:"policies"`
+}
+
+// GateDecision defines model for GateDecision.
+type GateDecision string
+
+// GateDetail defines model for GateDetail.
+type GateDetail struct {
+	// Record 一条闸门记录：这次生成要花多少钱、用的什么内容、机检与评审的结论、有没有被批准。
+	// `decision` 缺省表示还没有决定（待批准）。
+	Record  GateRecord  `json:"record"`
+	Summary GateSummary `json:"summary"`
+}
+
+// GateInput 给人看的输入摘要（参考图、上游文本等）。图片 / 视频用 `mediaId` 经受保护媒体端点取缩略图。
+type GateInput struct {
+	// GenerationId Snowflake id。内部 int64，**对外一律 string**（GO-34）。
+	GenerationId *Id `json:"generationId,omitempty"`
+
+	// Kind reference / text / generation / voice / material 等
+	Kind string `json:"kind"`
+
+	// MediaId Snowflake id。内部 int64，**对外一律 string**（GO-34）。
+	MediaId   *Id     `json:"mediaId,omitempty"`
+	MediaKind *string `json:"mediaKind,omitempty"`
+	Order     int     `json:"order"`
+	RangeMs   *[]int  `json:"rangeMs,omitempty"`
+
+	// Role first_frame / last_frame 等；没有则缺省
+	Role         *string `json:"role,omitempty"`
+	SourceNodeId *string `json:"sourceNodeId,omitempty"`
+
+	// TextPreview 文本的前若干字，全文在生效提示词里
+	TextPreview *string `json:"textPreview,omitempty"`
+}
+
+// GateLedger defines model for GateLedger.
+type GateLedger struct {
+	HasMore    bool         `json:"hasMore"`
+	Items      []GateRecord `json:"items"`
+	NextCursor *string      `json:"nextCursor"`
+	Summary    GateSummary  `json:"summary"`
+}
+
+// GateLint 机检结果（确定性规则，M3 接入；未接入时两个数组都是空）。`errors` 非空时批准必须放行 `lint`。
+type GateLint struct {
+	Errors   []GateLintIssue `json:"errors"`
+	Warnings []GateLintIssue `json:"warnings"`
+}
+
+// GateLintIssue defines model for GateLintIssue.
+type GateLintIssue struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
+// GateOverride 批准时可以明确放行的项：`lint` 机检有错误；`council` 策略要求过评审会而没过。
+type GateOverride string
+
+// GatePending defines model for GatePending.
+type GatePending struct {
+	Items   []GateRecord `json:"items"`
+	Summary GateSummary  `json:"summary"`
+}
+
+// GatePolicy defines model for GatePolicy.
+type GatePolicy struct {
+	// Approve null 按默认（视频要批准）；true 一定要批准；false 免批准（免费通道）
+	Approve *bool `json:"approve"`
+
+	// FenPerUnit 每个计价单位多少分（按秒 / 按张 / 按次 / 按千字，随模型报价的单位）
+	FenPerUnit     int64  `json:"fenPerUnit"`
+	ModelCode      string `json:"modelCode"`
+	RequireCouncil bool   `json:"requireCouncil"`
+}
+
+// GatePolicyInput defines model for GatePolicyInput.
+type GatePolicyInput struct {
+	// Approve null 按默认（视频要批准）；true 一定要批准；false 免批准（免费通道）
+	Approve *bool `json:"approve"`
+
+	// FenPerUnit 每个计价单位多少分（按秒 / 按张 / 按次 / 按千字，随模型报价的单位）
+	FenPerUnit     int64 `json:"fenPerUnit"`
+	RequireCouncil bool  `json:"requireCouncil"`
+}
+
+// GateRecord 一条闸门记录：这次生成要花多少钱、用的什么内容、机检与评审的结论、有没有被批准。
+// `decision` 缺省表示还没有决定（待批准）。
+type GateRecord struct {
+	// ContentHash 内容哈希（模型 + 操作 + 归一化提示词 + 规范化参数 + 参考图内容 + 时长张数）。批准时原样带回。
+	ContentHash string `json:"contentHash"`
+
+	// CouncilRunId Snowflake id。内部 int64，**对外一律 string**（GO-34）。
+	CouncilRunId *Id `json:"councilRunId,omitempty"`
+
+	// CouncilVerdict READY / BLOCKED；没开过评审会则缺省
+	CouncilVerdict *string    `json:"councilVerdict,omitempty"`
+	DecidedAt      *time.Time `json:"decidedAt,omitempty"`
+
+	// DecidedBy Snowflake id。内部 int64，**对外一律 string**（GO-34）。
+	DecidedBy *Id           `json:"decidedBy,omitempty"`
+	Decision  *GateDecision `json:"decision,omitempty"`
+
+	// EffectivePrompt 真正发给上游的提示词全文（上游文本 + 自身 prompt + 素材词）
+	EffectivePrompt string `json:"effectivePrompt"`
+
+	// EstFen 预估花费（分）。按模型策略里的单价估，免费通道为 0。
+	EstFen int64 `json:"estFen"`
+
+	// ExpiresAt 到这个时间没人决定就自动取消并退款
+	ExpiresAt time.Time `json:"expiresAt"`
+
+	// GenerationId Snowflake id。内部 int64，**对外一律 string**（GO-34）。
+	GenerationId Id `json:"generationId"`
+
+	// GenerationStatus **`cancelled` 是独立终态**，不再用 `failed + errorCode=cancelled` 表达。
+	// 审核状态不在此枚举内——那属于 work.reviewStatus，不是任务状态。
+	//
+	// 【太行二开】`awaiting_approval` 是付费闸门的等待态：已受理、已扣费，但**没有排队、没有死线**，
+	// Worker 看不见它；批准后变 `queued`，驳回 / 过期 / 取消变 `cancelled`（退款）。
+	// 它只出现在受理响应与查询里，不会出现在 `generation.update` 事件中（事件只推排队之后的状态）。
+	GenerationStatus GenerationStatus `json:"generationStatus"`
+	Inputs           []GateInput      `json:"inputs"`
+
+	// Lint 机检结果（确定性规则，M3 接入；未接入时两个数组都是空）。`errors` 非空时批准必须放行 `lint`。
+	Lint          GateLint        `json:"lint"`
+	ModelCode     string          `json:"modelCode"`
+	NodeId        *string         `json:"nodeId,omitempty"`
+	Note          *string         `json:"note,omitempty"`
+	OperationCode string          `json:"operationCode"`
+	Overrides     *[]GateOverride `json:"overrides,omitempty"`
+
+	// PrevSuccessId Snowflake id。内部 int64，**对外一律 string**（GO-34）。
+	PrevSuccessId *Id `json:"prevSuccessId,omitempty"`
+
+	// ProjectId Snowflake id。内部 int64，**对外一律 string**（GO-34）。
+	ProjectId      Id        `json:"projectId"`
+	RequestedAt    time.Time `json:"requestedAt"`
+	RequireCouncil bool      `json:"requireCouncil"`
+
+	// RequiredOverrides 批准时必须明确放行的项；空数组表示没有问题可以直接批准。
+	RequiredOverrides []GateOverride `json:"requiredOverrides"`
+	ResultType        string         `json:"resultType"`
+
+	// SubmittedAt 第一次向上游提交的时间；没有表示批准了但还没提交（排队中）或没有批准。
+	SubmittedAt *time.Time `json:"submittedAt,omitempty"`
+}
+
+// GateRejectRequest defines model for GateRejectRequest.
+type GateRejectRequest struct {
+	Note *string `json:"note,omitempty"`
+}
+
+// GateSummary defines model for GateSummary.
+type GateSummary struct {
+	// DailyBudgetFen 今日预算上限（分），0 = 不限
+	DailyBudgetFen     int64 `json:"dailyBudgetFen"`
+	PendingCount       int   `json:"pendingCount"`
+	PendingFen         int64 `json:"pendingFen"`
+	TodayApprovedCount int   `json:"todayApprovedCount"`
+	TodayApprovedFen   int64 `json:"todayApprovedFen"`
+}
+
 // Generation defines model for Generation.
 type Generation struct {
 	CreatedAt   time.Time `json:"createdAt"`
@@ -7623,6 +7846,10 @@ type Generation struct {
 
 	// Status **`cancelled` 是独立终态**，不再用 `failed + errorCode=cancelled` 表达。
 	// 审核状态不在此枚举内——那属于 work.reviewStatus，不是任务状态。
+	//
+	// 【太行二开】`awaiting_approval` 是付费闸门的等待态：已受理、已扣费，但**没有排队、没有死线**，
+	// Worker 看不见它；批准后变 `queued`，驳回 / 过期 / 取消变 `cancelled`（退款）。
+	// 它只出现在受理响应与查询里，不会出现在 `generation.update` 事件中（事件只推排队之后的状态）。
 	Status GenerationStatus `json:"status"`
 
 	// WorkspaceId Snowflake id。内部 int64，**对外一律 string**（GO-34）。
@@ -7776,6 +8003,10 @@ type GenerationRequest_Params struct {
 
 // GenerationStatus **`cancelled` 是独立终态**，不再用 `failed + errorCode=cancelled` 表达。
 // 审核状态不在此枚举内——那属于 work.reviewStatus，不是任务状态。
+//
+// 【太行二开】`awaiting_approval` 是付费闸门的等待态：已受理、已扣费，但**没有排队、没有死线**，
+// Worker 看不见它；批准后变 `queued`，驳回 / 过期 / 取消变 `cancelled`（退款）。
+// 它只出现在受理响应与查询里，不会出现在 `generation.update` 事件中（事件只推排队之后的状态）。
 type GenerationStatus string
 
 // GridSplitResult defines model for GridSplitResult.
@@ -11710,6 +11941,45 @@ type RenameFolderParams struct {
 	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
 }
 
+// GetGateConfigParams defines parameters for GetGateConfig.
+type GetGateConfigParams struct {
+	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
+}
+
+// ListGateLedgerParams defines parameters for ListGateLedger.
+type ListGateLedgerParams struct {
+	// Cursor 上一页返回的 nextCursor；首页不传
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
+}
+
+// ListGatePendingParams defines parameters for ListGatePending.
+type ListGatePendingParams struct {
+	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
+}
+
+// DeleteGatePolicyParams defines parameters for DeleteGatePolicy.
+type DeleteGatePolicyParams struct {
+	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
+}
+
+// SetGatePolicyParams defines parameters for SetGatePolicy.
+type SetGatePolicyParams struct {
+	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
+}
+
 // ListGenerationsParams defines parameters for ListGenerations.
 type ListGenerationsParams struct {
 	// Cursor 上一页返回的 nextCursor；首页不传
@@ -11747,8 +12017,22 @@ type GetGenerationParams struct {
 	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
 }
 
+// ApproveGenerationParams defines parameters for ApproveGeneration.
+type ApproveGenerationParams struct {
+	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
+}
+
 // CancelGenerationParams defines parameters for CancelGeneration.
 type CancelGenerationParams struct {
+	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
+}
+
+// GetGenerationGateParams defines parameters for GetGenerationGate.
+type GetGenerationGateParams struct {
 	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
 	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
 	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
@@ -11763,6 +12047,13 @@ type ListGenerationOutputsParams struct {
 
 // GetGenerationOutputParams defines parameters for GetGenerationOutput.
 type GetGenerationOutputParams struct {
+	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
+}
+
+// RejectGenerationParams defines parameters for RejectGeneration.
+type RejectGenerationParams struct {
 	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
 	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
 	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
@@ -13948,11 +14239,20 @@ type CreateFolderJSONRequestBody CreateFolderJSONBody
 // RenameFolderJSONRequestBody defines body for RenameFolder for application/json ContentType.
 type RenameFolderJSONRequestBody RenameFolderJSONBody
 
+// SetGatePolicyJSONRequestBody defines body for SetGatePolicy for application/json ContentType.
+type SetGatePolicyJSONRequestBody = GatePolicyInput
+
 // CreateGenerationJSONRequestBody defines body for CreateGeneration for application/json ContentType.
 type CreateGenerationJSONRequestBody = GenerationRequest
 
 // EstimateGenerationJSONRequestBody defines body for EstimateGeneration for application/json ContentType.
 type EstimateGenerationJSONRequestBody = GenerationEstimateRequest
+
+// ApproveGenerationJSONRequestBody defines body for ApproveGeneration for application/json ContentType.
+type ApproveGenerationJSONRequestBody = GateApproveRequest
+
+// RejectGenerationJSONRequestBody defines body for RejectGeneration for application/json ContentType.
+type RejectGenerationJSONRequestBody = GateRejectRequest
 
 // CancelGroupJSONRequestBody defines body for CancelGroup for application/json ContentType.
 type CancelGroupJSONRequestBody CancelGroupJSONBody
@@ -17496,6 +17796,21 @@ type ServerInterface interface {
 	// (PATCH /folders/{folderId})
 	RenameFolder(w http.ResponseWriter, r *http.Request, folderId string, params RenameFolderParams)
 
+	// (GET /gate/config)
+	GetGateConfig(w http.ResponseWriter, r *http.Request, params GetGateConfigParams)
+
+	// (GET /gate/ledger)
+	ListGateLedger(w http.ResponseWriter, r *http.Request, params ListGateLedgerParams)
+
+	// (GET /gate/pending)
+	ListGatePending(w http.ResponseWriter, r *http.Request, params ListGatePendingParams)
+
+	// (DELETE /gate/policies/{modelCode})
+	DeleteGatePolicy(w http.ResponseWriter, r *http.Request, modelCode string, params DeleteGatePolicyParams)
+
+	// (PUT /gate/policies/{modelCode})
+	SetGatePolicy(w http.ResponseWriter, r *http.Request, modelCode string, params SetGatePolicyParams)
+
 	// (GET /generations)
 	ListGenerations(w http.ResponseWriter, r *http.Request, params ListGenerationsParams)
 
@@ -17508,14 +17823,23 @@ type ServerInterface interface {
 	// (GET /generations/{generationId})
 	GetGeneration(w http.ResponseWriter, r *http.Request, generationId GenerationId, params GetGenerationParams)
 
+	// (POST /generations/{generationId}/approve)
+	ApproveGeneration(w http.ResponseWriter, r *http.Request, generationId GenerationId, params ApproveGenerationParams)
+
 	// (POST /generations/{generationId}/cancel)
 	CancelGeneration(w http.ResponseWriter, r *http.Request, generationId GenerationId, params CancelGenerationParams)
+
+	// (GET /generations/{generationId}/gate)
+	GetGenerationGate(w http.ResponseWriter, r *http.Request, generationId GenerationId, params GetGenerationGateParams)
 
 	// (GET /generations/{generationId}/outputs)
 	ListGenerationOutputs(w http.ResponseWriter, r *http.Request, generationId GenerationId, params ListGenerationOutputsParams)
 
 	// (GET /generations/{generationId}/outputs/{index})
 	GetGenerationOutput(w http.ResponseWriter, r *http.Request, generationId GenerationId, index int, params GetGenerationOutputParams)
+
+	// (POST /generations/{generationId}/reject)
+	RejectGeneration(w http.ResponseWriter, r *http.Request, generationId GenerationId, params RejectGenerationParams)
 
 	// (POST /generations/{generationId}/retry)
 	RetryGeneration(w http.ResponseWriter, r *http.Request, generationId GenerationId, params RetryGenerationParams)
@@ -18714,6 +19038,31 @@ func (_ Unimplemented) RenameFolder(w http.ResponseWriter, r *http.Request, fold
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// (GET /gate/config)
+func (_ Unimplemented) GetGateConfig(w http.ResponseWriter, r *http.Request, params GetGateConfigParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// (GET /gate/ledger)
+func (_ Unimplemented) ListGateLedger(w http.ResponseWriter, r *http.Request, params ListGateLedgerParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// (GET /gate/pending)
+func (_ Unimplemented) ListGatePending(w http.ResponseWriter, r *http.Request, params ListGatePendingParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// (DELETE /gate/policies/{modelCode})
+func (_ Unimplemented) DeleteGatePolicy(w http.ResponseWriter, r *http.Request, modelCode string, params DeleteGatePolicyParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// (PUT /gate/policies/{modelCode})
+func (_ Unimplemented) SetGatePolicy(w http.ResponseWriter, r *http.Request, modelCode string, params SetGatePolicyParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // (GET /generations)
 func (_ Unimplemented) ListGenerations(w http.ResponseWriter, r *http.Request, params ListGenerationsParams) {
 	w.WriteHeader(http.StatusNotImplemented)
@@ -18734,8 +19083,18 @@ func (_ Unimplemented) GetGeneration(w http.ResponseWriter, r *http.Request, gen
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// (POST /generations/{generationId}/approve)
+func (_ Unimplemented) ApproveGeneration(w http.ResponseWriter, r *http.Request, generationId GenerationId, params ApproveGenerationParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // (POST /generations/{generationId}/cancel)
 func (_ Unimplemented) CancelGeneration(w http.ResponseWriter, r *http.Request, generationId GenerationId, params CancelGenerationParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// (GET /generations/{generationId}/gate)
+func (_ Unimplemented) GetGenerationGate(w http.ResponseWriter, r *http.Request, generationId GenerationId, params GetGenerationGateParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -18746,6 +19105,11 @@ func (_ Unimplemented) ListGenerationOutputs(w http.ResponseWriter, r *http.Requ
 
 // (GET /generations/{generationId}/outputs/{index})
 func (_ Unimplemented) GetGenerationOutput(w http.ResponseWriter, r *http.Request, generationId GenerationId, index int, params GetGenerationOutputParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// (POST /generations/{generationId}/reject)
+func (_ Unimplemented) RejectGeneration(w http.ResponseWriter, r *http.Request, generationId GenerationId, params RejectGenerationParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -24051,6 +24415,275 @@ func (siw *ServerInterfaceWrapper) RenameFolder(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// GetGateConfig operation middleware
+func (siw *ServerInterfaceWrapper) GetGateConfig(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetGateConfigParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Workspace-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Workspace-Id")]; found {
+		var XWorkspaceId WorkspaceId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Workspace-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Workspace-Id", valueList[0], &XWorkspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Workspace-Id", Err: err})
+			return
+		}
+
+		params.XWorkspaceId = XWorkspaceId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Workspace-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Workspace-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetGateConfig(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListGateLedger operation middleware
+func (siw *ServerInterfaceWrapper) ListGateLedger(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListGateLedgerParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Workspace-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Workspace-Id")]; found {
+		var XWorkspaceId WorkspaceId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Workspace-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Workspace-Id", valueList[0], &XWorkspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Workspace-Id", Err: err})
+			return
+		}
+
+		params.XWorkspaceId = XWorkspaceId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Workspace-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Workspace-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListGateLedger(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListGatePending operation middleware
+func (siw *ServerInterfaceWrapper) ListGatePending(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListGatePendingParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Workspace-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Workspace-Id")]; found {
+		var XWorkspaceId WorkspaceId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Workspace-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Workspace-Id", valueList[0], &XWorkspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Workspace-Id", Err: err})
+			return
+		}
+
+		params.XWorkspaceId = XWorkspaceId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Workspace-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Workspace-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListGatePending(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteGatePolicy operation middleware
+func (siw *ServerInterfaceWrapper) DeleteGatePolicy(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "modelCode" -------------
+	var modelCode string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "modelCode", chi.URLParam(r, "modelCode"), &modelCode, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "modelCode", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteGatePolicyParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Workspace-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Workspace-Id")]; found {
+		var XWorkspaceId WorkspaceId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Workspace-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Workspace-Id", valueList[0], &XWorkspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Workspace-Id", Err: err})
+			return
+		}
+
+		params.XWorkspaceId = XWorkspaceId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Workspace-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Workspace-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteGatePolicy(w, r, modelCode, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetGatePolicy operation middleware
+func (siw *ServerInterfaceWrapper) SetGatePolicy(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "modelCode" -------------
+	var modelCode string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "modelCode", chi.URLParam(r, "modelCode"), &modelCode, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "modelCode", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SetGatePolicyParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Workspace-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Workspace-Id")]; found {
+		var XWorkspaceId WorkspaceId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Workspace-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Workspace-Id", valueList[0], &XWorkspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Workspace-Id", Err: err})
+			return
+		}
+
+		params.XWorkspaceId = XWorkspaceId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Workspace-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Workspace-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetGatePolicy(w, r, modelCode, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListGenerations operation middleware
 func (siw *ServerInterfaceWrapper) ListGenerations(w http.ResponseWriter, r *http.Request) {
 
@@ -24315,6 +24948,60 @@ func (siw *ServerInterfaceWrapper) GetGeneration(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// ApproveGeneration operation middleware
+func (siw *ServerInterfaceWrapper) ApproveGeneration(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "generationId" -------------
+	var generationId GenerationId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "generationId", chi.URLParam(r, "generationId"), &generationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "generationId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ApproveGenerationParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Workspace-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Workspace-Id")]; found {
+		var XWorkspaceId WorkspaceId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Workspace-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Workspace-Id", valueList[0], &XWorkspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Workspace-Id", Err: err})
+			return
+		}
+
+		params.XWorkspaceId = XWorkspaceId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Workspace-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Workspace-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ApproveGeneration(w, r, generationId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // CancelGeneration operation middleware
 func (siw *ServerInterfaceWrapper) CancelGeneration(w http.ResponseWriter, r *http.Request) {
 
@@ -24360,6 +25047,60 @@ func (siw *ServerInterfaceWrapper) CancelGeneration(w http.ResponseWriter, r *ht
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CancelGeneration(w, r, generationId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetGenerationGate operation middleware
+func (siw *ServerInterfaceWrapper) GetGenerationGate(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "generationId" -------------
+	var generationId GenerationId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "generationId", chi.URLParam(r, "generationId"), &generationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "generationId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetGenerationGateParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Workspace-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Workspace-Id")]; found {
+		var XWorkspaceId WorkspaceId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Workspace-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Workspace-Id", valueList[0], &XWorkspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Workspace-Id", Err: err})
+			return
+		}
+
+		params.XWorkspaceId = XWorkspaceId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Workspace-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Workspace-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetGenerationGate(w, r, generationId, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -24477,6 +25218,60 @@ func (siw *ServerInterfaceWrapper) GetGenerationOutput(w http.ResponseWriter, r 
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetGenerationOutput(w, r, generationId, index, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RejectGeneration operation middleware
+func (siw *ServerInterfaceWrapper) RejectGeneration(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "generationId" -------------
+	var generationId GenerationId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "generationId", chi.URLParam(r, "generationId"), &generationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "generationId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params RejectGenerationParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Workspace-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Workspace-Id")]; found {
+		var XWorkspaceId WorkspaceId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Workspace-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Workspace-Id", valueList[0], &XWorkspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Workspace-Id", Err: err})
+			return
+		}
+
+		params.XWorkspaceId = XWorkspaceId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Workspace-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Workspace-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RejectGeneration(w, r, generationId, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -34945,6 +35740,30 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 		r.Post(options.BaseURL+"/generations/{generationId}/retry", wrapper.RetryGeneration)
 	})
 	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/gate/pending", wrapper.ListGatePending)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/gate/ledger", wrapper.ListGateLedger)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/gate/config", wrapper.GetGateConfig)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/gate/policies/{modelCode}", wrapper.DeleteGatePolicy)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/gate/policies/{modelCode}", wrapper.SetGatePolicy)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/generations/{generationId}/gate", wrapper.GetGenerationGate)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/generations/{generationId}/approve", wrapper.ApproveGeneration)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/generations/{generationId}/reject", wrapper.RejectGeneration)
+	})
+	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/generations/{generationId}/outputs/{index}", wrapper.GetGenerationOutput)
 	})
 	r.Group(func(r chi.Router) {
@@ -42366,6 +43185,141 @@ func (response RenameFolder409JSONResponse) VisitRenameFolderResponse(w http.Res
 	return err
 }
 
+type GetGateConfigRequestObject struct {
+	Params GetGateConfigParams
+}
+
+type GetGateConfigResponseObject interface {
+	VisitGetGateConfigResponse(w http.ResponseWriter) error
+}
+
+type GetGateConfig200JSONResponse GateConfig
+
+func (response GetGateConfig200JSONResponse) VisitGetGateConfigResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListGateLedgerRequestObject struct {
+	Params ListGateLedgerParams
+}
+
+type ListGateLedgerResponseObject interface {
+	VisitListGateLedgerResponse(w http.ResponseWriter) error
+}
+
+type ListGateLedger200JSONResponse GateLedger
+
+func (response ListGateLedger200JSONResponse) VisitListGateLedgerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListGateLedger400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response ListGateLedger400JSONResponse) VisitListGateLedgerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListGatePendingRequestObject struct {
+	Params ListGatePendingParams
+}
+
+type ListGatePendingResponseObject interface {
+	VisitListGatePendingResponse(w http.ResponseWriter) error
+}
+
+type ListGatePending200JSONResponse GatePending
+
+func (response ListGatePending200JSONResponse) VisitListGatePendingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteGatePolicyRequestObject struct {
+	ModelCode string `json:"modelCode"`
+	Params    DeleteGatePolicyParams
+}
+
+type DeleteGatePolicyResponseObject interface {
+	VisitDeleteGatePolicyResponse(w http.ResponseWriter) error
+}
+
+type DeleteGatePolicy204Response struct {
+}
+
+func (response DeleteGatePolicy204Response) VisitDeleteGatePolicyResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type SetGatePolicyRequestObject struct {
+	ModelCode string `json:"modelCode"`
+	Params    SetGatePolicyParams
+	Body      *SetGatePolicyJSONRequestBody
+}
+
+type SetGatePolicyResponseObject interface {
+	VisitSetGatePolicyResponse(w http.ResponseWriter) error
+}
+
+type SetGatePolicy200JSONResponse GatePolicy
+
+func (response SetGatePolicy200JSONResponse) VisitSetGatePolicyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetGatePolicy400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response SetGatePolicy400JSONResponse) VisitSetGatePolicyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListGenerationsRequestObject struct {
 	Params ListGenerationsParams
 }
@@ -42531,6 +43485,102 @@ func (response GetGeneration404JSONResponse) VisitGetGenerationResponse(w http.R
 	return err
 }
 
+type ApproveGenerationRequestObject struct {
+	GenerationId GenerationId `json:"generationId"`
+	Params       ApproveGenerationParams
+	Body         *ApproveGenerationJSONRequestBody
+}
+
+type ApproveGenerationResponseObject interface {
+	VisitApproveGenerationResponse(w http.ResponseWriter) error
+}
+
+type ApproveGeneration200JSONResponse GateRecord
+
+func (response ApproveGeneration200JSONResponse) VisitApproveGenerationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ApproveGeneration400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response ApproveGeneration400JSONResponse) VisitApproveGenerationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ApproveGeneration403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response ApproveGeneration403JSONResponse) VisitApproveGenerationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ApproveGeneration404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response ApproveGeneration404JSONResponse) VisitApproveGenerationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ApproveGeneration409JSONResponse struct{ ConflictJSONResponse }
+
+func (response ApproveGeneration409JSONResponse) VisitApproveGenerationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ApproveGeneration422JSONResponse struct {
+	UnprocessableEntityJSONResponse
+}
+
+func (response ApproveGeneration422JSONResponse) VisitApproveGenerationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type CancelGenerationRequestObject struct {
 	GenerationId GenerationId `json:"generationId"`
 	Params       CancelGenerationParams
@@ -42546,6 +43596,10 @@ type CancelGeneration200JSONResponse struct {
 
 	// Status **`cancelled` 是独立终态**，不再用 `failed + errorCode=cancelled` 表达。
 	// 审核状态不在此枚举内——那属于 work.reviewStatus，不是任务状态。
+	//
+	// 【太行二开】`awaiting_approval` 是付费闸门的等待态：已受理、已扣费，但**没有排队、没有死线**，
+	// Worker 看不见它；批准后变 `queued`，驳回 / 过期 / 取消变 `cancelled`（退款）。
+	// 它只出现在受理响应与查询里，不会出现在 `generation.update` 事件中（事件只推排队之后的状态）。
 	Status GenerationStatus `json:"status"`
 }
 
@@ -42571,6 +43625,43 @@ func (response CancelGeneration409JSONResponse) VisitCancelGenerationResponse(w 
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetGenerationGateRequestObject struct {
+	GenerationId GenerationId `json:"generationId"`
+	Params       GetGenerationGateParams
+}
+
+type GetGenerationGateResponseObject interface {
+	VisitGetGenerationGateResponse(w http.ResponseWriter) error
+}
+
+type GetGenerationGate200JSONResponse GateDetail
+
+func (response GetGenerationGate200JSONResponse) VisitGetGenerationGateResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetGenerationGate404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response GetGenerationGate404JSONResponse) VisitGetGenerationGateResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -42674,6 +43765,58 @@ func (response GetGenerationOutput404JSONResponse) VisitGetGenerationOutputRespo
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RejectGenerationRequestObject struct {
+	GenerationId GenerationId `json:"generationId"`
+	Params       RejectGenerationParams
+	Body         *RejectGenerationJSONRequestBody
+}
+
+type RejectGenerationResponseObject interface {
+	VisitRejectGenerationResponse(w http.ResponseWriter) error
+}
+
+type RejectGeneration200JSONResponse GateRecord
+
+func (response RejectGeneration200JSONResponse) VisitRejectGenerationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RejectGeneration404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response RejectGeneration404JSONResponse) VisitRejectGenerationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RejectGeneration409JSONResponse struct{ ConflictJSONResponse }
+
+func (response RejectGeneration409JSONResponse) VisitRejectGenerationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -52403,6 +53546,21 @@ type StrictServerInterface interface {
 	// (PATCH /folders/{folderId})
 	RenameFolder(ctx context.Context, request RenameFolderRequestObject) (RenameFolderResponseObject, error)
 
+	// (GET /gate/config)
+	GetGateConfig(ctx context.Context, request GetGateConfigRequestObject) (GetGateConfigResponseObject, error)
+
+	// (GET /gate/ledger)
+	ListGateLedger(ctx context.Context, request ListGateLedgerRequestObject) (ListGateLedgerResponseObject, error)
+
+	// (GET /gate/pending)
+	ListGatePending(ctx context.Context, request ListGatePendingRequestObject) (ListGatePendingResponseObject, error)
+
+	// (DELETE /gate/policies/{modelCode})
+	DeleteGatePolicy(ctx context.Context, request DeleteGatePolicyRequestObject) (DeleteGatePolicyResponseObject, error)
+
+	// (PUT /gate/policies/{modelCode})
+	SetGatePolicy(ctx context.Context, request SetGatePolicyRequestObject) (SetGatePolicyResponseObject, error)
+
 	// (GET /generations)
 	ListGenerations(ctx context.Context, request ListGenerationsRequestObject) (ListGenerationsResponseObject, error)
 
@@ -52415,14 +53573,23 @@ type StrictServerInterface interface {
 	// (GET /generations/{generationId})
 	GetGeneration(ctx context.Context, request GetGenerationRequestObject) (GetGenerationResponseObject, error)
 
+	// (POST /generations/{generationId}/approve)
+	ApproveGeneration(ctx context.Context, request ApproveGenerationRequestObject) (ApproveGenerationResponseObject, error)
+
 	// (POST /generations/{generationId}/cancel)
 	CancelGeneration(ctx context.Context, request CancelGenerationRequestObject) (CancelGenerationResponseObject, error)
+
+	// (GET /generations/{generationId}/gate)
+	GetGenerationGate(ctx context.Context, request GetGenerationGateRequestObject) (GetGenerationGateResponseObject, error)
 
 	// (GET /generations/{generationId}/outputs)
 	ListGenerationOutputs(ctx context.Context, request ListGenerationOutputsRequestObject) (ListGenerationOutputsResponseObject, error)
 
 	// (GET /generations/{generationId}/outputs/{index})
 	GetGenerationOutput(ctx context.Context, request GetGenerationOutputRequestObject) (GetGenerationOutputResponseObject, error)
+
+	// (POST /generations/{generationId}/reject)
+	RejectGeneration(ctx context.Context, request RejectGenerationRequestObject) (RejectGenerationResponseObject, error)
 
 	// (POST /generations/{generationId}/retry)
 	RetryGeneration(ctx context.Context, request RetryGenerationRequestObject) (RetryGenerationResponseObject, error)
@@ -56771,6 +57938,145 @@ func (sh *strictHandler) RenameFolder(w http.ResponseWriter, r *http.Request, fo
 	}
 }
 
+// GetGateConfig operation middleware
+func (sh *strictHandler) GetGateConfig(w http.ResponseWriter, r *http.Request, params GetGateConfigParams) {
+	var request GetGateConfigRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetGateConfig(ctx, request.(GetGateConfigRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetGateConfig")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetGateConfigResponseObject); ok {
+		if err := validResponse.VisitGetGateConfigResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListGateLedger operation middleware
+func (sh *strictHandler) ListGateLedger(w http.ResponseWriter, r *http.Request, params ListGateLedgerParams) {
+	var request ListGateLedgerRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListGateLedger(ctx, request.(ListGateLedgerRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListGateLedger")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListGateLedgerResponseObject); ok {
+		if err := validResponse.VisitListGateLedgerResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListGatePending operation middleware
+func (sh *strictHandler) ListGatePending(w http.ResponseWriter, r *http.Request, params ListGatePendingParams) {
+	var request ListGatePendingRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListGatePending(ctx, request.(ListGatePendingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListGatePending")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListGatePendingResponseObject); ok {
+		if err := validResponse.VisitListGatePendingResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteGatePolicy operation middleware
+func (sh *strictHandler) DeleteGatePolicy(w http.ResponseWriter, r *http.Request, modelCode string, params DeleteGatePolicyParams) {
+	var request DeleteGatePolicyRequestObject
+
+	request.ModelCode = modelCode
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteGatePolicy(ctx, request.(DeleteGatePolicyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteGatePolicy")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeleteGatePolicyResponseObject); ok {
+		if err := validResponse.VisitDeleteGatePolicyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SetGatePolicy operation middleware
+func (sh *strictHandler) SetGatePolicy(w http.ResponseWriter, r *http.Request, modelCode string, params SetGatePolicyParams) {
+	var request SetGatePolicyRequestObject
+
+	request.ModelCode = modelCode
+	request.Params = params
+
+	var body SetGatePolicyJSONRequestBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.SetGatePolicy(ctx, request.(SetGatePolicyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetGatePolicy")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SetGatePolicyResponseObject); ok {
+		if err := validResponse.VisitSetGatePolicyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListGenerations operation middleware
 func (sh *strictHandler) ListGenerations(w http.ResponseWriter, r *http.Request, params ListGenerationsParams) {
 	var request ListGenerationsRequestObject
@@ -56890,6 +58196,40 @@ func (sh *strictHandler) GetGeneration(w http.ResponseWriter, r *http.Request, g
 	}
 }
 
+// ApproveGeneration operation middleware
+func (sh *strictHandler) ApproveGeneration(w http.ResponseWriter, r *http.Request, generationId GenerationId, params ApproveGenerationParams) {
+	var request ApproveGenerationRequestObject
+
+	request.GenerationId = generationId
+	request.Params = params
+
+	var body ApproveGenerationJSONRequestBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ApproveGeneration(ctx, request.(ApproveGenerationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ApproveGeneration")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ApproveGenerationResponseObject); ok {
+		if err := validResponse.VisitApproveGenerationResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // CancelGeneration operation middleware
 func (sh *strictHandler) CancelGeneration(w http.ResponseWriter, r *http.Request, generationId GenerationId, params CancelGenerationParams) {
 	var request CancelGenerationRequestObject
@@ -56910,6 +58250,33 @@ func (sh *strictHandler) CancelGeneration(w http.ResponseWriter, r *http.Request
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(CancelGenerationResponseObject); ok {
 		if err := validResponse.VisitCancelGenerationResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetGenerationGate operation middleware
+func (sh *strictHandler) GetGenerationGate(w http.ResponseWriter, r *http.Request, generationId GenerationId, params GetGenerationGateParams) {
+	var request GetGenerationGateRequestObject
+
+	request.GenerationId = generationId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetGenerationGate(ctx, request.(GetGenerationGateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetGenerationGate")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetGenerationGateResponseObject); ok {
+		if err := validResponse.VisitGetGenerationGateResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -56965,6 +58332,43 @@ func (sh *strictHandler) GetGenerationOutput(w http.ResponseWriter, r *http.Requ
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetGenerationOutputResponseObject); ok {
 		if err := validResponse.VisitGetGenerationOutputResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RejectGeneration operation middleware
+func (sh *strictHandler) RejectGeneration(w http.ResponseWriter, r *http.Request, generationId GenerationId, params RejectGenerationParams) {
+	var request RejectGenerationRequestObject
+
+	request.GenerationId = generationId
+	request.Params = params
+
+	var body RejectGenerationJSONRequestBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		if !errors.Is(err, io.EOF) {
+			sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+			return
+		}
+	} else {
+		request.Body = &body
+	}
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.RejectGeneration(ctx, request.(RejectGenerationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RejectGeneration")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RejectGenerationResponseObject); ok {
+		if err := validResponse.VisitRejectGenerationResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

@@ -44,6 +44,30 @@ func TestTransition_合法路径(t *testing.T) {
 	}
 }
 
+// 【太行二开】等待批准只能去 queued（批准）/ cancelled（驳回、过期）/ failed（守卫拦截）；
+// 绝不能直接 running 或 success —— 那等于绕过批准。
+func TestTransition_等待批准(t *testing.T) {
+	for _, to := range []string{StatusQueued, StatusCancelled, StatusFailed} {
+		if err := Transition(StatusAwaitingApproval, to); err != nil {
+			t.Errorf("awaiting_approval → %s 应合法，实际 %v", to, err)
+		}
+	}
+	for _, to := range []string{StatusRunning, StatusSuccess} {
+		if err := Transition(StatusAwaitingApproval, to); !errors.Is(err, ErrTransition) {
+			t.Errorf("awaiting_approval → %s 必须被拒（绕过批准），实际 %v", to, err)
+		}
+	}
+	// 回不去：queued 之后不能再退回等待批准（批准是单向的）。
+	for _, from := range []string{StatusQueued, StatusRunning} {
+		if err := Transition(from, StatusAwaitingApproval); !errors.Is(err, ErrTransition) {
+			t.Errorf("%s → awaiting_approval 应被拒，实际 %v", from, err)
+		}
+	}
+	if IsTerminal(StatusAwaitingApproval) {
+		t.Error("等待批准不是终态")
+	}
+}
+
 // 同态重复不是错误，是重复消息的正常表现；调用方据此静默 ack。
 func TestTransition_同态重复可识别(t *testing.T) {
 	if err := Transition(StatusRunning, StatusRunning); !errors.Is(err, ErrSameState) {

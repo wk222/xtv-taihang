@@ -27,6 +27,9 @@ import (
 	contentrepo "github.com/li904338203/tabtv/backend/internal/content/repo"
 	contenthttp "github.com/li904338203/tabtv/backend/internal/content/transport"
 	directorhttp "github.com/li904338203/tabtv/backend/internal/director/transport"
+	gateapp "github.com/li904338203/tabtv/backend/internal/gate/app"
+	gaterepo "github.com/li904338203/tabtv/backend/internal/gate/repo"
+	gatehttp "github.com/li904338203/tabtv/backend/internal/gate/transport"
 	genhttp "github.com/li904338203/tabtv/backend/internal/generation/transport"
 	identityapp "github.com/li904338203/tabtv/backend/internal/identity/app"
 	"github.com/li904338203/tabtv/backend/internal/identity/channel"
@@ -148,6 +151,12 @@ func assemble(ctx context.Context, cfg config.Config, deps *bootstrap.Deps, iden
 	}
 	canvasSvc, genSvc, scriptSvc, wfSvc := core.Canvas, core.Gen, core.Script, core.Workflow
 	canvasSvc.SetEvents(deps.Bus)
+
+	// ---- 【太行二开】付费闸门：挂在"花钱"的两个咽喉上 —— 受理（Accept）与提交（Execute，见 background.go）。
+	// 所有生成入口（画布、Agent、整图、脚本、智能剪辑）都经 genSvc.Accept，所以这里一处接上就全覆盖。
+	gateSvc := gateapp.New(gaterepo.New(pool), core.GenRepo, st, gen.Next, logger)
+	gateSvc.SetCanceller(genSvc)
+	genSvc.SetGate(gateSvc)
 
 	// ---- 时间线（含渲染受理）与智能剪辑
 	tlSvc := wiring.NewTimelineService(wiring.TimelineInput{
@@ -290,6 +299,7 @@ func assemble(ctx context.Context, cfg config.Config, deps *bootstrap.Deps, iden
 		contentHandler.MountUser(r, identity.RequireUser, wsCtx)
 		contentHandler.MountTasks(r, identity.RequireUser, wsGuard, wsCtx)
 		genHandler.Mount(r, identity.RequireUser, wsGuard, userID)
+		gatehttp.NewHandler(gateSvc).Mount(r, identity.RequireUser, wsGuard, userID)
 		// 项目 zip 导出 / 导入（TT-T-33）：跨画布、脚本、时间线、导演台多张表的整体搬运，单机版在装配层编排。
 		projectpkg.NewHandler(projectpkg.New(pool, deps.ObjStore, gen.Next, buildinfo.Version),
 			func(*http.Request) projectpkg.Owner {
@@ -301,6 +311,7 @@ func assemble(ctx context.Context, cfg config.Config, deps *bootstrap.Deps, iden
 		cfg: cfg, deps: deps, gen: gen, logger: logger,
 		media: mediaSvc, catalog: catalogSvc, core: core, timeline: tlSvc, smartcut: smartcutSvc,
 		agent: agentSvc, analysisWake: analysisWake, billing: billingRepo, settings: st,
+		gate: gateSvc,
 	}
 	return &assembled{handler: r, bg: bg}, nil
 }

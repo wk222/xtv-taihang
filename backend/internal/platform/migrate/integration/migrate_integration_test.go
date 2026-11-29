@@ -10,6 +10,7 @@ package integration
 import (
 	"context"
 	"database/sql"
+	"sort"
 	"strconv"
 	"strings"
 	"testing"
@@ -57,8 +58,9 @@ func TestIntegration_空库迁移与回滚(t *testing.T) {
 	// 而不是某次迁移顺手删表后没人发现。新增建表的迁移时同步改这里。
 	if got := count(t, r.DB(),
 		`select count(*) from information_schema.tables
-		 where table_schema='public' and table_name<>'schema_migration'`); got != 119 {
-		t.Errorf("期望 119 张业务表，实际 %d", got)
+		 where table_schema='public' and table_name<>'schema_migration'`); got != 121 {
+		// 【太行二开】119 → 121：09001 新增 gate_record、gate_model_policy。
+		t.Errorf("期望 121 张业务表，实际 %d", got)
 	}
 
 	// 版本号不写死：它随每次迁移递增，写死等于每加一条迁移就改一次测试，
@@ -72,11 +74,13 @@ func TestIntegration_空库迁移与回滚(t *testing.T) {
 	// ⚠️ 不能断言"回滚后表数减少"：不是每条迁移都建表
 	// （00015 只改列默认值），那样写会让下一条非建表迁移无辜挂掉。
 	// down 的真实契约是**可逆**：回滚一步版本号退一步，再 up 能回到最新。
+	// 【太行二开】版本号不连续（09001 之前是 00084），"退一步"不是 want-1，而是比 want 小的最大版本。
+	prev := previousMigrationVersion(t, want)
 	if err := r.Down(ctx); err != nil {
 		t.Fatalf("回滚失败: %v", err)
 	}
-	if v, _ := r.Version(ctx); v != want-1 {
-		t.Errorf("回滚一步后应为版本 %d，实际 %d", want-1, v)
+	if v, _ := r.Version(ctx); v != prev {
+		t.Errorf("回滚一步后应为版本 %d，实际 %d", prev, v)
 	}
 	if err := r.Up(ctx); err != nil {
 		t.Fatalf("回滚后重新迁移失败（down 与 up 不一致）: %v", err)
@@ -89,11 +93,31 @@ func TestIntegration_空库迁移与回滚(t *testing.T) {
 // latestMigrationVersion 取迁移目录里最大的版本号。
 func latestMigrationVersion(t *testing.T) int64 {
 	t.Helper()
+	all := migrationVersions(t)
+	return all[len(all)-1]
+}
+
+// previousMigrationVersion 取比 v 小的最大版本号（版本号可以不连续）。
+func previousMigrationVersion(t *testing.T, v int64) int64 {
+	t.Helper()
+	all := migrationVersions(t)
+	for i := len(all) - 1; i >= 0; i-- {
+		if all[i] < v {
+			return all[i]
+		}
+	}
+	t.Fatalf("没有比 %d 更小的迁移版本", v)
+	return 0
+}
+
+// migrationVersions 返回迁移目录里全部版本号（升序）。
+func migrationVersions(t *testing.T) []int64 {
+	t.Helper()
 	entries, err := migrations.FS.ReadDir(migrations.Dir)
 	if err != nil {
 		t.Fatalf("读取迁移目录失败: %v", err)
 	}
-	var max int64
+	var out []int64
 	for _, e := range entries {
 		name := e.Name()
 		i := strings.IndexByte(name, '_')
@@ -104,14 +128,13 @@ func latestMigrationVersion(t *testing.T) int64 {
 		if err != nil {
 			continue
 		}
-		if n > max {
-			max = n
-		}
+		out = append(out, n)
 	}
-	if max == 0 {
+	if len(out) == 0 {
 		t.Fatal("迁移目录里没有可识别的版本号")
 	}
-	return max
+	sort.Slice(out, func(i, j int) bool { return out[i] < out[j] })
+	return out
 }
 
 // seed 与 bootstrap 必须幂等 —— INIT-01 要求可**重复**验证。
@@ -415,4 +438,78 @@ func TestIntegration_00067字幕回填与约束(t *testing.T) {
 	mustFail("未知的音频轨用途", `update timeline_track set role = 'bgm' where id = 15`)
 	mustFail("字幕必须归属字幕轨", `insert into timeline_subtitle (id, timeline_id, start_ms, end_ms, text)
 		values (104, 1, 0, 100, 'x')`)
+}
+
+// 【太行二开】09001 付费闸门：新状态、内容哈希的"进行中唯一"、回滚。
+//
+// ⚠️ 并发受理靠 uk_generation_content_live 裁决，这条索引的口径（哪些状态占位、NULL 不受限、
+// 终态不占位）必须由真库证明，读 SQL 推断不算数。
+func TestIntegration_09001付费闸门约束(t *testing.T) {
+	dsn := startPG(t)
+	r, err := migrate.Open(dsn, migrations.FS, migrations.Dir, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	ctx := context.Background()
+	if err := r.Up(ctx); err != nil {
+		t.Fatal(err)
+	}
+	db := r.DB()
+	ins := `insert into generation (id, workspace_id, payer_account_id, created_by_user_id, project_id,
+		operation_id, model_id, result_type, idempotency_key, status, content_hash)
+		values ($1, $2, 1, 1, 1, 1, 1, 'video', $3, $4, $5)`
+	exec := func(args ...any) {
+		t.Helper()
+		if _, err := db.Exec(ins, args...); err != nil {
+			t.Fatalf("应成功却失败 %v: %v", args, err)
+		}
+	}
+	mustFail := func(what string, args ...any) {
+		t.Helper()
+		if _, err := db.Exec(ins, args...); err == nil {
+			t.Errorf("%s：应被数据库拒绝，实际成功", what)
+		}
+	}
+
+	exec(1, 1, "k1", "awaiting_approval", "h1") // 新状态合法
+	mustFail("同工作区同内容已在等待批准", 2, 1, "k2", "queued", "h1")
+	mustFail("同工作区同内容已在等待批准（running）", 3, 1, "k3", "running", "h1")
+	exec(4, 2, "k4", "awaiting_approval", "h1") // 不同工作区互不影响
+	exec(5, 1, "k5", "queued", nil)             // 没有哈希（免批准通道）不受限
+	exec(6, 1, "k6", "queued", nil)
+	exec(7, 1, "k7", "success", "h1") // 终态不占位
+	exec(8, 1, "k8", "failed", "h1")
+	if _, err := db.Exec(`update generation set status = 'success' where id = 1`); err != nil {
+		t.Fatal(err)
+	}
+	exec(9, 1, "k9", "queued", "h1") // 等待批准的那条走完之后，同内容可以再来一次
+	mustFail("状态词仍有白名单", 10, 1, "k10", "reviewing", "h2")
+
+	// 闸门记录：决定与时间必须成对。
+	rec := `insert into gate_record (generation_id, workspace_id, content_hash, model_code, operation_code,
+		result_type, expires_at, decision, decided_at) values ($1, 1, 'h', 'm', 'op', 'video', now(), $2, $3)`
+	if _, err := db.Exec(rec, 100, "approved", nil); err == nil {
+		t.Error("有决定却没有决定时间应被拒")
+	}
+	if _, err := db.Exec(rec, 101, "maybe", "2026-01-01"); err == nil {
+		t.Error("未知的决定应被拒")
+	}
+	if _, err := db.Exec(rec, 102, nil, nil); err != nil {
+		t.Errorf("未决定的记录应合法: %v", err)
+	}
+
+	// 回滚：等待批准的任务被判为已取消，旧的五态约束能加回去，且之后再也插不进新状态。
+	if err := r.Down(ctx); err != nil {
+		t.Fatalf("09001 回滚失败: %v", err)
+	}
+	if n := count(t, db, `select count(*) from generation where id in (4) and status = 'cancelled'`); n != 1 {
+		t.Error("回滚时仍在等待批准的任务应被判为已取消")
+	}
+	if _, err := db.Exec(ins, 11, 1, "k11", "awaiting_approval", nil); err == nil {
+		t.Error("回滚后 awaiting_approval 不应再是合法状态")
+	}
+	if err := r.Up(ctx); err != nil {
+		t.Fatalf("回滚后重新迁移失败: %v", err)
+	}
 }

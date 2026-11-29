@@ -19,6 +19,7 @@ import (
 	canvasapp "github.com/li904338203/tabtv/backend/internal/canvas/app"
 	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
 	collabrepo "github.com/li904338203/tabtv/backend/internal/collaboration/repo"
+	gateapp "github.com/li904338203/tabtv/backend/internal/gate/app"
 	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
 	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
 	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
@@ -68,6 +69,8 @@ type background struct {
 	analysisWake *wiring.AnalysisWake
 	billing      *billingrepo.Repo
 	settings     *settings.Store
+	// gate 【太行二开】付费闸门：执行器提交前的守卫 + 每分钟的过期扫描。nil = 不启用（与上游一致）。
+	gate *gateapp.Service
 
 	broker *memqueue.Broker
 	wg     sync.WaitGroup
@@ -128,6 +131,10 @@ func (b *background) Start(ctx context.Context) error {
 	executor := genapp.NewExecutor(genRepo, providers.routing, log)
 	executor.SetRefunder(refunderAdapter{b.billing, cfg.CompensationValidFor})
 	executor.SetIDGen(nextID)
+	if b.gate != nil {
+		// 【太行二开】提交上游之前的最后一道门：没有批准记录就不提交（受理那一道被绕开时它仍然拦得住）。
+		executor.SetGuard(b.gate)
+	}
 	executor.SetArchiver(archiverAdapter{b.media})
 	executor.SetWorkRegistrar(genRepo)
 	executor.SetAssetBinder(b.core.Script)
@@ -253,6 +260,18 @@ func (b *background) Start(ctx context.Context) error {
 			log.Info("补退款完成", "refunded", n)
 		}
 	}))
+	if b.gate != nil {
+		// 【太行二开】付费闸门每分钟一轮：到期没人批准的自动取消并退款；补做没做完的取消；收尾被别处取消的记录。
+		b.go_(ctx, every(time.Minute, true, func(c context.Context) {
+			st, err := b.gate.Sweep(c)
+			if err != nil && c.Err() == nil {
+				log.Warn("付费闸门扫描部分失败（下次重试）", "error", err)
+			}
+			if st.Expired+st.Repaired+st.Closed > 0 {
+				log.Info("付费闸门扫描完成", "expired", st.Expired, "repaired", st.Repaired, "closed", st.Closed)
+			}
+		}))
+	}
 	provLogs := providerrepo.New(pool, nextID)
 	b.go_(ctx, every(time.Hour, true, func(c context.Context) {
 		retention := cfg.LogRetention

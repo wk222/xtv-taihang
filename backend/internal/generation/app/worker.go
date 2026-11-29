@@ -90,6 +90,8 @@ type Executor struct {
 	events      EventPublisher
 	works       WorkRegistrar
 	nextID      func() int64
+	// guard 【太行二开】提交守卫（见 gate.go）：向上游提交之前问一次"批准了吗"，不接则为 nil。
+	guard Gate
 }
 
 func NewExecutor(r *repo.Repo, p Provider, log *slog.Logger) *Executor {
@@ -146,6 +148,11 @@ func (e *Executor) Execute(ctx context.Context, generationID int64) (Outcome, er
 	if domain.ExpiredBy(g.DeadlineAt, time.Now()) {
 		e.fail(ctx, g, domain.ErrorCodeTimeout, "任务已超过死线", nil)
 		return OutcomeDone, nil
+	}
+
+	// 【太行二开】付费闸门的最后一道：不管消息从哪里来，没有批准记录就不向上游提交。
+	if ok, outcome, gerr := e.checkGuard(ctx, g); !ok {
+		return outcome, gerr
 	}
 
 	job := Job{

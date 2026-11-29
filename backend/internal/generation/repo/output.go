@@ -118,7 +118,7 @@ func (r *Repo) Cancel(ctx context.Context, workspaceID, id int64, reason string)
 		update generation
 		set status = 'cancelled', error_code = 'cancelled_by_user',
 		    error_message = nullif($3,''), finished_at = now(), updated_at = now()
-		where id = $1 and workspace_id = $2 and status in ('queued','running')`,
+		where id = $1 and workspace_id = $2 and status in ('queued','running','awaiting_approval')`,
 		id, workspaceID, reason)
 	if err != nil {
 		return false, err

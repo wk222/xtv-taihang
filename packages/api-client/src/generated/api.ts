@@ -3284,6 +3284,180 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/gate/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description 待批准的任务（按受理时间新到旧，最多 200 条）与汇总（待批准条数 / 预估金额、今日已批、今日预算）。 */
+        get: operations["listGatePending"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gate/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description 账本：已决定的记录（批准 / 驳回 / 过期），按决定时间新到旧，游标分页。
+         *     批准的每一笔都带估价、覆盖项与第一次提交上游的时间 —— 事后对账用。
+         */
+        get: operations["listGateLedger"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gate/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description 闸门的全局配置与全部模型策略。全局三项（`gate.enabled` / `gate.daily_budget_yuan` / `gate.expire_hours`）
+         *     在 `PUT /settings` 里改；模型策略用 `PUT /gate/policies/{modelCode}`。
+         */
+        get: operations["getGateConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gate/policies/{modelCode}": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                /** @description 模型编码 */
+                modelCode: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description 写入一个模型的闸门策略：`approve` 为 null 按默认（视频要批准）、true 一定要批准、false 免批准（免费通道）；
+         *     `fenPerUnit` 是每个计价单位多少分（估价用，免费通道填 0）；`requireCouncil` 为 true 时批准前必须过评审会。
+         */
+        put: operations["setGatePolicy"];
+        post?: never;
+        /** @description 删掉一个模型的策略，回到全部默认。 */
+        delete: operations["deleteGatePolicy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/generations/{generationId}/gate": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                generationId: components["parameters"]["GenerationId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * @description 一条任务的审批详情：生效提示词全文、参考图、估价、机检结果、评审结论、同内容以前成功过的任务、
+         *     需要明确放行的项。任务不归闸门管（没有记录）时 404。
+         */
+        get: operations["getGenerationGate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/generations/{generationId}/approve": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                generationId: components["parameters"]["GenerationId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description 批准并提交：同一个事务里完成「校验 → 今日预算 → awaiting_approval 变 queued → 写 outbox → 记决定」。
+         *     需要 `generate` 权限（花钱的决定）。
+         *
+         *     - `contentHash` 必须是详情里给人看的那一份的哈希，不一致 409（`VERSION_CONFLICT`）：批准的是"看到的内容"；
+         *     - 机检有错误、或策略要求过评审会而没过：必须在 `overrides` 里带上对应的项（`lint` / `council`），
+         *       否则 422（`GATE_OVERRIDE_REQUIRED`，`details.missing` 列出缺哪些）；
+         *     - 超出今日预算 422（`QUOTA_EXCEEDED`，`details.reason=gate_over_budget`）；
+         *     - 已经批准 / 驳回 / 过期 / 取消的 409（`INVALID_STATE_TRANSITION`）。
+         */
+        post: operations["approveGeneration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/generations/{generationId}/reject": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                generationId: components["parameters"]["GenerationId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description 驳回：先记决定（与批准互斥），再取消任务并退款。已经批准 / 驳回 / 过期 / 取消的 409。 */
+        post: operations["rejectGeneration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/generations/{generationId}/outputs/{index}": {
         parameters: {
             query?: never;
@@ -8098,9 +8272,13 @@ export interface components {
         /**
          * @description **`cancelled` 是独立终态**，不再用 `failed + errorCode=cancelled` 表达。
          *     审核状态不在此枚举内——那属于 work.reviewStatus，不是任务状态。
+         *
+         *     【太行二开】`awaiting_approval` 是付费闸门的等待态：已受理、已扣费，但**没有排队、没有死线**，
+         *     Worker 看不见它；批准后变 `queued`，驳回 / 过期 / 取消变 `cancelled`（退款）。
+         *     它只出现在受理响应与查询里，不会出现在 `generation.update` 事件中（事件只推排队之后的状态）。
          * @enum {string}
          */
-        GenerationStatus: "queued" | "running" | "success" | "failed" | "cancelled";
+        GenerationStatus: "awaiting_approval" | "queued" | "running" | "success" | "failed" | "cancelled";
         /**
          * @description 输入引用。客户端给的 URL/objectKey **一律不可信**（GO-27）：
          *     服务端按 generationId / referenceId / scriptAssetId 解析成同工作区的可信资源。
@@ -8718,6 +8896,141 @@ export interface components {
         };
         GenerationPage: components["schemas"]["CursorPage"] & {
             items: components["schemas"]["Generation"][];
+        };
+        /**
+         * @description 批准时可以明确放行的项：`lint` 机检有错误；`council` 策略要求过评审会而没过。
+         * @enum {string}
+         */
+        GateOverride: "lint" | "council";
+        /** @enum {string} */
+        GateDecision: "approved" | "rejected" | "expired";
+        /** @description 给人看的输入摘要（参考图、上游文本等）。图片 / 视频用 `mediaId` 经受保护媒体端点取缩略图。 */
+        GateInput: {
+            order: number;
+            /** @description reference / text / generation / voice / material 等 */
+            kind: string;
+            /** @description first_frame / last_frame 等；没有则缺省 */
+            role?: string;
+            mediaId?: components["schemas"]["Id"];
+            mediaKind?: string;
+            generationId?: components["schemas"]["Id"];
+            sourceNodeId?: string;
+            /** @description 文本的前若干字，全文在生效提示词里 */
+            textPreview?: string;
+            rangeMs?: number[];
+        };
+        GateLintIssue: {
+            code: string;
+            message: string;
+        };
+        /** @description 机检结果（确定性规则，M3 接入；未接入时两个数组都是空）。`errors` 非空时批准必须放行 `lint`。 */
+        GateLint: {
+            errors: components["schemas"]["GateLintIssue"][];
+            warnings: components["schemas"]["GateLintIssue"][];
+        };
+        /**
+         * @description 一条闸门记录：这次生成要花多少钱、用的什么内容、机检与评审的结论、有没有被批准。
+         *     `decision` 缺省表示还没有决定（待批准）。
+         */
+        GateRecord: {
+            generationId: components["schemas"]["Id"];
+            projectId: components["schemas"]["Id"];
+            nodeId?: string;
+            generationStatus: components["schemas"]["GenerationStatus"];
+            /** @description 内容哈希（模型 + 操作 + 归一化提示词 + 规范化参数 + 参考图内容 + 时长张数）。批准时原样带回。 */
+            contentHash: string;
+            modelCode: string;
+            operationCode: string;
+            resultType: string;
+            /**
+             * Format: int64
+             * @description 预估花费（分）。按模型策略里的单价估，免费通道为 0。
+             */
+            estFen: number;
+            /** @description 真正发给上游的提示词全文（上游文本 + 自身 prompt + 素材词） */
+            effectivePrompt: string;
+            inputs: components["schemas"]["GateInput"][];
+            lint: components["schemas"]["GateLint"];
+            requireCouncil: boolean;
+            councilRunId?: components["schemas"]["Id"];
+            /** @description READY / BLOCKED；没开过评审会则缺省 */
+            councilVerdict?: string;
+            /** @description 批准时必须明确放行的项；空数组表示没有问题可以直接批准。 */
+            requiredOverrides: components["schemas"]["GateOverride"][];
+            prevSuccessId?: components["schemas"]["Id"];
+            /** Format: date-time */
+            requestedAt: string;
+            /**
+             * Format: date-time
+             * @description 到这个时间没人决定就自动取消并退款
+             */
+            expiresAt: string;
+            decision?: components["schemas"]["GateDecision"];
+            /** Format: date-time */
+            decidedAt?: string;
+            decidedBy?: components["schemas"]["Id"];
+            overrides?: components["schemas"]["GateOverride"][];
+            note?: string;
+            /**
+             * Format: date-time
+             * @description 第一次向上游提交的时间；没有表示批准了但还没提交（排队中）或没有批准。
+             */
+            submittedAt?: string;
+        };
+        GateSummary: {
+            pendingCount: number;
+            /** Format: int64 */
+            pendingFen: number;
+            todayApprovedCount: number;
+            /** Format: int64 */
+            todayApprovedFen: number;
+            /**
+             * Format: int64
+             * @description 今日预算上限（分），0 = 不限
+             */
+            dailyBudgetFen: number;
+        };
+        GatePending: {
+            items: components["schemas"]["GateRecord"][];
+            summary: components["schemas"]["GateSummary"];
+        };
+        GateLedger: components["schemas"]["CursorPage"] & {
+            items: components["schemas"]["GateRecord"][];
+            summary: components["schemas"]["GateSummary"];
+        };
+        GateDetail: {
+            record: components["schemas"]["GateRecord"];
+            summary: components["schemas"]["GateSummary"];
+        };
+        GatePolicyInput: {
+            /** @description null 按默认（视频要批准）；true 一定要批准；false 免批准（免费通道） */
+            approve: boolean | null;
+            /**
+             * Format: int64
+             * @description 每个计价单位多少分（按秒 / 按张 / 按次 / 按千字，随模型报价的单位）
+             */
+            fenPerUnit: number;
+            requireCouncil: boolean;
+        };
+        GatePolicy: components["schemas"]["GatePolicyInput"] & {
+            modelCode: string;
+        };
+        GateConfig: {
+            enabled: boolean;
+            /** Format: int64 */
+            dailyBudgetFen: number;
+            expireHours: number;
+            policies: components["schemas"]["GatePolicy"][];
+        };
+        GateApproveRequest: {
+            /** @description 详情里给人看的那一份的内容哈希 */
+            contentHash: string;
+            /** @description 对机检有错 / 评审没过明确放行的项；未知项 400 */
+            overrides?: components["schemas"]["GateOverride"][];
+            note?: string;
+        };
+        GateRejectRequest: {
+            note?: string;
         };
         UploadReference: {
             id: components["schemas"]["Id"];
@@ -9569,7 +9882,7 @@ export interface components {
             /** @enum {string} */
             kind: "asr" | "regen" | "fill" | "desubtitle" | "music" | "sfx";
             /** @enum {string} */
-            status: "queued" | "running" | "success" | "failed" | "cancelled";
+            status: "awaiting_approval" | "queued" | "running" | "success" | "failed" | "cancelled";
             progress: number;
             credits: number;
             clipId?: string;
@@ -16375,6 +16688,250 @@ export interface operations {
             };
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableEntity"];
+        };
+    };
+    listGatePending: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 待批准列表 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GatePending"];
+                };
+            };
+        };
+    };
+    listGateLedger: {
+        parameters: {
+            query?: {
+                /** @description 上一页返回的 nextCursor；首页不传 */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 账本一页 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GateLedger"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+        };
+    };
+    getGateConfig: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 配置 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GateConfig"];
+                };
+            };
+        };
+    };
+    setGatePolicy: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                /** @description 模型编码 */
+                modelCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GatePolicyInput"];
+            };
+        };
+        responses: {
+            /** @description 保存后的策略 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GatePolicy"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+        };
+    };
+    deleteGatePolicy: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                /** @description 模型编码 */
+                modelCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 已删除 */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getGenerationGate: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                generationId: components["parameters"]["GenerationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 审批详情 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GateDetail"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    approveGeneration: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                generationId: components["parameters"]["GenerationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GateApproveRequest"];
+            };
+        };
+        responses: {
+            /** @description 已批准（任务已排队） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GateRecord"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+        };
+    };
+    rejectGeneration: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                generationId: components["parameters"]["GenerationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GateRejectRequest"];
+            };
+        };
+        responses: {
+            /** @description 已驳回（任务已取消） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GateRecord"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     getGenerationOutput: {

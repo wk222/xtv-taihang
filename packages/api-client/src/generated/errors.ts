@@ -79,6 +79,8 @@ export const ErrorCode = {
   MCP_NODE_NOT_OWNED: 40912,
   /** 等待用户在 seeAitv 页面批准这笔花费 */
   MCP_APPROVAL_PENDING: 40913,
+  /** 相同内容的任务已经在进行中 */
+  GATE_DUPLICATE_LIVE: 40990,
   /** 文件超过大小上限 */
   PAYLOAD_TOO_LARGE: 41301,
   /** 不支持的文件类型 */
@@ -123,6 +125,8 @@ export const ErrorCode = {
   SMARTCUT_PLAN_UNAVAILABLE: 42218,
   /** 上游图片已变化，请重新框选人物 */
   TOOL_SOURCE_CHANGED: 42219,
+  /** 批准这条任务需要明确放行有问题的检查项 */
+  GATE_OVERRIDE_REQUIRED: 42290,
   /** 请求过于频繁 */
   RATE_LIMITED: 42901,
   /** 并发任务数已达上限 */
@@ -183,6 +187,7 @@ export const errorMessage: Record<number, string> = {
   40911: "价格已变化，需按新报价重新确认",
   40912: "该节点不是本授权创建或已被用户修改，请在旁边新建",
   40913: "等待用户在 seeAitv 页面批准这笔花费",
+  40990: "相同内容的任务已经在进行中",
   41301: "文件超过大小上限",
   41501: "不支持的文件类型",
   41502: "文件实际内容与声明类型不符",
@@ -205,6 +210,7 @@ export const errorMessage: Record<number, string> = {
   42217: "当前素材不满足这个剪辑模式",
   42218: "AI 剪辑暂不可用",
   42219: "上游图片已变化，请重新框选人物",
+  42290: "批准这条任务需要明确放行有问题的检查项",
   42901: "请求过于频繁",
   42902: "并发任务数已达上限",
   50001: "服务内部错误",
@@ -255,6 +261,7 @@ export const errorRetryable: Record<number, boolean> = {
   40911: false,
   40912: false,
   40913: false,
+  40990: false,
   41301: false,
   41501: false,
   41502: false,
@@ -277,6 +284,7 @@ export const errorRetryable: Record<number, boolean> = {
   42217: false,
   42218: false,
   42219: false,
+  42290: false,
   42901: true,
   42902: true,
   50001: true,

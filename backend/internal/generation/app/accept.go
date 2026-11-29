@@ -217,6 +217,8 @@ type Service struct {
 	events      EventPublisher
 	delivery    MediaURLDelivery
 	log         *slog.Logger
+	// gate 【太行二开】付费闸门（见 gate.go），不接则为 nil，受理与上游逐字等价。
+	gate Gate
 }
 
 func New(r *repo.Repo, nextID func() int64) *Service {
@@ -323,6 +325,17 @@ func (s *Service) Accept(ctx context.Context, in AcceptInput) (AcceptResult, err
 		return AcceptResult{}, httpx.Errf(errcode.Internal, err.Error())
 	}
 
+	// ③'' 【太行二开】付费闸门：要不要先等人批准。放行时 hold 为 nil，后面的流程与上游逐字等价。
+	var hold *GateHold
+	gateAsk := GateAsk{}
+	if s.gate != nil {
+		gateAsk = s.gateAsk(in, p)
+		var gerr error
+		if hold, gerr = s.gate.Evaluate(ctx, gateAsk); gerr != nil {
+			return AcceptResult{}, gerr
+		}
+	}
+
 	// ④ 一个事务：写任务 + 扣费 + outbox。
 	genID := s.nextID()
 	deadline := domain.DeadlineAt(time.Now(), quote.EstimatedSeconds)
@@ -340,6 +353,10 @@ func (s *Service) Accept(ctx context.Context, in AcceptInput) (AcceptResult, err
 		SmartcutTarget:   in.SmartcutTarget,
 		Status:           domain.StatusQueued, DeadlineAt: &deadline,
 	}
+	if hold != nil {
+		// 等批准：没有死线（批准那一刻才开始计时）、没有 outbox（批准之前不会有任何消息交给 Worker）。
+		g.Status, g.DeadlineAt, g.ContentHash = domain.StatusAwaitingApproval, nil, hold.ContentHash
+	}
 
 	tx, err := s.repo.Pool().Begin(ctx)
 	if err != nil {
@@ -348,6 +365,11 @@ func (s *Service) Accept(ctx context.Context, in AcceptInput) (AcceptResult, err
 	defer func() { _ = tx.Rollback(ctx) }()
 
 	if err := s.repo.InsertInTx(ctx, tx, g); err != nil {
+		if errors.Is(err, repo.ErrContentLive) {
+			// 【太行二开】并发下同内容只有一个能进来：后到的整体回滚，告诉用户已有任务是哪一个。
+			_ = tx.Rollback(ctx)
+			return AcceptResult{}, s.contentLiveError(ctx, gateAsk, g.ContentHash)
+		}
 		if errors.Is(err, repo.ErrDuplicate) {
 			// 并发重复提交：另一个请求已经写入。回滚本次（连同它的扣费），
 			// 返回那个已经成功的任务 —— 重复提交不该产生第二次扣费。
@@ -375,17 +397,24 @@ func (s *Service) Accept(ctx context.Context, in AcceptInput) (AcceptResult, err
 		}
 	}
 
-	payload, err := json.Marshal(domain.OutboxPayload{
-		GenerationID: itoa(genID), WorkspaceID: itoa(in.WorkspaceID),
-		PayerAccountID: itoa(in.PayerAccountID), OperationCode: in.OperationCode,
-		ModelCode: in.ModelCode, SchemaVersion: 1,
-	})
-	if err != nil {
-		return AcceptResult{}, httpx.Wrap(errcode.Internal, err)
-	}
-	if err := s.repo.InsertOutboxInTx(ctx, tx, s.nextID(), "generation", genID,
-		domain.OutboxTopic, payload); err != nil {
-		return AcceptResult{}, httpx.Wrap(errcode.Internal, err)
+	if hold != nil {
+		// 【太行二开】闸门记录与任务、扣费同一个事务：要么三者都在，要么都不在。
+		if err := s.gate.RecordInTx(ctx, tx, genID, gateAsk, hold); err != nil {
+			return AcceptResult{}, httpx.Wrap(errcode.Internal, err)
+		}
+	} else {
+		payload, err := json.Marshal(domain.OutboxPayload{
+			GenerationID: itoa(genID), WorkspaceID: itoa(in.WorkspaceID),
+			PayerAccountID: itoa(in.PayerAccountID), OperationCode: in.OperationCode,
+			ModelCode: in.ModelCode, SchemaVersion: 1,
+		})
+		if err != nil {
+			return AcceptResult{}, httpx.Wrap(errcode.Internal, err)
+		}
+		if err := s.repo.InsertOutboxInTx(ctx, tx, s.nextID(), "generation", genID,
+			domain.OutboxTopic, payload); err != nil {
+			return AcceptResult{}, httpx.Wrap(errcode.Internal, err)
+		}
 	}
 
 	if err := tx.Commit(ctx); err != nil {
@@ -421,6 +450,8 @@ type prepared struct {
 	// operation / count 是服务端最终认定的操作码与张数（工具节点由 params.tool 定，不信客户端）。
 	operation string
 	count     int
+	// duration 【太行二开】受理最终采用的时长（带区间输入时是服务端按区间算的），付费闸门估价要用。
+	duration int
 }
 
 // prepare 跑受理在扣费之前的每一步，**不写库**。Accept 与 Preview 共用这一份 ——
@@ -516,7 +547,8 @@ func (s *Service) prepare(ctx context.Context, in AcceptInput) (prepared, error)
 	}
 
 	return prepared{params: in.Params, inputs: resolvedInputs, suffix: promptSuffix, marketing: marketing,
-		roleCounts: roleCounts, quote: quote, quoteErr: quoteErr, operation: in.OperationCode, count: in.Count}, nil
+		roleCounts: roleCounts, quote: quote, quoteErr: quoteErr, operation: in.OperationCode, count: in.Count,
+		duration: in.DurationSec}, nil
 }
 
 // hasMediaRole 输入里有没有媒体（图片、视频、音频、蒙版……）：纯文本的生成不发参考媒体，地址送不送得到与它无关。

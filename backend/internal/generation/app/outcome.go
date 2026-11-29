@@ -373,6 +373,8 @@ func (s *Service) SetRunAdvancer(a RunAdvancer) { s.runAdvancer = a }
 
 func statusLabel(s string) string {
 	switch s {
+	case domain.StatusAwaitingApproval:
+		return "等待批准"
 	case domain.StatusSuccess:
 		return "完成"
 	case domain.StatusFailed:

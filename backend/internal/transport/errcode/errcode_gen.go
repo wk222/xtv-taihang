@@ -84,6 +84,8 @@ const (
 	McpNodeNotOwned Code = 40912
 	// MCP_APPROVAL_PENDING 等待用户在 seeAitv 页面批准这笔花费
 	McpApprovalPending Code = 40913
+	// GATE_DUPLICATE_LIVE 相同内容的任务已经在进行中
+	GateDuplicateLive Code = 40990
 	// PAYLOAD_TOO_LARGE 文件超过大小上限
 	PayloadTooLarge Code = 41301
 	// UNSUPPORTED_MEDIA_TYPE 不支持的文件类型
@@ -128,6 +130,8 @@ const (
 	SmartcutPlanUnavailable Code = 42218
 	// TOOL_SOURCE_CHANGED 上游图片已变化，请重新框选人物
 	ToolSourceChanged Code = 42219
+	// GATE_OVERRIDE_REQUIRED 批准这条任务需要明确放行有问题的检查项
+	GateOverrideRequired Code = 42290
 	// RATE_LIMITED 请求过于频繁
 	RateLimited Code = 42901
 	// CONCURRENCY_LIMITED 并发任务数已达上限
@@ -186,6 +190,7 @@ var httpStatus = map[Code]int{
 	McpQuotePriceChanged:       409,
 	McpNodeNotOwned:            409,
 	McpApprovalPending:         409,
+	GateDuplicateLive:          409,
 	PayloadTooLarge:            413,
 	UnsupportedMediaType:       415,
 	FileContentMismatch:        415,
@@ -208,6 +213,7 @@ var httpStatus = map[Code]int{
 	SmartcutInputUnsuitable:    422,
 	SmartcutPlanUnavailable:    422,
 	ToolSourceChanged:          422,
+	GateOverrideRequired:       422,
 	RateLimited:                429,
 	ConcurrencyLimited:         429,
 	Internal:                   500,
@@ -258,6 +264,7 @@ var messages = map[Code]string{
 	McpQuotePriceChanged:       "价格已变化，需按新报价重新确认",
 	McpNodeNotOwned:            "该节点不是本授权创建或已被用户修改，请在旁边新建",
 	McpApprovalPending:         "等待用户在 seeAitv 页面批准这笔花费",
+	GateDuplicateLive:          "相同内容的任务已经在进行中",
 	PayloadTooLarge:            "文件超过大小上限",
 	UnsupportedMediaType:       "不支持的文件类型",
 	FileContentMismatch:        "文件实际内容与声明类型不符",
@@ -280,6 +287,7 @@ var messages = map[Code]string{
 	SmartcutInputUnsuitable:    "当前素材不满足这个剪辑模式",
 	SmartcutPlanUnavailable:    "AI 剪辑暂不可用",
 	ToolSourceChanged:          "上游图片已变化，请重新框选人物",
+	GateOverrideRequired:       "批准这条任务需要明确放行有问题的检查项",
 	RateLimited:                "请求过于频繁",
 	ConcurrencyLimited:         "并发任务数已达上限",
 	Internal:                   "服务内部错误",
@@ -330,6 +338,7 @@ var names = map[Code]string{
 	McpQuotePriceChanged:       "MCP_QUOTE_PRICE_CHANGED",
 	McpNodeNotOwned:            "MCP_NODE_NOT_OWNED",
 	McpApprovalPending:         "MCP_APPROVAL_PENDING",
+	GateDuplicateLive:          "GATE_DUPLICATE_LIVE",
 	PayloadTooLarge:            "PAYLOAD_TOO_LARGE",
 	UnsupportedMediaType:       "UNSUPPORTED_MEDIA_TYPE",
 	FileContentMismatch:        "FILE_CONTENT_MISMATCH",
@@ -352,6 +361,7 @@ var names = map[Code]string{
 	SmartcutInputUnsuitable:    "SMARTCUT_INPUT_UNSUITABLE",
 	SmartcutPlanUnavailable:    "SMARTCUT_PLAN_UNAVAILABLE",
 	ToolSourceChanged:          "TOOL_SOURCE_CHANGED",
+	GateOverrideRequired:       "GATE_OVERRIDE_REQUIRED",
 	RateLimited:                "RATE_LIMITED",
 	ConcurrencyLimited:         "CONCURRENCY_LIMITED",
 	Internal:                   "INTERNAL",
