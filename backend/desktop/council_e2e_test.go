@@ -260,6 +260,16 @@ func TestCouncilE2E_评审会端到端(t *testing.T) {
 	if code != http.StatusNotFound {
 		t.Fatalf("没开过会的任务应 404，实际 %d", code)
 	}
+	// 按评审记录号取（审批卡上闸门记着的是这个号）：与按任务取到的是同一场会；不存在的号 404。
+	code, byRun := call(http.MethodGet, "/api/v1/council/runs/"+runID, nil)
+	ok2xx("按记录号取评审记录", code, byRun)
+	if gateStr(byRun, "id") != runID || gateStr(byRun, "generationId") != genID ||
+		gateStr(byRun, "finalText") != councilRevisedPlan || len(listField(byRun, "rounds")) != 2 {
+		t.Fatalf("按记录号取到的应当是同一场会：%v", byRun)
+	}
+	if code, _ = call(http.MethodGet, "/api/v1/council/runs/987654321", nil); code != http.StatusNotFound {
+		t.Fatalf("不存在的记录号应 404，实际 %d", code)
+	}
 
 	// ⑥ 接闸门：把定稿放进视频提示词。审批卡带着评审结论，策略要求评审也不用放行。
 	videoAccept := func(key, text string) (int, map[string]any) {
@@ -336,6 +346,53 @@ func TestCouncilE2E_评审会端到端(t *testing.T) {
 	// 上游发言次数没有因为后面的视频受理而变（没有谁偷偷再开会）。
 	if c, r := chat.counts(); c != 4 || r != 1 {
 		t.Fatalf("评审会的上游发言次数不该再增加，实际 %d + %d", c, r)
+	}
+
+	// ⑨ 准备阶段就被拒的会（发言模型指定错了）：任务失败，节点上只有笼统的文案；
+	// 具体原因留在一条 not_started 的失败评审记录里 —— 评审抽屉与节点上的失败提示读的是它。
+	code, out = call(http.MethodPut, "/api/v1/settings", map[string]any{"council.model": "不存在的模型"})
+	ok2xx("把发言模型改成不存在的", code, out)
+	code, out = call(http.MethodPost, "/api/v1/generations", map[string]any{
+		"projectId": projectID, "nodeId": "n_council_2", "operation": "text2text", "modelCode": "taihang_council",
+		"count": 1, "text": councilDraft, "params": map[string]any{}, "inputs": []any{},
+	}, "Idempotency-Key", "council-e2e-2")
+	ok2xx("受理第二个评审会任务", code, out)
+	badGen := gateStr(out, "id")
+	deadline = time.Now().Add(time.Minute)
+	for time.Now().Before(deadline) {
+		_, out = call(http.MethodGet, "/api/v1/generations/"+badGen, nil)
+		if status = gateStr(out, "status"); status == "success" || status == "failed" || status == "cancelled" {
+			break
+		}
+		time.Sleep(300 * time.Millisecond)
+	}
+	if status != "failed" {
+		t.Fatalf("发言模型不存在，评审会任务应失败，实际 %q：%v", status, out)
+	}
+	genErr := gateStr(out, "errorMessage")
+	if strings.Contains(genErr, "不存在的模型") {
+		t.Fatalf("任务上的失败文案是笼统的，具体原因只放在评审记录里：%q", genErr)
+	}
+	code, out = call(http.MethodGet, "/api/v1/generations/"+badGen+"/council", nil)
+	ok2xx("没开成的评审记录", code, out)
+	if gateStr(out, "status") != "failed" || gateStr(out, "note") != "not_started" || gateStr(out, "verdict") != "" ||
+		len(listField(out, "rounds")) != 0 {
+		t.Fatalf("应当是 failed、note=not_started、没有结论没有轮次：%v", out)
+	}
+	if reason := gateStr(out, "error"); !strings.Contains(reason, "不存在的模型") || reason == genErr {
+		t.Fatalf("评审记录里应当有具体原因（含出问题的模型名），且不是任务上那句笼统的：%q", reason)
+	}
+	if cfg, _ := out["config"].(map[string]any); len(listField(cfg, "critics")) == 0 {
+		t.Fatalf("没开成的记录也要带完整配置（接口契约里 critics 是数组）：%v", out["config"])
+	}
+	badRun := gateStr(out, "id")
+	code, byRun = call(http.MethodGet, "/api/v1/council/runs/"+badRun, nil)
+	ok2xx("按记录号取没开成的评审记录", code, byRun)
+	if gateStr(byRun, "generationId") != badGen || gateStr(byRun, "note") != "not_started" {
+		t.Fatalf("按记录号取到的应当是那条没开成的记录：%v", byRun)
+	}
+	if c, r := chat.counts(); c != 4 || r != 1 {
+		t.Fatalf("没开成的会不该有任何上游发言，实际 %d + %d", c, r)
 	}
 }
 

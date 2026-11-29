@@ -49,6 +49,9 @@ const (
 const (
 	NoteRoundsExhausted = "rounds_exhausted" // 到轮数上限仍有必改项
 	NoteNoChange        = "no_change"        // 修改员没有改动方案，再评也是同样的结论，提前结束
+	// NoteNotStarted：准备阶段就被拒了（没有输入、输入太长、没有可用的发言模型），一轮都没开过。
+	// 这条记录只为让用户看到原因；它不是「开到一半失败」，所以不能被续开。
+	NoteNotStarted = "not_started"
 )
 
 // 输入长度上限（字符）：评审会每轮要把全文发给每位评审与修改员，太长的输入成本和失败率都会放大。

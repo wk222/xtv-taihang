@@ -3479,8 +3479,41 @@ export interface paths {
          *
          *     开会本身不走这里：选评审会模型再点生成，走 `POST /generations` 现成的受理。
          *     这个任务没开过评审会（不是评审会模型的任务、或还没轮到执行）时 404。
+         *
+         *     **准备阶段就被拒的会也有记录**（没有可评审的文字、输入太长、没有可用的发言模型）：`status=failed`、
+         *     `error` 写明原因、`rounds` 为空。节点上看到的失败原因是生成域统一翻成的笼统文案，具体原因看这里。
          */
         get: operations["getGenerationCouncil"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/council/runs/{runId}": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                /** @description 评审记录号（闸门记录里的 `councilRunId`） */
+                runId: components["parameters"]["CouncilRunId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * @description 按评审记录号取一场评审会的完整记录（内容与 `getGenerationCouncil` 相同）。
+         *     审批卡上闸门记着的是「哪一场会评审过这段提示词」（`GateRecord.councilRunId`），而不是评审会任务的号，
+         *     界面要用它取到定稿与每一轮的过程。别的工作区的记录按 404 处理。
+         */
+        get: operations["getCouncilRun"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9043,10 +9076,12 @@ export interface components {
             finalHash?: string;
             lint: components["schemas"]["GateLint"];
             /**
-             * @description BLOCKED 的原因：轮数用完 / 修改员一个字没改（再评也是同样的结论，提前结束）
+             * @description 结束原因。BLOCKED 时：`rounds_exhausted` 轮数用完仍有必改项 / `no_change` 修改员一个字没改（再评也是同样的结论，提前结束）。
+             *     `not_started`：准备阶段就被拒了（没有可评审的文字、输入太长、没有可用的发言模型），一轮都没开过，
+             *     `status` 是 `failed`、`error` 写明原因、`rounds` 为空。
              * @enum {string}
              */
-            note?: "rounds_exhausted" | "no_change";
+            note?: "rounds_exhausted" | "no_change" | "not_started";
             /** @description 没开成时的原因（给用户看的） */
             error?: string;
             /** Format: date-time */
@@ -11792,6 +11827,8 @@ export interface components {
         ProjectId: string;
         AgentSessionId: string;
         GenerationId: string;
+        /** @description 评审记录号（闸门记录里的 `councilRunId`） */
+        CouncilRunId: string;
         /** @description 上一页返回的 nextCursor；首页不传 */
         Cursor: string;
         Limit: number;
@@ -17108,6 +17145,36 @@ export interface operations {
             };
             path: {
                 generationId: components["parameters"]["GenerationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 评审记录 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouncilRun"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getCouncilRun: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                /** @description 评审记录号（闸门记录里的 `councilRunId`） */
+                runId: components["parameters"]["CouncilRunId"];
             };
             cookie?: never;
         };

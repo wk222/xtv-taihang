@@ -33,6 +33,8 @@ type Store interface {
 	Begin(ctx context.Context, run domain.Run) (domain.Run, bool, error)
 	ByGeneration(ctx context.Context, generationID int64) (domain.Run, error)
 	ByGenerationInWorkspace(ctx context.Context, workspaceID, generationID int64) (domain.Run, error)
+	// ByIDInWorkspace 按评审记录号取（审批卡上只带记录号，不带评审会任务的号）。
+	ByIDInWorkspace(ctx context.Context, workspaceID, id int64) (domain.Run, error)
 	Reopen(ctx context.Context, id int64) (bool, error)
 	Save(ctx context.Context, run *domain.Run) error
 	FindReviewed(ctx context.Context, workspaceID int64, prompt string) (domain.Run, error)
@@ -121,17 +123,35 @@ func (s *Service) Detail(ctx context.Context, workspaceID, generationID int64) (
 	return run, nil
 }
 
-// config 读出这一场会的配置：设置里的默认值，叠上输入里的会商指令，再确定发言用哪个模型。
-func (s *Service) config(ctx context.Context, d domain.Directive) (domain.Config, error) {
+// DetailByRun 按评审记录号取一场会的记录（审批卡要看「这个视频提示词是按哪一场会评审的」）；
+// 不存在或属于别的工作区都按 404 处理，不泄露存在性。
+func (s *Service) DetailByRun(ctx context.Context, workspaceID, runID int64) (domain.Run, error) {
+	run, err := s.store.ByIDInWorkspace(ctx, workspaceID, runID)
+	switch {
+	case errors.Is(err, repo.ErrNotFound):
+		return domain.Run{}, httpx.Errf(errcode.NotFound, "没有这场评审记录")
+	case err != nil:
+		return domain.Run{}, httpx.Wrap(errcode.Internal, err)
+	}
+	return run, nil
+}
+
+// baseConfig 是设置里的默认值叠上输入里的会商指令（还没有确定发言用哪个模型、也没有查过它可不可用）。
+func (s *Service) baseConfig(d domain.Directive) domain.Config {
 	cfg := domain.NewConfig(
 		s.settings.String(settings.CouncilModel), s.settings.Int(settings.CouncilRounds),
 		s.settings.String(settings.CouncilCritics), s.settings.Int(settings.CouncilMaxParallel),
 		s.settings.String(settings.CouncilLintMode))
-	cfg = d.Apply(cfg)
+	return d.Apply(cfg)
+}
+
+// config 读出这一场会的配置：设置里的默认值，叠上输入里的会商指令，再确定发言用哪个模型。
+func (s *Service) config(ctx context.Context, d domain.Directive) (domain.Config, error) {
+	cfg := s.baseConfig(d)
 	if strings.EqualFold(strings.TrimSpace(cfg.Model), domain.AgentGoModel) {
 		// 让 AgentGo 发言：它用自己配好的模型，不查 tabtv 的文本模型目录（目录里一个文本模型都没有也能开会）。
-		// 地址、令牌对不对在这里不查：准备阶段的失败不留评审记录（用户在节点上只看到笼统的「生成失败」），
-		// 放到第一次发言时发现，则失败原因会写进评审记录里，并且被判成「配置问题、不重试」（见 settle）。
+		// 地址、令牌对不对在这里不查：留到第一次发言时发现 —— 失败原因同样会写进评审记录，
+		// 并且被判成「配置问题、不重试」（见 settle）。
 		cfg.Model = domain.AgentGoModel
 		return cfg, nil
 	}

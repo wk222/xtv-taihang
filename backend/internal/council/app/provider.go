@@ -1,6 +1,7 @@
 package app
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -94,6 +95,11 @@ func (s *Service) prepare(ctx context.Context, job genapp.Job) (domain.Run, erro
 	switch {
 	case err == nil:
 		if existing.Status != domain.StatusRunning && existing.Status != domain.StatusDone {
+			if existing.Note == domain.NoteNotStarted {
+				// 准备阶段就被拒了的记录（见 refuse）：这个任务没开过会，什么时候重来都是同一个原因，不能当成
+				// 「接着上次的轮次往下开」—— 它可能没有输入、没有可用的发言模型，硬开只会开出一场空会。
+				return domain.Run{}, permanent(cmp.Or(existing.Error, "这个任务的评审会没有开起来"))
+			}
 			if _, err := s.store.Reopen(ctx, existing.ID); err != nil {
 				return domain.Run{}, transient("恢复评审记录失败，请稍后重试", err)
 			}
@@ -107,14 +113,17 @@ func (s *Service) prepare(ctx context.Context, job genapp.Job) (domain.Run, erro
 	input, dir := domain.ParseDirective(composeInput(job))
 	input = strings.TrimSpace(input)
 	if input == "" {
-		return domain.Run{}, permanent("没有可评审的文字：把方案连到评审会节点，或写在它的提示词里")
+		return domain.Run{}, s.refuse(ctx, info, job, dir, "",
+			permanent("没有可评审的文字：把方案连到评审会节点，或写在它的提示词里"))
 	}
 	if n := utf8.RuneCountInString(input); n > domain.MaxInputRunes {
-		return domain.Run{}, permanent(fmt.Sprintf("输入太长（%d 字）：评审会最多处理 %d 字，请先精简", n, domain.MaxInputRunes))
+		// 超长的输入不存进记录（它可能有几十万字），记录里只留原因。
+		return domain.Run{}, s.refuse(ctx, info, job, dir, "",
+			permanent(fmt.Sprintf("输入太长（%d 字）：评审会最多处理 %d 字，请先精简", n, domain.MaxInputRunes)))
 	}
 	cfg, err := s.config(ctx, dir)
 	if err != nil {
-		return domain.Run{}, err
+		return domain.Run{}, s.refuse(ctx, info, job, dir, input, err)
 	}
 	run, _, err := s.store.Begin(ctx, domain.Run{
 		ID: s.nextID(), WorkspaceID: info.WorkspaceID, GenerationID: job.GenerationID,
@@ -125,6 +134,33 @@ func (s *Service) prepare(ctx context.Context, job genapp.Job) (domain.Run, erro
 		return domain.Run{}, transient("建立评审记录失败，请稍后重试", err)
 	}
 	return run, nil
+}
+
+// refuse 在准备阶段就判了「永久失败」（没有输入、输入太长、没有可用的发言模型……）时，给这个任务留一条
+// 失败的评审记录，再把原来的错误原样交回。
+//
+// 为什么要留：节点上看到的失败原因是生成域统一翻成的笼统文案（「生成失败，请稍后重试」），具体原因只有
+// 评审记录能给用户看（评审抽屉与节点上的失败提示都读它）。不留的话，用户只知道失败了，不知道该改什么。
+// 值得重试的失败（读库出错之类）不留：重试时会正常建记录。
+func (s *Service) refuse(ctx context.Context, info GenInfo, job genapp.Job, dir domain.Directive, input string, err error) error {
+	var f *failure
+	if !errors.As(err, &f) || f.transient {
+		return err
+	}
+	run, created, berr := s.store.Begin(ctx, domain.Run{
+		ID: s.nextID(), WorkspaceID: info.WorkspaceID, GenerationID: job.GenerationID,
+		Status: domain.StatusRunning, Version: domain.Version, Config: s.baseConfig(dir), Input: input,
+		Rounds: []domain.Round{}, FinalText: input, StartedAt: s.now(),
+	})
+	switch {
+	case berr != nil:
+		s.log.Warn("没能给没开成的评审会留下记录", "generationId", job.GenerationID, "error", berr)
+	case created:
+		// 不是自己刚建的（别处已经建了）就不动：那条记录有它自己的结局。
+		run.Note = domain.NoteNotStarted
+		s.close(ctx, &run, domain.StatusFailed, f.msg)
+	}
+	return err
 }
 
 // composeInput 把任务的输入拼成评审会要评的文字：上游文本（按连线顺序）→ 本节点的提示词 → 素材词。

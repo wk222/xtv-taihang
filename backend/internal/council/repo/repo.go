@@ -97,6 +97,12 @@ func (r *Repo) ByGenerationInWorkspace(ctx context.Context, workspaceID, generat
 		from council_run where generation_id = $1 and workspace_id = $2`, generationID, workspaceID))
 }
 
+// ByIDInWorkspace 按记录号取（审批卡上带的是闸门找到的评审记录号）。别的工作区的记录一律按不存在处理。
+func (r *Repo) ByIDInWorkspace(ctx context.Context, workspaceID, id int64) (domain.Run, error) {
+	return scan(r.pool.QueryRow(ctx, `select `+cols+`
+		from council_run where id = $1 and workspace_id = $2`, id, workspaceID))
+}
+
 // Reopen 把失败 / 被取消的记录重新置为进行中（同一个任务重试时接着已完成的轮次往下开）。
 // 清掉上次的错误与结束时间；记录不是 failed / cancelled 时不动，返回 false。
 func (r *Repo) Reopen(ctx context.Context, id int64) (bool, error) {

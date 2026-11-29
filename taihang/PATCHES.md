@@ -32,6 +32,7 @@
 - M3 **没有新增任何上游源文件补丁**（原计划要动 `provider/app/routing.go` 与 `wiring/core.go`，会超预算）。做法：评审会在目录里是一个用既有协议 `generic_sync` 的普通文本模型，执行时由 `council.Wrap` 按**模型码**把它截走（见 §3.2）；装配只用到已在清单里的 `desktop/assemble.go`、`desktop/background.go`、`platform/settings/settings.go`、`api/openapi.yaml`。
 - M2b（审批卡补规格）**也没有新增上游源文件补丁**：后端全在 gate 包与新迁移 `09003` 里，契约只在已登记的 `api/openapi.yaml` 里加了 `GateSpec` 与 `GateRecord.spec`，前端只改 `components/taihang/` 与 `utils/gate.ts`（都是新文件，见 §2）。
 - AgentGo 发言适配器**同样没有新增上游源文件补丁**：适配器、路由、失败分类全在 `internal/council/app/`（新目录）；只在**已登记**的 `platform/settings/settings.go`（两个键）与 `desktop/assemble.go`（把出网策略开关传给评审会装配，一行）里各加了几行，见 §3.2、§3.3。
+- M4 后端（评审抽屉要读的两件事）**还是没有新增上游源文件补丁**：准备阶段被拒的会也留一条失败记录（`note = not_started`，在 `internal/council/app/provider.go` 的 `refuse`）、新接口 `GET /council/runs/{runId}`（`internal/council/transport/`、`repo/`、`app/` 全在 council 新目录里）；契约只在已登记的 `api/openapi.yaml` 加了一个路径与 `CouncilRun.note` 的枚举值。
 
 ## 2. 新增文件（不会与上游冲突）
 
@@ -55,7 +56,7 @@
 | `backend/internal/council/engine/` | 评审会引擎：机检 → 评审（并行）→ 修改员的循环；发言人是 `Speaker` 端口；从最后一个完整轮次续跑；每一步先落库 |
 | `backend/internal/council/repo/` | `council_run` 的读写：一个任务一场会（唯一键）、写入只认进行中、重开、闸门找「评审过的提示词」、孤儿扫描的「久没动静」查询 |
 | `backend/internal/council/app/` | 应用层：`Provider`（接在执行器前，按模型码截走评审会任务）、开会 / 续跑 / 收尾、孤儿收尾 `Sweep`、发言人适配（tabtv 文本模型）、闸门适配（机检与评审结论）、各域窄口适配。**AgentGo 发言适配器**：`agentgo.go`（`AgentGoSpeaker` 经 provider 传输层调 AgentGo 的 `/v1/chat/completions`、`Router` 按记录里的发言模型分派、失败分「配置 / 临时」两类）与 `agentgo_test.go`（假网关 + 18 个顶层用例） |
-| `backend/internal/council/transport/` | `GET /generations/{id}/council` |
+| `backend/internal/council/transport/` | `GET /generations/{id}/council`、`GET /council/runs/{runId}`（M4） |
 | `backend/migrations/09002_council.sql` | `council_run` 表（约束：状态四种、结论两种、开完必有结论） |
 | `backend/migrations/09003_gate_spec.sql` | M2b：`gate_record.spec jsonb not null default '{}'`（受理时存下的规格；旧记录是 `{}`） |
 | `backend/desktop/taihang_council.go` | 启动时幂等写入评审会的厂商 / 模型 / 操作 / 能力（只在不存在时装，用户改过的不覆盖）+ 装配评审会服务 |
@@ -130,7 +131,7 @@
 | 文件 | 改动 |
 |---|---|
 | `api/errors.yaml` | 新增 `40990 GATE_DUPLICATE_LIVE`（HTTP 409）、`42290 GATE_OVERRIDE_REQUIRED`（HTTP 422），取 90 号段避开上游 |
-| `api/openapi.yaml` | tag `gate`；8 个接口；`Gate*` 模型；`GenerationStatus` 与 `SmartcutGeneration.status` 枚举加 `awaiting_approval`。**M3**：tag `council`；接口 `GET /generations/{generationId}/council`（`getGenerationCouncil`）；模型 `CouncilStatus`、`CouncilVerdict`、`CouncilConfig`、`CouncilOpinion`、`CouncilRevision`、`CouncilRound`、`CouncilRun`；`GateLint` 的说明改成「评审会域的机检」。**M2b**：模型 `GateSpec`（时长、条数、计价单位 / 数量 / 单价、画幅、清晰度、音频）；`GateRecord` 加必有字段 `spec` |
+| `api/openapi.yaml` | tag `gate`；8 个接口；`Gate*` 模型；`GenerationStatus` 与 `SmartcutGeneration.status` 枚举加 `awaiting_approval`。**M3**：tag `council`；接口 `GET /generations/{generationId}/council`（`getGenerationCouncil`）；模型 `CouncilStatus`、`CouncilVerdict`、`CouncilConfig`、`CouncilOpinion`、`CouncilRevision`、`CouncilRound`、`CouncilRun`；`GateLint` 的说明改成「评审会域的机检」。**M2b**：模型 `GateSpec`（时长、条数、计价单位 / 数量 / 单价、画幅、清晰度、音频）；`GateRecord` 加必有字段 `spec`。**M4**：接口 `GET /council/runs/{runId}`（`getCouncilRun`，参数 `CouncilRunId`，按评审记录号取，审批卡用）；`CouncilRun.note` 枚举加 `not_started`（准备阶段就被拒的会）；`getGenerationCouncil` 的说明补了「没开成的会也有记录」 |
 
 ### 3.6 前端（frontend）
 

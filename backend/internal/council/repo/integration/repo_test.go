@@ -197,6 +197,48 @@ func TestInWorkspace_别的工作区看不到(t *testing.T) {
 	}
 }
 
+// 审批卡上闸门记着的是评审记录号，不是评审会任务的号：按记录号取，同样要按工作区隔离。
+func TestByIDInWorkspace_按记录号取_别的工作区与不存在都是找不到(t *testing.T) {
+	e := newEnv(t)
+	mine := e.begin(ws, 1, "我的方案")
+	e.begin(otherWs, 2, "别人的方案")
+
+	got, err := e.repo.ByIDInWorkspace(e.ctx, ws, mine.ID)
+	if err != nil || got.ID != mine.ID || got.GenerationID != 1 || got.Input != "我的方案" {
+		t.Fatalf("本工作区按记录号应当取得到：%+v %v", got, err)
+	}
+	if _, err := e.repo.ByIDInWorkspace(e.ctx, otherWs, mine.ID); !errors.Is(err, repo.ErrNotFound) {
+		t.Fatalf("别的工作区按记录号取应当 ErrNotFound（不泄露存在性）：%v", err)
+	}
+	if _, err := e.repo.ByIDInWorkspace(e.ctx, ws, 999999); !errors.Is(err, repo.ErrNotFound) {
+		t.Fatalf("不存在的记录号应当 ErrNotFound：%v", err)
+	}
+	// 记录号不是任务号：拿任务号（这里是 1）去取，不能取到 —— 按错了列查会在这里露馅。
+	if _, err := e.repo.ByIDInWorkspace(e.ctx, ws, 1); !errors.Is(err, repo.ErrNotFound) {
+		t.Fatalf("任务号 1 不是记录号，不该取到：%v", err)
+	}
+}
+
+// 准备阶段就被拒的会（note=not_started）：库里存得下、读得回，且不是「开完」（没有结论），
+// 也不会被「闸门找评审过的提示词」当成评审过。
+func TestNotStarted_失败记录往返_不会被当成评审过(t *testing.T) {
+	e := newEnv(t)
+	run := e.begin(ws, 1, "")
+	at := time.Now()
+	run.Status, run.Note, run.Error, run.FinishedAt = domain.StatusFailed, domain.NoteNotStarted, "没有可评审的文字", &at
+	if err := e.repo.Save(e.ctx, &run); err != nil {
+		t.Fatal(err)
+	}
+	got, err := e.repo.ByGeneration(e.ctx, 1)
+	if err != nil || got.Status != domain.StatusFailed || got.Note != domain.NoteNotStarted ||
+		got.Error != "没有可评审的文字" || got.Verdict != "" || len(got.Rounds) != 0 || got.FinishedAt == nil {
+		t.Fatalf("没开成的记录应当原样读回：%+v %v", got, err)
+	}
+	if _, err := e.repo.FindReviewed(e.ctx, ws, "没有可评审的文字，随便一段足够长的提示词内容"); !errors.Is(err, repo.ErrNotFound) {
+		t.Fatalf("没开成的会不算评审过：%v", err)
+	}
+}
+
 func TestConstraint_开完必有结论_有结论必是开完(t *testing.T) {
 	e := newEnv(t)
 	run := e.begin(ws, 1, "输入")

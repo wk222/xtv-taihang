@@ -978,16 +978,19 @@ func (e CouncilConfigLintMode) Valid() bool {
 
 // Defines values for CouncilRunNote.
 const (
-	NoChange        CouncilRunNote = "no_change"
-	RoundsExhausted CouncilRunNote = "rounds_exhausted"
+	CouncilRunNoteNoChange        CouncilRunNote = "no_change"
+	CouncilRunNoteNotStarted      CouncilRunNote = "not_started"
+	CouncilRunNoteRoundsExhausted CouncilRunNote = "rounds_exhausted"
 )
 
 // Valid indicates whether the value is a known member of the CouncilRunNote enum.
 func (e CouncilRunNote) Valid() bool {
 	switch e {
-	case NoChange:
+	case CouncilRunNoteNoChange:
 		return true
-	case RoundsExhausted:
+	case CouncilRunNoteNotStarted:
+		return true
+	case CouncilRunNoteRoundsExhausted:
 		return true
 	default:
 		return false
@@ -7227,7 +7230,9 @@ type CouncilRun struct {
 	// `errors` 非空时批准必须放行 `lint`。评审会的每一轮、定稿也用同一个结构。
 	Lint GateLint `json:"lint"`
 
-	// Note BLOCKED 的原因：轮数用完 / 修改员一个字没改（再评也是同样的结论，提前结束）
+	// Note 结束原因。BLOCKED 时：`rounds_exhausted` 轮数用完仍有必改项 / `no_change` 修改员一个字没改（再评也是同样的结论，提前结束）。
+	// `not_started`：准备阶段就被拒了（没有可评审的文字、输入太长、没有可用的发言模型），一轮都没开过，
+	// `status` 是 `failed`、`error` 写明原因、`rounds` 为空。
 	Note      *CouncilRunNote `json:"note,omitempty"`
 	Rounds    []CouncilRound  `json:"rounds"`
 	StartedAt time.Time       `json:"startedAt"`
@@ -7244,7 +7249,9 @@ type CouncilRun struct {
 	Version int `json:"version"`
 }
 
-// CouncilRunNote BLOCKED 的原因：轮数用完 / 修改员一个字没改（再评也是同样的结论，提前结束）
+// CouncilRunNote 结束原因。BLOCKED 时：`rounds_exhausted` 轮数用完仍有必改项 / `no_change` 修改员一个字没改（再评也是同样的结论，提前结束）。
+// `not_started`：准备阶段就被拒了（没有可评审的文字、输入太长、没有可用的发言模型），一轮都没开过，
+// `status` 是 `failed`、`error` 写明原因、`rounds` 为空。
 type CouncilRunNote string
 
 // CouncilStatus 进行中 / 开完（有结论）/ 没开成（失败，可重试续开）/ 被取消
@@ -11449,6 +11456,9 @@ type WorkspaceRole string
 // AgentSessionId defines model for AgentSessionId.
 type AgentSessionId = string
 
+// CouncilRunId defines model for CouncilRunId.
+type CouncilRunId = string
+
 // Cursor defines model for Cursor.
 type Cursor = string
 
@@ -12085,6 +12095,13 @@ type ListStyleMaterialsParams struct {
 
 	// Favorited `true` 只看我收藏的（「我的收藏」）。
 	Favorited *MaterialFavorited `form:"favorited,omitempty" json:"favorited,omitempty"`
+}
+
+// GetCouncilRunParams defines parameters for GetCouncilRun.
+type GetCouncilRunParams struct {
+	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
 }
 
 // ListCreationsParams defines parameters for ListCreations.
@@ -18025,6 +18042,9 @@ type ServerInterface interface {
 	// (GET /canvas/styles)
 	ListStyleMaterials(w http.ResponseWriter, r *http.Request, params ListStyleMaterialsParams)
 
+	// (GET /council/runs/{runId})
+	GetCouncilRun(w http.ResponseWriter, r *http.Request, runId CouncilRunId, params GetCouncilRunParams)
+
 	// (GET /creations)
 	ListCreations(w http.ResponseWriter, r *http.Request, params ListCreationsParams)
 
@@ -19249,6 +19269,11 @@ func (_ Unimplemented) ToggleMaterialFavorite(w http.ResponseWriter, r *http.Req
 
 // (GET /canvas/styles)
 func (_ Unimplemented) ListStyleMaterials(w http.ResponseWriter, r *http.Request, params ListStyleMaterialsParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// (GET /council/runs/{runId})
+func (_ Unimplemented) GetCouncilRun(w http.ResponseWriter, r *http.Request, runId CouncilRunId, params GetCouncilRunParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -24160,6 +24185,60 @@ func (siw *ServerInterfaceWrapper) ListStyleMaterials(w http.ResponseWriter, r *
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListStyleMaterials(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetCouncilRun operation middleware
+func (siw *ServerInterfaceWrapper) GetCouncilRun(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "runId" -------------
+	var runId CouncilRunId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "runId", chi.URLParam(r, "runId"), &runId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "runId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetCouncilRunParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Workspace-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Workspace-Id")]; found {
+		var XWorkspaceId WorkspaceId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Workspace-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Workspace-Id", valueList[0], &XWorkspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Workspace-Id", Err: err})
+			return
+		}
+
+		params.XWorkspaceId = XWorkspaceId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Workspace-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Workspace-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetCouncilRun(w, r, runId, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -36085,6 +36164,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 		r.Get(options.BaseURL+"/generations/{generationId}/council", wrapper.GetGenerationCouncil)
 	})
 	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/council/runs/{runId}", wrapper.GetCouncilRun)
+	})
+	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/generations/{generationId}/outputs/{index}", wrapper.GetGenerationOutput)
 	})
 	r.Group(func(r chi.Router) {
@@ -43048,6 +43130,43 @@ func (response ListStyleMaterials200JSONResponse) VisitListStyleMaterialsRespons
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetCouncilRunRequestObject struct {
+	RunId  CouncilRunId `json:"runId"`
+	Params GetCouncilRunParams
+}
+
+type GetCouncilRunResponseObject interface {
+	VisitGetCouncilRunResponse(w http.ResponseWriter) error
+}
+
+type GetCouncilRun200JSONResponse CouncilRun
+
+func (response GetCouncilRun200JSONResponse) VisitGetCouncilRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetCouncilRun404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response GetCouncilRun404JSONResponse) VisitGetCouncilRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -53877,6 +53996,9 @@ type StrictServerInterface interface {
 	// (GET /canvas/styles)
 	ListStyleMaterials(ctx context.Context, request ListStyleMaterialsRequestObject) (ListStyleMaterialsResponseObject, error)
 
+	// (GET /council/runs/{runId})
+	GetCouncilRun(ctx context.Context, request GetCouncilRunRequestObject) (GetCouncilRunResponseObject, error)
+
 	// (GET /creations)
 	ListCreations(ctx context.Context, request ListCreationsRequestObject) (ListCreationsResponseObject, error)
 
@@ -58034,6 +58156,33 @@ func (sh *strictHandler) ListStyleMaterials(w http.ResponseWriter, r *http.Reque
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListStyleMaterialsResponseObject); ok {
 		if err := validResponse.VisitListStyleMaterialsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetCouncilRun operation middleware
+func (sh *strictHandler) GetCouncilRun(w http.ResponseWriter, r *http.Request, runId CouncilRunId, params GetCouncilRunParams) {
+	var request GetCouncilRunRequestObject
+
+	request.RunId = runId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetCouncilRun(ctx, request.(GetCouncilRunRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetCouncilRun")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetCouncilRunResponseObject); ok {
+		if err := validResponse.VisitGetCouncilRunResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

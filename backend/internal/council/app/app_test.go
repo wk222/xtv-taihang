@@ -47,6 +47,8 @@ type memStore struct {
 	saves    int
 	saveErr  func(n int) error // 第 n 次写入要不要失败
 	staleErr error             // 读「久没动静的记录」失败
+	beginErr error             // 建记录失败
+	byIDErr  error             // 按记录号读失败
 }
 
 func newStore() *memStore { return &memStore{runs: map[int64]domain.Run{}} }
@@ -78,6 +80,9 @@ func clone(r domain.Run) domain.Run {
 func (m *memStore) Begin(_ context.Context, run domain.Run) (domain.Run, bool, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if m.beginErr != nil {
+		return domain.Run{}, false, m.beginErr
+	}
 	if old, ok := m.runs[run.GenerationID]; ok {
 		return clone(old), false, nil
 	}
@@ -103,6 +108,20 @@ func (m *memStore) ByGenerationInWorkspace(ctx context.Context, ws, gen int64) (
 		return domain.Run{}, repo.ErrNotFound
 	}
 	return r, err
+}
+
+func (m *memStore) ByIDInWorkspace(_ context.Context, ws, id int64) (domain.Run, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.byIDErr != nil {
+		return domain.Run{}, m.byIDErr
+	}
+	for _, r := range m.runs {
+		if r.ID == id && r.WorkspaceID == ws {
+			return clone(r), nil
+		}
+	}
+	return domain.Run{}, repo.ErrNotFound
 }
 
 func (m *memStore) Reopen(_ context.Context, id int64) (bool, error) {
@@ -446,6 +465,8 @@ func TestSubmit_输入按连线顺序拼接_指令行不进评审内容(t *testi
 	}
 }
 
+// 输入不合格：直接拒（HTTP 400，执行器不重试），一次发言都不花。
+// 拒掉之后留下什么记录，见 prepare_fail_test.go。
 func TestSubmit_输入不合格直接拒绝_不重试(t *testing.T) {
 	e := newEnv(t, allPass)
 	wantRejected(t, submit(t, e, job(1)), http.StatusBadRequest, "没有可评审的文字")
@@ -453,9 +474,6 @@ func TestSubmit_输入不合格直接拒绝_不重试(t *testing.T) {
 	wantRejected(t, submit(t, e, job(3, strings.Repeat("字", domain.MaxInputRunes+1))), http.StatusBadRequest, "输入太长")
 	if e.speaker.total() != 0 {
 		t.Fatalf("输入不合格不该花一次发言，实际 %d 次", e.speaker.total())
-	}
-	if len(e.store.runs) != 0 {
-		t.Fatal("输入不合格不该建记录")
 	}
 }
 
