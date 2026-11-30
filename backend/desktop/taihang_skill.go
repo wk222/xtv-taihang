@@ -1,0 +1,83 @@
+package desktop
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+
+	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
+	agentdomain "github.com/li904338203/tabtv/backend/internal/agent/domain"
+)
+
+// 【太行二开】Agent 技能「视频出片（先评审、再批准）」（M5）。
+//
+// 教 Agent 在这条分叉里怎么出一条视频：评审会节点 → 视频节点 → 受理后停在「等待批准」，批准只能用户点。
+// 不放进 seed 的内置清单（那是上游文件），启动时幂等写入：code 已存在就不碰（用户改过、停用过都保持原样）。
+// 技能 code 用 taihang_ 前缀，和上游内置技能、营销技能（mk_）分开。
+
+const gateSkillCode = "taihang_video_gate"
+
+func installGateSkill(ctx context.Context, admin *agentapp.SkillAdmin, operatorID int64, log *slog.Logger) error {
+	all, err := admin.List(ctx)
+	if err != nil {
+		return fmt.Errorf("读取技能列表失败：%w", err)
+	}
+	for _, s := range all {
+		if s.Code == gateSkillCode {
+			return nil
+		}
+	}
+	saved, err := admin.Create(ctx, operatorID, agentapp.SkillInput{
+		Code: gateSkillCode, Name: "视频出片（先评审、再批准）", Category: "视频生成",
+		Description: "出一条视频的完整流程：先把提示词交给评审会改好，再建视频节点提交；提交后任务停在「等待批准」，" +
+			"由用户在界面里核对并批准才会真正提交上游、产生费用。适合需要把关质量与花费的片子。",
+		Tags: []string{"评审会", "批准", "视频", "把关"},
+		Body: gateSkillBody,
+		Steps: []agentdomain.SkillStep{
+			{No: 1, Name: "弄清需求", Checkpoint: true},
+			{No: 2, Name: "确认费用", Checkpoint: true},
+			{No: 3, Name: "评审提示词", Checkpoint: false},
+			{No: 4, Name: "提交视频", Checkpoint: false},
+			{No: 5, Name: "等用户批准", Checkpoint: false},
+		},
+		Sort: 42,
+	})
+	if err != nil {
+		return fmt.Errorf("写入视频出片技能：%w", err)
+	}
+	if _, err := admin.SetEnabled(ctx, operatorID, saved.ID, true); err != nil {
+		return fmt.Errorf("启用视频出片技能：%w", err)
+	}
+	log.Info("视频出片技能已写入", "skill", gateSkillCode)
+	return nil
+}
+
+const gateSkillBody = `# 视频出片（先评审、再批准）
+
+当前会话阶段：{{state}}。
+本技能用于「一条视频要先把提示词改好、再由用户批准才提交」的流程。这个工作区里所有视频生成都经过付费闸门：任务受理后先停在「等待批准」，用户在界面里核对内容与估价并点「批准」，才会提交给上游、才会产生费用。你没有批准的工具，也不要想办法绕过。
+
+## 什么时候用
+- 用户要出一条视频，并且在意提示词质量、花费或成片风险时，用本技能。
+- 只是改图、写文案、排分镜等不出视频的事，不用本技能。
+- 要出多镜头长片时，先用「多镜头短片规划」把镜头拆好，再对每一镜按本技能的第 3~5 步提交。
+
+## 步骤
+1. 弄清需求（需要用户确认）：确认镜头内容、画幅、时长、用哪个视频模型、有没有台词。缺任何一项且会改变成片时，用 ask_user 一次问完。时长以模型目录为准：不同模型的单次最长时长不同，拿不准就用 quote 按计划时长报价，报不出来就是超了上限。
+2. 确认费用（需要用户确认）：用 submit_plan 提交。写清要生成的内容与模型、时长；金额由平台报价，你不写价格。免费通道的模型单价是 0，照实说「该模型不收费」；用户若把这个模型设成了「免批准」，提交后会直接开始生成，不会停在等待批准。
+3. 评审提示词：用 canvas_apply 建一个文本节点（model 填 taihang_council，prompt 写提示词初稿）、一个视频节点（model、画幅 aspect_ratio、时长 duration，prompt 留空），再 add_edge 从文本节点连到视频节点（连线让用户在画布上看清「评审定稿 → 视频」）。然后对文本节点调用 generate（operationCode=text2text，modelCode=taihang_council，wait=true）开评审会。会开完，文本节点的产出就是评审定稿（用 read_canvas 读出来）。
+   - 结论是通过：照常往下走。
+   - 结论是没通过（轮数用完仍有必改项）：把评审指出的问题原样告诉用户，问用户是改需求重来、还是明确放行；不要自己把意见抹掉或换个说法蒙混。
+4. 提交视频：对视频节点调用 generate，wait=false，prompt 填上一步读到的评审定稿（原文，不要改写）。必须同时给 durationSec 和 params.duration，两者是同一个数：视频协议只读 params.duration，计价读 durationSec，只写一个会出现「按 5 秒出片、按 10 秒计价」的错位。画幅写在 params.aspect_ratio。
+5. 等用户批准：generate 返回的状态是「等待批准」就是成功受理了（返回别的状态说明这个模型被设成了免批准，已经开始生成，按普通生成等结果即可）。告诉用户：任务已提交到待批准队列，在界面右上角的待批准徽标或视频节点上核对提示词、估价与评审结论后批准；批准前不会提交上游、不会花钱。然后结束本轮，不要轮询，不要重复提交同样的生成（会被拦下，提示已有一个在等批准）。
+
+## 要求
+- 提示词里不写台词原文、素材地址、费用；台词原文只放在需求里。评审会按这个约定检查，提示词里没有台词是正确的。
+- 同一条视频只提交一次。被告知「已有同样内容在等待批准」时，把那一条指给用户，不要改几个字再提交。
+- 用户驳回或批准过期后，才可以按新的理由重新提交。
+
+## 总结
+- 第一句说「已提交到待批准队列，等你批准后才会生成」，再列出模型、时长、画幅与评审结论。
+- 你没有看过成片：不要声称视频里一定出现了什么画面、动作或台词。
+- 不要说「已经批准」「已经出片」，除非用户明确告诉你批准过、且任务状态是成功。
+`

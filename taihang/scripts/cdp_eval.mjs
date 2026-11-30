@@ -1,7 +1,9 @@
 // 连到 WebView2 的远程调试口，在桌面版页面里执行一段表达式并打印结果（排查白屏/黑屏用）。
 // 启动桌面版前设置：$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS='--remote-debugging-port=9222'
 // 用法：node cdp_eval.mjs "<表达式>" [端口]   （Node 22+ 自带 WebSocket）
-const expr = process.argv[2] ?? "location.href";
+// 表达式以 @ 开头时从文件读（避开 PowerShell 的引号转义）
+let expr = process.argv[2] ?? "location.href";
+if (expr.startsWith("@")) expr = (await import("node:fs")).readFileSync(expr.slice(1), "utf8");
 const port = process.argv[3] ?? "9222";
 const list = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
 const page = list.find((t) => t.type === "page");

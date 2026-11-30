@@ -23,13 +23,13 @@
 
 | 类别 | 数量 | 说明 |
 |---|---|---|
-| 手写的上游源文件补丁 | 24 | 预算 ≤ 25：M1 用掉 19（后端），M2 用掉 5（前端，见 §3.6），**M3 用掉 0，M2b 用掉 0，AgentGo 发言适配器用掉 0，M4（前后端）用掉 0** |
+| 手写的上游源文件补丁 | 25 | 预算 ≤ 25：M1 用掉 19（后端），M2 用掉 5（前端，见 §3.6），**M3 用掉 0，M2b 用掉 0，AgentGo 发言适配器用掉 0，M4（前后端）用掉 0，M5 用掉 1（设置页导航 `utils/settingsNav.ts`，见 §3.6）**；桌面壳迁移单列（见下行） |
 | 桌面壳迁移（Wails v2 → v3.1.0，**M5，用户明确要求**） | 5 | 单列、不计入上面的预算：`main.go`、`app/save.go`、`go.mod`、`go.sum`、`Makefile`；细节与回退办法见 §3.7 |
-| 上游测试文件补丁 | 3 | 不计入预算：`execute_test.go`、`migrate_integration_test.go`、`content/domain/task_test.go` |
+| 上游测试文件补丁 | 4 | 不计入预算：`execute_test.go`、`migrate_integration_test.go`、`content/domain/task_test.go`、**M5**：`desktop/builtin_content_test.go`（「通用技能都有封面」的查询排除 `taihang_` 前缀的太行技能） |
 | 生成产物 | 4 | `api_gen.go`、`errcode_gen.go`、`api.ts`、`errors.ts` |
 | 新增文件 | 见 §2 | 全部在新目录或新文件，不碰上游内容 |
 
-⚠️ **只剩 1 个名额**（M4 的前端没有占用它：评审抽屉的入口挂在已登记的 `BaseNode.vue` 里，抽屉本身挂在已有的全站挂载点 `GatePendingBadge.vue` 里）。M5 的设置界面要动清单外的上游文件时，才用掉它。
+⚠️ **名额已用完（25 / 25）**：M5 的设置页只在 `utils/settingsNav.ts` 的分区表里加了一行（那里本来就写着「新增分区只改这里」），页面与组件全是新文件。之后再要动清单外的上游源文件，必须先腾出名额（把某处改动改成新文件 + 已登记文件里的一行）或调整预算并写明理由。
 - M2 实际比预估少用一个：`utils/asyncState.ts` **没有**改（等待批准不是终态，`isTerminalStatus` 本来就不认它，测试钉住了这一点）。
 - M3 **没有新增任何上游源文件补丁**（原计划要动 `provider/app/routing.go` 与 `wiring/core.go`，会超预算）。做法：评审会在目录里是一个用既有协议 `generic_sync` 的普通文本模型，执行时由 `council.Wrap` 按**模型码**把它截走（见 §3.2）；装配只用到已在清单里的 `desktop/assemble.go`、`desktop/background.go`、`platform/settings/settings.go`、`api/openapi.yaml`。
 - M2b（审批卡补规格）**也没有新增上游源文件补丁**：后端全在 gate 包与新迁移 `09003` 里，契约只在已登记的 `api/openapi.yaml` 里加了 `GateSpec` 与 `GateRecord.spec`，前端只改 `components/taihang/` 与 `utils/gate.ts`（都是新文件，见 §2）。
@@ -77,6 +77,9 @@
 | `backend/cmd/musebridge/` | **M5**：把 tabtv 的 `openai_video` 协议翻成 muse2api 的接口（免费视频通道）：提交 / 查询 / 取片三个端点 + `/v1/models`；提交前就拒掉 muse 做不了的（超 10 秒、视频 / 音频参考、首尾帧、多图）；首帧图自己取回转 data URI；只监听回环；密钥不进日志。**不占上游补丁名额** |
 | `taihang/scripts/real_deps.ps1` | **M5**：起 / 停真跑依赖的外部服务（muse2api、secretary-api、AgentGo `--serve`）；只记录并停自己起的进程（`<Root>\ext_pids.json`） |
 | `taihang/scripts/real_up.ps1`、`real_run.mjs` | **M5**：真跑环境（真实文本模型 + muse）与驱动（`council` / `video [--approve]` / `collect`）。文本模型密钥运行时取，不落盘；拆除用 `smoke_gate_down.ps1 -Root <Root>` |
+| `frontend/pages/settings/gate.vue`、`frontend/components/taihang/GatePolicyTable.vue`、`frontend/utils/gateSettings.ts`（+ `.test.ts`） | **M5**：设置 → 付费闸门与评审会：闸门总开关 / 日预算 / 过期；每个模型的批准策略、单价（元 ↔ 分）、是否先过评审会（每行单独保存、可恢复默认）；评审会发言人 / 轮数 / 角色 / 并行度 / 机检严厉度；AgentGo 地址与令牌（令牌只显示尾号，**从不把掩码写回**）。⚠️ `COUNCIL_MODEL_CODE` 只能从 `councilModel.ts` 引入，别在 `gateSettings.ts` 再导出同名常量（Nuxt 自动导入重名会把整个文件拖进画布首屏包） |
+| `backend/desktop/taihang_skill.go`（+ `_test.go`） | **M5**：Agent 技能「视频出片（先评审、再批准）」，code `taihang_video_gate`；启动时幂等写入并启用，已存在就不碰（用户改过 / 停用过保持原样）。教 Agent：评审会节点 → 视频节点 → `params.duration` 与 `durationSec` 同值 → `wait=false` 提交 → 受理后停在「等待批准」告诉用户去批准、不重复提交 |
+| `taihang/scripts/bundle_size.mjs` | **M5**：首屏包体积对比（基线 vs 当前的 Nuxt 静态产物，按静态依赖闭包算 gzip；`rel="prefetch"` 不算首屏） |
 | `taihang/scripts/gen.ps1` | Windows 上替代 `make gen` 的契约生成脚本 |
 | `taihang/scripts/verify_gate.ps1` | 闸门验收：单测 + 集成 + 端到端，串行计时；默认走快速档，收尾清测试库 |
 | `taihang/scripts/fast_env.ps1` | 快速档：把测试集群 / 临时目录 / 冒烟数据指到 NVMe（F:）；D: 是机械盘，一次刷盘 44 ms vs 0.5 ms |
@@ -101,7 +104,7 @@
 
 | 文件 | 改动 |
 |---|---|
-| `desktop/assemble.go` | 构造闸门服务、接入生成域与取消器、挂载路由。**M3**：目录同步协议之后装入评审会模型（`installCouncilModel`）；构造评审会服务并把它的机检与评审结论接到闸门（`SetLinter`、`SetCouncil`）；挂载评审记录接口。**AgentGo 发言适配器**：构造评审会时多传一个参数——出网策略开关 `cfg.Dev.AllowPrivateNetwork`（AgentGo 在本机，适配器用它建传输层） |
+| `desktop/assemble.go` | 构造闸门服务、接入生成域与取消器、挂载路由。**M3**：目录同步协议之后装入评审会模型（`installCouncilModel`）；构造评审会服务并把它的机检与评审结论接到闸门（`SetLinter`、`SetCouncil`）；挂载评审记录接口。**AgentGo 发言适配器**：构造评审会时多传一个参数——出网策略开关 `cfg.Dev.AllowPrivateNetwork`（AgentGo 在本机，适配器用它建传输层）。**M5**：技能管理服务建好后调用 `installGateSkill`（3 行，写入 Agent 技能「视频出片」） |
 | `desktop/background.go` | 执行器接守卫；每分钟一次过期与修复扫描。**M3**：`buildProvider` 里用 `council.Wrap` 把评审会模型的任务截走（其余原样交给后面的路由）；每分钟一次评审会孤儿收尾 |
 
 ### 3.3 迁移与设置（platform）
@@ -145,7 +148,7 @@
 
 ### 3.6 前端（frontend）
 
-共 5 个文件，M2 约 40 行改动；**M4 只在其中的 `BaseNode.vue` 里又改了 4 处（8 行）**，没有新增文件。其余全部在新文件里（见 §2）。
+共 6 个文件，M2 约 40 行改动；**M4 只在其中的 `BaseNode.vue` 里又改了 4 处（8 行）**，没有新增文件；**M5 加了第 6 个：`utils/settingsNav.ts` 一行**（分区表里的「付费闸门」）。其余全部在新文件里（见 §2）。
 
 | 文件 | 改动 | 为什么 | 合并时注意 |
 |---|---|---|---|
@@ -154,6 +157,7 @@
 | `components/canvas/BaseNode.vue` | `defineAsyncComponent` 引入 `GateNodeOverlay`；在失败遮罩那行前加一行 `<component :is>`（`generation?.status === 'awaiting_approval'` 时显示）。**M4 又加 4 处（共 8 行：+7 −1）**：① `defineAsyncComponent` 引入 `CouncilNodeChip`、`CouncilFailedReason`；② `councilNode` 计算属性（文本节点且模型码是 `taihang_council`；`councilIsCouncilModel` 来自 Nuxt 对 `utils/councilModel.ts` 的自动引入，极小）；③ 紧跟在 `GateNodeOverlay` 那行之后一行 `<component :is="CouncilNodeChip">`（评审会节点有任务号时显示角标）；④ 失败层那一整行里 `<small>{{ generation.error }}</small>` 与「重试」按钮之间插入 `<component :is="CouncilFailedReason">`（这一行是**改**不是加，合并冲突时最容易撞上） | 节点上直接批准 / 取消；评审会节点上看进度、失败时看真实原因 | 插在 `failed` 遮罩之前，别动其余遮罩的顺序。⚠️ **不许在这里静态引入 `stores/council` 或 `utils/council`**（画布首屏包；只有 `utils/councilModel.ts` 可以） |
 | `components/canvas/ParamPanel.vue` | 「生成」按钮 `:disabled` 加 `awaitingApproval`，`:title` 说明原因；`generate()` 的 catch 里先交给 `gateHandleAcceptError` | 等批准期间不能再点；40990 要引导去批准已有任务而不是报「生成失败」 | catch 里这一行要在原有错误处理之前 |
 | `app.vue` | 模板里加一行 `<LazyTaihangGatePendingBadge />` | 全站徽标，不依赖当前页面 | 上游若给 `app.vue` 加了 `<script>`，注意不要把徽标放进条件块 |
+| `utils/settingsNav.ts` | **M5**：`SETTINGS_SECTIONS` 里在「常规」前加一行 `{ key: "gate", path: "/settings/gate", label: "付费闸门", … }` | 设置页侧栏的「付费闸门」入口（页面本身是新文件 `pages/settings/gate.vue`） | 上游往分区表加新项不冲突，保留这一行即可 |
 
 ### 3.7 桌面壳：Wails v2 → v3.1.0（M5）
 

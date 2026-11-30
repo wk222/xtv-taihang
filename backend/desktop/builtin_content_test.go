@@ -82,7 +82,8 @@ func TestBoot_内置营销内容装上且幂等(t *testing.T) {
 	check("预置营销角色（已启用、有图）",
 		count(`select count(*) from marketing_preset_character where is_enabled and jsonb_array_length(image_media_ids) > 0`),
 		len(presets.PresetCharacters))
-	if n := count(`select count(*) from agent_skill where code not like 'mk\_%' and cover_media_id is null`); n != 0 {
+	// 太行二开的技能（taihang_ 前缀，启动时写入）没有封面，不在「上游内置通用技能都有封面」的约束里。
+	if n := count(`select count(*) from agent_skill where code not like 'mk\_%' and code not like 'taihang\_%' and cover_media_id is null`); n != 0 {
 		t.Errorf("还有 %d 个通用技能没有封面", n)
 	}
 	media := count(`select count(*) from media_object where workspace_id = 0 and status = 'active'`)

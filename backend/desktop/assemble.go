@@ -225,6 +225,10 @@ func assemble(ctx context.Context, cfg config.Config, deps *bootstrap.Deps, iden
 	skillAdmin.SetAudit(auditLog)
 	skillAdmin.SetBuiltins(builtinSkills{})
 	skillAdmin.SetMarketingChecks(wiring.AgentSkillCopy{}, wiring.AgentSkillSlots{})
+	// 【太行二开】Agent 技能「视频出片（先评审、再批准）」（幂等；已存在不碰）。
+	if err := installGateSkill(ctx, skillAdmin, ident.AdminID, logger); err != nil {
+		return nil, fmt.Errorf("写入视频出片技能失败：%w", err)
+	}
 	agentAdmin := agenthttp.NewAdminHandler(skillAdmin, subjectID)
 
 	marketingHandler := marketinghttp.NewHandler(marketingSvc, cfg.Marketing.Enabled)

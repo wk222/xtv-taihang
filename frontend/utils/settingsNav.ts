@@ -14,6 +14,7 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
   { key: "prompts", path: "/settings/prompts", label: "提示词", hint: "内置提示词模板" },
   { key: "presets", path: "/settings/presets", label: "图片预设", hint: "图片工具的配方" },
   { key: "marketing", path: "/settings/marketing", label: "营销", hint: "创意 / Hook / 风格与预置角色" },
+  { key: "gate", path: "/settings/gate", label: "付费闸门", hint: "批准、预算、评审会" }, // 【太行二开】
   { key: "general", path: "/settings/general", label: "常规", hint: "并发、水印、数据目录" },
   { key: "storage", path: "/settings/storage", label: "存储", hint: "占用与可选 S3" },
   { key: "diagnostics", path: "/settings/diagnostics", label: "环境自检", hint: "ffmpeg、数据库、磁盘" },
