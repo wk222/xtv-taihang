@@ -263,7 +263,11 @@ func assemble(ctx context.Context, cfg config.Config, deps *bootstrap.Deps, iden
 	smartcutHandler.SetUserIDs(identityhttp.UserIDFrom)
 	scriptHandler := scripthttp.NewHandler(scriptSvc, identityhttp.UserIDFrom)
 
+	// 【太行二开】外部智能体工具网关（AgentGo 等）：路由挂在下面的 /api/v1，转发类工具回调整个路由。
+	extGW := newExtGateway(canvasSvc, ident.WorkspaceID, ident.UserID)
+
 	r := chi.NewRouter()
+	extGW.router = r
 	r.Use(httpx.TraceID)
 	r.Use(httpx.Recover)
 	r.Use(ident.LocalAuth)
@@ -316,6 +320,10 @@ func assemble(ctx context.Context, cfg config.Config, deps *bootstrap.Deps, iden
 		genHandler.Mount(r, identity.RequireUser, wsGuard, userID)
 		gatehttp.NewHandler(gateSvc).Mount(r, identity.RequireUser, wsGuard, userID)
 		councilhttp.NewHandler(councilSvc).Mount(r, identity.RequireUser, wsGuard)
+		r.Group(func(r chi.Router) {
+			r.Use(identity.RequireUser, wsCtx)
+			extGW.mount(r)
+		})
 		// 项目 zip 导出 / 导入（TT-T-33）：跨画布、脚本、时间线、导演台多张表的整体搬运，单机版在装配层编排。
 		projectpkg.NewHandler(projectpkg.New(pool, deps.ObjStore, gen.Next, buildinfo.Version),
 			func(*http.Request) projectpkg.Owner {

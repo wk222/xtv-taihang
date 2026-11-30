@@ -23,7 +23,7 @@
 
 | 类别 | 数量 | 说明 |
 |---|---|---|
-| 手写的上游源文件补丁 | 25 | 预算 ≤ 25：M1 用掉 19（后端），M2 用掉 5（前端，见 §3.6），**M3 用掉 0，M2b 用掉 0，AgentGo 发言适配器用掉 0，M4（前后端）用掉 0，M5 用掉 1（设置页导航 `utils/settingsNav.ts`，见 §3.6）**；桌面壳迁移单列（见下行） |
+| 手写的上游源文件补丁 | 25 | 预算 ≤ 25：M1 用掉 19（后端），M2 用掉 5（前端，见 §3.6），**M3 用掉 0，M2b 用掉 0，AgentGo 发言适配器用掉 0，M4（前后端）用掉 0，M5 用掉 1（设置页导航 `utils/settingsNav.ts`，见 §3.6），M6（工作台 + 外部智能体网关）用掉 0——只在已登记的 `desktop/assemble.go` 里加了 6 行**；桌面壳迁移单列（见下行） |
 | 桌面壳迁移（Wails v2 → v3.1.0，**M5，用户明确要求**） | 5 | 单列、不计入上面的预算：`main.go`、`app/save.go`、`go.mod`、`go.sum`、`Makefile`；细节与回退办法见 §3.7 |
 | 上游测试文件补丁 | 4 | 不计入预算：`execute_test.go`、`migrate_integration_test.go`、`content/domain/task_test.go`、**M5**：`desktop/builtin_content_test.go`（「通用技能都有封面」的查询排除 `taihang_` 前缀的太行技能） |
 | 生成产物 | 4 | `api_gen.go`、`errcode_gen.go`、`api.ts`、`errors.ts` |
@@ -79,6 +79,9 @@
 | `taihang/scripts/real_up.ps1`、`real_run.mjs` | **M5**：真跑环境（真实文本模型 + muse）与驱动（`council` / `video [--approve]` / `collect`）。文本模型密钥运行时取，不落盘；拆除用 `smoke_gate_down.ps1 -Root <Root>` |
 | `frontend/pages/settings/gate.vue`、`frontend/components/taihang/GatePolicyTable.vue`、`frontend/utils/gateSettings.ts`（+ `.test.ts`） | **M5**：设置 → 付费闸门与评审会：闸门总开关 / 日预算 / 过期；每个模型的批准策略、单价（元 ↔ 分）、是否先过评审会（每行单独保存、可恢复默认）；评审会发言人 / 轮数 / 角色 / 并行度 / 机检严厉度；AgentGo 地址与令牌（令牌只显示尾号，**从不把掩码写回**）。⚠️ `COUNCIL_MODEL_CODE` 只能从 `councilModel.ts` 引入，别在 `gateSettings.ts` 再导出同名常量（Nuxt 自动导入重名会把整个文件拖进画布首屏包） |
 | `backend/desktop/taihang_skill.go`（+ `_test.go`） | **M5**：Agent 技能「视频出片（先评审、再批准）」，code `taihang_video_gate`；启动时幂等写入并启用，已存在就不碰（用户改过 / 停用过保持原样）。教 Agent：评审会节点 → 视频节点 → `params.duration` 与 `durationSec` 同值 → `wait=false` 提交 → 受理后停在「等待批准」告诉用户去批准、不重复提交 |
+| `frontend/pages/video/workbench/[projectId].vue`、`frontend/utils/workbench.ts`（+ `.test.ts`）、`frontend/middleware/taihang-workbench.global.ts`、`frontend/plugins/10.embed.client.ts` | **M6 工作台**：左 Agent 对话、右实时画布（iframe 嵌入画布页）。中间件把「全屏对话页」与「带会话的画布页」重定向到工作台（`embed=1` / `classic=1` 放行；顶栏「关闭分屏」写本地偏好 `taihang:workbench=0` 后回上游页面）。**为什么用 iframe**：画布 store / 自动保存是全局的，iframe 是独立文档，不会和对话页互踩；画布本来就是多端协作，不需要只读。嵌入态收拾在插件里：撤销画布页的「< 1024px 请使用桌面设备」、收起侧栏、隐藏自带 Agent 面板（直接改 store 的 ref，**不走 `setPanelOpen`**，免得把用户在别处的面板偏好也关了）、**把宿主实时事件从父窗口 postMessage 转进来**（Wails 只把事件推给顶层页面，iframe 里收不到）。⚠️ 插件里的 `useAgentStore` 必须动态引入，静态引入会把整个 agent store 拖进首屏包（实测 +5.8 KB gzip）。**不占上游补丁名额** |
+| `backend/desktop/ext_tools.go`、`ext_skills.go`（+ `ext_tools_e2e_test.go`、`ext_skills_test.go`、`ext_manifest_test.go`、`ext_contract_test.go`） | **M6 外部智能体网关**（给 AgentGo 等）：`POST /api/v1/ext/tools/{name}` 执行、`GET /ext/tools/manifest` 吐 AgentGo 的 `tools.json`（HTTP 声明式工具）、`GET /ext/skills[/{code}/SKILL.md]` 吐外部版技能。7 个工具：`tabtv_list_projects / create_project / read_canvas / canvas_apply / estimate / generate / generation_status`。**工具表只有一份**，清单和执行都从它出。画布写入以 MCP 操作者落账（节点记 `origin.kind=mcp`、`clientName=AgentGo`，与站内 Agent 和人手互不可改）；提交生成转发 `POST /generations`，付费闸门照常拦下；**没有批准工具**（测试钉住）。路由不进 OpenAPI 契约（机器客户端用），由 `ext_contract_test.go` 的 `init` 登记进契约测试的白名单，不改上游 `contract_test.go`。⚠️ 转发时必须清掉 chi 的路由上下文，否则内部请求一律 404 |
+| `taihang/scripts/agentgo_link.ps1` | **M6**：把 tabtv 吐出的 `tools.json` 与技能搬进 AgentGo 数据目录（只替换 `tabtv_` 开头的条目、写前备份、原子写）；不含任何工具定义，tabtv 改了重跑即可 |
 | `taihang/scripts/bundle_size.mjs` | **M5**：首屏包体积对比（基线 vs 当前的 Nuxt 静态产物，按静态依赖闭包算 gzip；`rel="prefetch"` 不算首屏） |
 | `taihang/scripts/gen.ps1` | Windows 上替代 `make gen` 的契约生成脚本 |
 | `taihang/scripts/verify_gate.ps1` | 闸门验收：单测 + 集成 + 端到端，串行计时；默认走快速档，收尾清测试库 |
@@ -104,7 +107,7 @@
 
 | 文件 | 改动 |
 |---|---|
-| `desktop/assemble.go` | 构造闸门服务、接入生成域与取消器、挂载路由。**M3**：目录同步协议之后装入评审会模型（`installCouncilModel`）；构造评审会服务并把它的机检与评审结论接到闸门（`SetLinter`、`SetCouncil`）；挂载评审记录接口。**AgentGo 发言适配器**：构造评审会时多传一个参数——出网策略开关 `cfg.Dev.AllowPrivateNetwork`（AgentGo 在本机，适配器用它建传输层）。**M5**：技能管理服务建好后调用 `installGateSkill`（3 行，写入 Agent 技能「视频出片」） |
+| `desktop/assemble.go` | 构造闸门服务、接入生成域与取消器、挂载路由。**M3**：目录同步协议之后装入评审会模型（`installCouncilModel`）；构造评审会服务并把它的机检与评审结论接到闸门（`SetLinter`、`SetCouncil`）；挂载评审记录接口。**AgentGo 发言适配器**：构造评审会时多传一个参数——出网策略开关 `cfg.Dev.AllowPrivateNetwork`（AgentGo 在本机，适配器用它建传输层）。**M5**：技能管理服务建好后调用 `installGateSkill`（3 行，写入 Agent 技能「视频出片」）。**M6**：路由建好前 `newExtGateway(...)`、`extGW.router = r`（2 行）；`/api/v1` 里挂 `extGW.mount`（4 行，带 `RequireUser` 与工作区上下文）——外部智能体网关，见 §2 |
 | `desktop/background.go` | 执行器接守卫；每分钟一次过期与修复扫描。**M3**：`buildProvider` 里用 `council.Wrap` 把评审会模型的任务截走（其余原样交给后面的路由）；每分钟一次评审会孤儿收尾 |
 
 ### 3.3 迁移与设置（platform）
