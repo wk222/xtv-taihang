@@ -14,6 +14,7 @@
    - 3.4 状态词审计（其他域）
    - 3.5 契约（api）
    - 3.6 前端（frontend）
+   - 3.7 桌面壳：Wails v2 → v3.1.0（M5）
 4. 生成产物（不手工合并，合并后重新生成）
 5. 合并上游的步骤
 6. 待办补丁（后续里程碑）
@@ -23,6 +24,7 @@
 | 类别 | 数量 | 说明 |
 |---|---|---|
 | 手写的上游源文件补丁 | 24 | 预算 ≤ 25：M1 用掉 19（后端），M2 用掉 5（前端，见 §3.6），**M3 用掉 0，M2b 用掉 0，AgentGo 发言适配器用掉 0，M4（前后端）用掉 0** |
+| 桌面壳迁移（Wails v2 → v3.1.0，**M5，用户明确要求**） | 5 | 单列、不计入上面的预算：`main.go`、`app/save.go`、`go.mod`、`go.sum`、`Makefile`；细节与回退办法见 §3.7 |
 | 上游测试文件补丁 | 3 | 不计入预算：`execute_test.go`、`migrate_integration_test.go`、`content/domain/task_test.go` |
 | 生成产物 | 4 | `api_gen.go`、`errcode_gen.go`、`api.ts`、`errors.ts` |
 | 新增文件 | 见 §2 | 全部在新目录或新文件，不碰上游内容 |
@@ -152,6 +154,28 @@
 | `components/canvas/BaseNode.vue` | `defineAsyncComponent` 引入 `GateNodeOverlay`；在失败遮罩那行前加一行 `<component :is>`（`generation?.status === 'awaiting_approval'` 时显示）。**M4 又加 4 处（共 8 行：+7 −1）**：① `defineAsyncComponent` 引入 `CouncilNodeChip`、`CouncilFailedReason`；② `councilNode` 计算属性（文本节点且模型码是 `taihang_council`；`councilIsCouncilModel` 来自 Nuxt 对 `utils/councilModel.ts` 的自动引入，极小）；③ 紧跟在 `GateNodeOverlay` 那行之后一行 `<component :is="CouncilNodeChip">`（评审会节点有任务号时显示角标）；④ 失败层那一整行里 `<small>{{ generation.error }}</small>` 与「重试」按钮之间插入 `<component :is="CouncilFailedReason">`（这一行是**改**不是加，合并冲突时最容易撞上） | 节点上直接批准 / 取消；评审会节点上看进度、失败时看真实原因 | 插在 `failed` 遮罩之前，别动其余遮罩的顺序。⚠️ **不许在这里静态引入 `stores/council` 或 `utils/council`**（画布首屏包；只有 `utils/councilModel.ts` 可以） |
 | `components/canvas/ParamPanel.vue` | 「生成」按钮 `:disabled` 加 `awaitingApproval`，`:title` 说明原因；`generate()` 的 catch 里先交给 `gateHandleAcceptError` | 等批准期间不能再点；40990 要引导去批准已有任务而不是报「生成失败」 | catch 里这一行要在原有错误处理之前 |
 | `app.vue` | 模板里加一行 `<LazyTaihangGatePendingBadge />` | 全站徽标，不依赖当前页面 | 上游若给 `app.vue` 加了 `<script>`，注意不要把徽标放进条件块 |
+
+### 3.7 桌面壳：Wails v2 → v3.1.0（M5）
+
+用户要求换 v3 正式版。**只动桌面壳，不动后端与前端业务代码**：前端仍用 v2 时代的 `window.go` / `window.runtime` 接口，由新增的垫片接上 v3 运行时（`utils/desktopBridge.ts` 及其调用方一行未改）。
+
+| 文件 | 改动 | 合并时注意 |
+|---|---|---|
+| `main.go` | 整体改写：`application.New`（资源处理器 + 中间件链、服务、单实例、自己的信号处理）；窗口 `NewWithOptions`；关窗口钩子 `WindowClosing`（取消 → 询问 → 自己 `quit`）；四按钮询问用 `Dialog.Question`；`/wails/runtime.js` 由 `runtimeJS` 中间件补上；`TABTV_WEBVIEW_DEBUG_PORT` 打开 WebView2 调试口（排错用） | 上游若改 `main.go`，以业务装配（`boot`、`CloseGuard`、更新器）为准手工合入 |
+| `app/save.go` | `SaveMiddleware()` 改用 v3 的 `Dialog.SaveFile()`；内部 `saveMiddleware(dialog)` 与测试不变 | — |
+| `go.mod` / `go.sum` | `wails/v2 v2.17.1` → `wails/v3 v3.1.0` | 合并后 `go mod tidy` |
+| `Makefile` | `package` 目标的 `wails build` 换成 `taihang/scripts/build_desktop.ps1`（仅 Windows；其他平台报错说明未迁移） | macOS / Linux 的 v3 构建（CGO、签名、公证）**本分支没做**；`wails.json`、`build/package.sh`、`.github/workflows/*` 里仍是 v2 的写法，未改 |
+
+新增文件（全部不碰上游）：
+
+| 路径 | 作用 |
+|---|---|
+| `app/service.go` | `ServiceStartup`：v3 把 `App` 当服务启动时转调原来的 `Startup(ctx)`；绑定方法全名 `github.com/li904338203/tabtv/app.App.<Method>` |
+| `app/static.go`（+ `static_test.go`） | `StaticWithSPA`：先按文件返回前端产物，没有再回 `index.html`；固定 `.js/.css/...` 的 MIME。**v3 的 `Assets.Handler` 就是全部**，不自己提供静态文件会得到「首页能开、脚本样式全 404」的黑屏；Windows 注册表把 `.js` 登记成 `text/plain` 时模块脚本会被浏览器拒绝 |
+| `frontend/utils/hostRuntime.ts`（+ `.test.ts`）、`frontend/plugins/00.host.client.ts` | 垫片：在宿主页（`wails.localhost` / `wails:`）动态 `import("/wails/runtime.js")`，把 `window.go.app.App.*` 接到 `Call.ByName`，`window.runtime.EventsOn / BrowserOpenURL` 接到 `Events.On` / `Browser.OpenURL`；浏览器里是空操作 |
+| `build/windows/{wails.exe.manifest,info.json,appicon.ico}` | Windows 清单（Common-Controls v6：关窗口询问的四个自定义按钮靠它，缺了会退回两按钮 MessageBox）、版本信息、图标 |
+| `taihang/scripts/build_desktop.ps1` | 前端 `pnpm generate` → `wails3 generate syso` → `go build -tags production -ldflags "-H windowsgui"`；syso 编完即删 |
+| `taihang/scripts/cdp_eval.mjs`、`win_front.ps1` | 排错：连 WebView2 调试口执行表达式 / 刷新抓控制台 / 直接截页面（`SHOT=`），不依赖窗口在前台 |
 
 ## 4. 生成产物（不手工合并，合并后重新生成）
 

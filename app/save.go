@@ -1,15 +1,15 @@
 package app
 
 import (
-	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 
-	wruntime "github.com/wailsapp/wails/v2/pkg/runtime"
+	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 // SavePath 是前端「另存为」的本机接口（dev/03 TTD-36，TT-UX-5）：
@@ -19,10 +19,15 @@ import (
 // ⚠️ 不能沿用浏览器的 `<a download>`：WebView 里没有下载管理器，点了不是没反应就是直接在窗口里打开文件。
 const SavePath = "/api/v1/_desktop/save"
 
-// SaveMiddleware 拦下 SavePath，其余交给 next。ctx 为 Wails 的应用 context（对话框要用）。
-func SaveMiddleware(ctx func() context.Context) func(http.Handler) http.Handler {
+// SaveMiddleware 拦下 SavePath，其余交给 next。对话框走 Wails v3 的应用单例（窗口创建后才有；之前不会有请求进来）。
+func SaveMiddleware() func(http.Handler) http.Handler {
 	return saveMiddleware(func(name string) (string, error) {
-		return wruntime.SaveFileDialog(ctx(), wruntime.SaveDialogOptions{DefaultFilename: name, Title: "保存到"})
+		wapp := application.Get()
+		if wapp == nil {
+			return "", errors.New("应用尚未就绪，无法弹出保存对话框")
+		}
+		// 用户取消时 v3 返回空串且无错误，与 saveMiddleware 的约定一致。
+		return wapp.Dialog.SaveFile().SetMessage("保存到").SetFilename(name).PromptForSingleSelection()
 	})
 }
 

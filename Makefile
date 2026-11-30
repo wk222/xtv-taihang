@@ -126,7 +126,8 @@ BUILDINFO := github.com/li904338203/tabtv/backend/internal/platform/buildinfo
 package: fonts
 	@bash build/fetch-third-party.sh postgres $(PLAT)
 	@bash build/fetch-third-party.sh ffmpeg $(PLAT)
-	@wails build -platform $(subst -,/,$(PLAT)) $(WAILS_TAGS) -trimpath \
-		-ldflags "-X $(BUILDINFO).Version=$(VER) -X $(BUILDINFO).Commit=$$(git rev-parse --short HEAD)"
+	@# 太行二开：桌面壳已换 Wails v3（无 wails build）。Windows 走 taihang/scripts/build_desktop.ps1；
+	@# macOS / Linux 的 v3 构建（需 CGO、签名）本分支未迁移，见 taihang/PATCHES.md。
+	@$(if $(filter windows-%,$(PLAT)),pwsh -NoProfile -File taihang/scripts/build_desktop.ps1,$(error 太行二开只迁移了 Windows 桌面构建（Wails v3）：$(PLAT) 暂不支持))
 	@bash build/package.sh $(PLAT) $(VER)
 	@bash build/check-size.sh build/dist
