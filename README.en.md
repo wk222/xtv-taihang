@@ -39,7 +39,7 @@ xtv connects text, image, video and audio nodes on a canvas and drives the model
 - **Image tools**: character sheets, relighting, upscaling, multi-angle, inpainting, background removal, grid splitting and more.
 - **Project export / import**: pack a project as a zip and restore it on another machine (no keys inside).
 - **Model config export / import**: Settings → Models &amp; Providers → *Export / Import config* (导出配置 / 导入配置) moves providers, models, bindings, parameters and relay storage to another machine (the file contains your keys in plain text — keep it between your own devices).
-- **Auto update**: in-app download and install on Windows and Linux (AppImage); on macOS it points you to the download page.
+- **Auto update**: in-app download and install (Windows). ⚠️ Disabled by default in this fork — builds without an injected update feed never phone home; see *Download & install*.
 
 ## Screenshots
 
@@ -53,28 +53,11 @@ xtv connects text, image, video and audio nodes on a canvas and drives the model
 
 ## Download &amp; install
 
-Latest: **[v0.1.3](https://github.com/li904338203/tabtv/releases/tag/v0.1.3)** (all versions on [Releases](https://github.com/li904338203/tabtv/releases))
+> ⚠️ **This repository is the Taihang fork of [tabtv](https://github.com/li904338203/tabtv)** (paid gate, review council, workbench, output QC and more — see `taihang/PATCHES.md`).
+> The upstream [Releases](https://github.com/li904338203/tabtv/releases) page ships upstream builds that **do not include any fork feature** — do not use them as downloads for this branch.
+> The fork has no public release repository yet: build from source (below). In-app update is therefore disabled by default; once you have your own release repository, inject it at build time with `-ldflags "-X github.com/li904338203/xtv/app/updater.DefaultFeed=<releases latest URL>"`.
 
-| Platform | Download |
-| --- | --- |
-| macOS · Apple silicon | [xtv-0.1.3-darwin-arm64.dmg](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-darwin-arm64.dmg) |
-| macOS · Intel | [xtv-0.1.3-darwin-amd64.dmg](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-darwin-amd64.dmg) |
-| Windows 10/11 · 64-bit | [xtv-0.1.3-windows-amd64-setup.exe](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-windows-amd64-setup.exe) |
-| Linux · x86_64 | [AppImage](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-linux-amd64.AppImage) · [deb](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv_0.1.3_amd64.deb) |
-
-Checksums: [SHA256SUMS](https://github.com/li904338203/tabtv/releases/download/v0.1.3/SHA256SUMS). Packages are about 110–135 MB and already include the database, ffmpeg and fonts — nothing else to install.
-
-The builds are **not code-signed**, so the OS will warn you the first time:
-
-- **macOS (12+)**: drag `xtv.app` into Applications, then **right-click → Open → Open**. If it says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/xtv.app`.
-- **Windows (10 / 11)**: on the SmartScreen prompt, click **More info → Run anyway**. WebView2 ships with Windows 11; on Windows 10 the installer guides you if it is missing.
-- **Linux (x86_64, glibc 2.31+)**: `chmod +x xtv-*.AppImage && ./xtv-*.AppImage`. The UI uses the system WebKitGTK 4.0. **Playing H.264 video also needs GStreamer's libav plugin** — without it video areas stay black (the files themselves are fine):
-
-| Distro | Command |
-| --- | --- |
-| Debian / Ubuntu | `sudo apt install gstreamer1.0-libav gstreamer1.0-plugins-good` |
-| Fedora | `sudo dnf install gstreamer1-libav` (enable RPM Fusion first) |
-| Arch | `sudo pacman -S gst-libav` |
+Self-built installers are **not code-signed**: on the Windows SmartScreen prompt click **More info → Run anyway**. WebView2 ships with Windows 11; on Windows 10 the installer guides you if it is missing.
 
 ## First run: set up a model
 
@@ -113,22 +96,23 @@ It contains `pg/` (database), `media/` (assets and outputs), `logs/` and `backup
 
 ## Build from source
 
-Requirements: Go 1.26 (from `go.mod`; an older Go downloads the toolchain automatically) · Node 20.20.0 (`.nvmrc`) · pnpm 10.32.1 · [Wails v2 CLI](https://wails.io/docs/gettingstarted/installation). Linux also needs `libgtk-3-dev libwebkit2gtk-4.0-dev`.
+Requirements: Go 1.26 (from `go.mod`; an older Go downloads the toolchain automatically) · Node 20.20.0 (`.nvmrc`) · pnpm 10.32.1. The desktop shell is **Wails v3** — the `wails3` CLI is installed automatically at a pinned version by the build script (into `build/bin/tools/`), nothing to install by hand.
 
 ```bash
 pnpm install --frozen-lockfile
 make pg       # embedded PostgreSQL (verified against build/third_party.lock)
 make fonts    # typesetting fonts (SHA-256 verified)
 
-# desktop app, output in build/bin/
-wails build                       # macOS / Windows
-wails build -tags webkit2_40      # Linux: required, otherwise request bodies never reach the backend
+# Windows (the only desktop platform migrated in this branch): web build + resources + xtv.exe, output in build/bin/
+pwsh -File taihang/scripts/build_desktop.ps1
 
-# or build a full installer (database, ffmpeg and fonts included), output in build/dist/
+# or build the Windows installer (database, ffmpeg and fonts included), output in build/dist/
 make package
 ```
 
-Releasing: push a `v*` tag and GitHub Actions packages all four platforms and uploads them as a draft release.
+⚠️ The macOS / Linux desktop toolchains are **not yet migrated to Wails v3** in this branch (the upstream v2 flow no longer works); backend, contracts and all tests stay cross-platform, but desktop packaging is Windows-only for now.
+
+Releasing: push a `v*` tag and GitHub Actions builds the Windows installer and uploads it as a draft release.
 
 Checks before committing:
 

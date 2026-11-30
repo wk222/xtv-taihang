@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/li904338203/xtv/backend/internal/platform/ffbin"
 )
 
 // ---------------------------------------------------------------- 参数与滤镜图（不跑进程）
@@ -301,7 +303,9 @@ func TestBuildAudioPlan_apad一律有界(t *testing.T) {
 
 func audNeedFFmpeg(t *testing.T) {
 	t.Helper()
-	if _, err := exec.LookPath("ffmpeg"); err != nil {
+	// 走 ffbin 而不是 PATH：开发机 PATH 里的 ffmpeg 可能不带 ffprobe（MPV 那份就是），
+	// ffbin 能找到随包 / build/third_party 里成对的一套；都找不到时 Path 返回程序名，交给执行时报错。
+	if _, err := exec.LookPath(ffbin.Path("ffmpeg")); err != nil {
 		t.Skip("本机没有 ffmpeg")
 	}
 }
@@ -311,7 +315,7 @@ func audCmd(t *testing.T, name string, args ...string) *exec.Cmd {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	t.Cleanup(cancel)
-	return exec.CommandContext(ctx, name, args...)
+	return exec.CommandContext(ctx, ffbin.Path(name), args...)
 }
 
 // audLavfi 用 lavfi 造一段音频（filters 是对源的处理，-af 里做：放进 lavfi 输入里的 adelay / apad 不按预期生效）。

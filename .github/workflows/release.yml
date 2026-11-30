@@ -1,4 +1,5 @@
-# 发布（TT-T-29，dev/04 R-7）：推 v* tag 时三平台打包，上传为 Release 草稿（人工确认后发布）。
+# 发布（TT-T-29，dev/04 R-7）：推 v* tag 时打包并上传为 Release 草稿（人工确认后发布）。
+# 太行二开：Wails v3 桌面链只迁移了 Windows，发布也只发 Windows；macOS / Linux 迁移完再恢复多平台矩阵。
 #
 # ⚠️ 安装包文件名是自动更新的契约（app/updater.AssetName）：改名会让应用内更新退回「打开下载页」。
 # ⚠️ 版本号来自 tag，注入 buildinfo；不是 vX.Y.Z[-pre] 的 tag 直接失败（「线上跑的是哪一版」必须答得出来）。
@@ -21,19 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
-            plat: darwin-arm64
-            wails: darwin/arm64
-          # Intel 版在苹果芯片的机器上交叉构建（macos-13 runner 逐步下线）。
-          - os: macos-15
-            plat: darwin-amd64
-            wails: darwin/amd64
+          # 【太行二开】Wails v3 桌面壳当前只完成 Windows 构建链；macOS / Linux 移植前不在 release 里产出错误包。
           - os: windows-latest
             plat: windows-amd64
-            wails: windows/amd64
-          - os: ubuntu-22.04
-            plat: linux-amd64
-            wails: linux/amd64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults:
@@ -78,16 +69,12 @@ jobs:
             build/fetch-third-party.sh appimage-runtime linux-amd64
           fi
           bash build/fetch-fonts.sh
-      - name: wails build
+      - name: Wails v3 build（真实桌面产物）
+        shell: pwsh
         run: |
-          [ "$RUNNER_OS" = "Windows" ] && export PATH="$PATH:/c/Program Files (x86)/NSIS"
-          go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
           pnpm install --frozen-lockfile
-          bi=github.com/li904338203/xtv/backend/internal/platform/buildinfo
-          ld="-X $bi.Version=${{ steps.ver.outputs.version }} -X $bi.Commit=${{ steps.ver.outputs.commit }} -X $bi.BuildTime=${{ steps.ver.outputs.time }}"
-          tags=""
-          [ "$RUNNER_OS" = "Linux" ] && tags="-tags webkit2_40"
-          wails build -platform ${{ matrix.wails }} $tags -trimpath -ldflags "$ld"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & taihang\scripts\build_desktop.ps1 -Version "${{ steps.ver.outputs.version }}" -Commit "${{ steps.ver.outputs.commit }}" -BuildTime "${{ steps.ver.outputs.time }}"
       - name: 打包
         run: |
           [ "$RUNNER_OS" = "Windows" ] && export PATH="$PATH:/c/Program Files (x86)/NSIS"

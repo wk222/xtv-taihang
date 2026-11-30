@@ -16,11 +16,18 @@ import (
 )
 
 // DefaultFeed 是更新源：GitHub Releases 的「最新正式版」（草稿与预发布不在其中）。
-// 私有仓库阶段匿名请求回 404，此时报 ErrUnavailable 而不是错误（TT-T-31）。
-const DefaultFeed = "https://api.github.com/repos/li904338203/tabtv/releases/latest"
+//
+// 【太行二开】默认空 = 应用内更新关闭。上游 tabtv 的发布页发的是上游的包，拿它当更新源
+// 会把二开（闸门 / 评审会 / 工作台 / QC）静默换回上游。有了自己的发布仓库后在构建时注入：
+//
+//	go build -ldflags "-X github.com/li904338203/xtv/app/updater.DefaultFeed=https://api.github.com/repos/<owner>/<repo>/releases/latest"
+var DefaultFeed = ""
 
 // ErrUnavailable 表示更新源目前查不到（仓库未公开、还没有任何发布）。
 var ErrUnavailable = errors.New("无法检查更新（仓库未公开或尚无发布）")
+
+// ErrNoFeed 表示这个构建没有配置更新源（太行二开默认：应用内更新关闭）。
+var ErrNoFeed = errors.New("本构建未配置更新源，应用内更新已关闭")
 
 // Asset 是 release 里的一个文件。
 type Asset struct {
@@ -79,6 +86,10 @@ func (c *Client) Latest(ctx context.Context) (Release, error) {
 	feed := c.Feed
 	if feed == "" {
 		feed = DefaultFeed
+	}
+	if feed == "" {
+		// 空源不发任何请求（TT-N-02：只在调用模型和检查更新时联网；更新关了就完全不联）。
+		return Release{}, ErrNoFeed
 	}
 	resp, err := c.get(ctx, feed)
 	if err != nil {

@@ -132,3 +132,29 @@ func TestDownload_缺校验文件或条目就放弃(t *testing.T) {
 		t.Fatal("没有本平台包应报错")
 	}
 }
+
+func TestLatest_空源不发请求(t *testing.T) {
+	// 太行二开默认 DefaultFeed 为空：未注入更新源的构建一次网络请求都不许发。
+	old := DefaultFeed
+	DefaultFeed = ""
+	t.Cleanup(func() { DefaultFeed = old })
+	srv, hits := fakeReleases(t, http.StatusOK, map[string][]byte{asset: []byte("x")}, "")
+	_ = srv
+	if _, err := (&Client{}).Latest(context.Background()); !errors.Is(err, ErrNoFeed) {
+		t.Fatalf("空源应报 ErrNoFeed，实际 %v", err)
+	}
+	if *hits != 0 {
+		t.Fatalf("空源不应发任何请求，实际 %d 次", *hits)
+	}
+}
+
+func TestLatest_注入源后照常检查(t *testing.T) {
+	old := DefaultFeed
+	t.Cleanup(func() { DefaultFeed = old })
+	srv, _ := fakeReleases(t, http.StatusOK, map[string][]byte{asset: []byte("x")}, "")
+	DefaultFeed = srv.URL + "/latest"
+	r, err := (&Client{Current: "0.1.0"}).Latest(context.Background())
+	if err != nil || r.Tag != "v0.2.0" {
+		t.Fatalf("注入默认源后应能检查：%v %+v", err, r)
+	}
+}

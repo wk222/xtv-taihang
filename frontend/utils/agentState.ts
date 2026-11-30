@@ -13,13 +13,12 @@
  *     只读成员不该被引导去充值。
  */
 import type { components } from "@xtv/api-client";
+// AgentMessage / AgentStep / AgentCard / AgentTurn 的唯一导出点是 ./agentMessages：
+// 两处都 export 时 Nuxt 自动导入报警且可能解析错来源（类型是同一份，但 auto-import 不知道）。
+import type { AgentMessage } from "./agentMessages";
 
 export type AgentSessionState = components["schemas"]["AgentSessionState"];
 export type AgentSession = components["schemas"]["AgentSession"];
-export type AgentMessage = components["schemas"]["AgentMessage"];
-export type AgentStep = components["schemas"]["AgentStep"];
-export type AgentCard = components["schemas"]["AgentCard"];
-export type AgentTurn = components["schemas"]["AgentTurn"];
 export type WorkspaceRole = "owner" | "admin" | "editor" | "viewer";
 export type ConnectionState = "online" | "connecting" | "offline";
 

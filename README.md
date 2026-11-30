@@ -39,7 +39,7 @@ xtv 在节点画布上把文本、图片、视频、音频串起来，调用你�
 - **图片工具**：设定图、打光、高清、多角度、涂抹重绘、抠图、宫格切分等。
 - **项目导出导入**：项目打包成 zip，带到另一台电脑恢复（包里不含任何 Key）。
 - **模型配置导出导入**：设置 → 模型与厂商 →「导出配置 / 导入配置」，把厂商、模型、操作绑定、参数和公网中转存储整体搬到另一台电脑（文件里含明文 Key，只在自己的设备之间传）。
-- **自动更新**：Windows 与 Linux（AppImage）应用内下载安装，macOS 提示并打开下载页。
+- **自动更新**：应用内下载安装（Windows）。⚠️ 二开默认关闭——没有配置更新源的构建不检查更新，见「下载与安装」。
 
 ## 截图
 
@@ -51,49 +51,14 @@ xtv 在节点画布上把文本、图片、视频、音频串起来，调用你�
 
 ## 下载与安装
 
-最新版本：**[v0.1.3](https://github.com/li904338203/tabtv/releases/tag/v0.1.3)**（全部版本见 [Releases](https://github.com/li904338203/tabtv/releases)）
+> ⚠️ **本仓库是 [tabtv](https://github.com/li904338203/tabtv) 的太行二开**（付费闸门、评审会、工作台、出片质检等，见 `taihang/PATCHES.md`）。
+> 上游的 [Releases](https://github.com/li904338203/tabtv/releases) 页发的是上游的包，**不包含任何二开功能**，不要拿它当本分支的下载。
+> 二开目前没有公开发布仓库：请按下文「从源码构建」自行打包；应用内更新因此默认关闭
+> （有了自己的发布仓库后，构建时用 `-ldflags "-X github.com/li904338203/xtv/app/updater.DefaultFeed=<releases latest 地址>"` 注入即可恢复）。
 
-| 平台 | 下载 |
-| --- | --- |
-| macOS · Apple 芯片 | [xtv-0.1.3-darwin-arm64.dmg](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-darwin-arm64.dmg) |
-| macOS · Intel | [xtv-0.1.3-darwin-amd64.dmg](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-darwin-amd64.dmg) |
-| Windows 10/11 · 64 位 | [xtv-0.1.3-windows-amd64-setup.exe](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-windows-amd64-setup.exe) |
-| Linux · x86_64 | [AppImage](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-linux-amd64.AppImage) · [deb](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv_0.1.3_amd64.deb) |
-
-校验文件：[SHA256SUMS](https://github.com/li904338203/tabtv/releases/download/v0.1.3/SHA256SUMS)。安装包约 110–135 MB，已包含数据库、ffmpeg 与字体，不需要另装任何东西。
-
-安装包**没有做代码签名**，第一次打开时系统会拦一下，按下面的方法放行即可。
-
-### macOS（12 及以上）
-
-把 `xtv.app` 拖进「应用程序」，然后**右键点击 → 打开 → 打开**。
-
-如果提示「已损坏，无法打开」，在终端执行：
-
-```bash
-xattr -dr com.apple.quarantine /Applications/xtv.app
-```
-
-### Windows（10 / 11，64 位）
-
-运行安装程序时如果出现「Windows 已保护你的电脑」（SmartScreen），点 **更多信息 → 仍要运行**。
+Windows 上运行自己打出的安装程序时如果出现「Windows 已保护你的电脑」（SmartScreen），点 **更多信息 → 仍要运行**——安装包没有做代码签名。
 
 应用依赖 WebView2：Windows 11 已自带，Windows 10 缺失时安装程序会引导安装。
-
-### Linux（x86_64，glibc 2.31+）
-
-```bash
-chmod +x xtv-*.AppImage
-./xtv-*.AppImage
-```
-
-界面依赖系统的 WebKitGTK 4.0。**播放生成的 H.264 视频还需要 GStreamer 的 `gst-libav` 插件**，缺少时视频区域是黑的（产物本身没有问题）：
-
-| 发行版 | 命令 |
-| --- | --- |
-| Debian / Ubuntu | `sudo apt install gstreamer1.0-libav gstreamer1.0-plugins-good` |
-| Fedora | `sudo dnf install gstreamer1-libav`（需先启用 RPM Fusion） |
-| Arch | `sudo pacman -S gst-libav` |
 
 ## 第一次使用：配置模型
 
@@ -132,22 +97,23 @@ chmod +x xtv-*.AppImage
 
 ## 从源码构建
 
-环境要求：Go 1.26（`go.mod` 指定；本机 Go 较旧时会自动下载对应工具链）· Node 20.20.0（见 `.nvmrc`）· pnpm 10.32.1 · [Wails v2 CLI](https://wails.io/docs/gettingstarted/installation)。Linux 另需 `libgtk-3-dev libwebkit2gtk-4.0-dev`。
+环境要求：Go 1.26（`go.mod` 指定；本机 Go 较旧时会自动下载对应工具链）· Node 20.20.0（见 `.nvmrc`）· pnpm 10.32.1。桌面壳是 **Wails v3**（`wails3` 命令行由构建脚本按固定版本自动装到 `build/bin/tools/`，不用手工安装）。
 
 ```bash
 pnpm install --frozen-lockfile
 make pg       # 下载内嵌 PostgreSQL（按 build/third_party.lock 校验）
 make fonts    # 下载排版字体（按 SHA-256 校验）
 
-# 构建桌面应用，产物在 build/bin/
-wails build                       # macOS / Windows
-wails build -tags webkit2_40      # Linux：必须带这个标签，否则请求体传不到后端
+# Windows（本分支目前唯一迁移完的桌面平台）：前端产物 + Windows 资源 + xtv.exe，产物在 build/bin/
+pwsh -File taihang/scripts/build_desktop.ps1
 
-# 或者一步打出安装包（含数据库、ffmpeg、字体），产物在 build/dist/
+# 一步打出 Windows 安装包（含数据库、ffmpeg、字体），产物在 build/dist/
 make package
 ```
 
-发布：推送 `v*` 标签后，GitHub Actions 会在四个平台打包并上传为 Release 草稿。
+⚠️ macOS / Linux 的桌面构建链在本分支**尚未迁移到 Wails v3**（上游的 v2 构建方式已不可用）；后端、契约与全部测试仍是跨平台的，桌面打包目前只支持 Windows。
+
+发布：推送 `v*` 标签后，GitHub Actions 会打出 Windows 安装包并上传为 Release 草稿。
 
 开发与提交前的门禁：
 

@@ -26,9 +26,9 @@
 
 | 类别 | 数量 | 说明 |
 |---|---|---|
-| 手写的上游源文件补丁 | 25 | 预算 ≤ 25：M1 用掉 19（后端），M2 用掉 5（前端，见 §3.6），**M3 用掉 0，M2b 用掉 0，AgentGo 发言适配器用掉 0，M4（前后端）用掉 0，M5 用掉 1（设置页导航 `utils/settingsNav.ts`，见 §3.6），M6（工作台 + 外部智能体网关）用掉 0——只在已登记的 `desktop/assemble.go` 里加了 6 行，M7（批准口令 + `xtv_api`）用掉 0——同一文件再加 1 行，内置智能体默认技能再加 1 行（`r.Use(defaultSkillMiddleware)`）**；桌面壳迁移单列（见下行） |
-| 桌面壳迁移（Wails v2 → v3.1.0，**M5，用户明确要求**） | 5 | 单列、不计入上面的预算：`main.go`、`app/save.go`、`go.mod`、`go.sum`、`Makefile`；细节与回退办法见 §3.7 |
-| 上游测试文件补丁 | 4 | 不计入预算：`execute_test.go`、`migrate_integration_test.go`、`content/domain/task_test.go`、**M5**：`desktop/builtin_content_test.go`（「通用技能都有封面」的查询排除 `taihang_` 前缀的太行技能） |
+| 手写的上游源文件补丁 | 34 | 预算放宽至 ≤ 35（M8 画布 UI / 校验 / 质检闭环新增 4 处；**M8 收口轮再添 5 处**：`app/updater/check.go` 更新源默认关闭、`README.md` / `README.en.md` 下载与构建说明对齐二开、`frontend/utils/agentState.ts` 与 `frontend/stores/agent.ts` 重复类型导出收编。另有 `wails.json` 删除与 `probe.yml` 迁移，见 §3.7。用户明确要求「按最好方式修，别怕改动大」） |
+| 桌面壳迁移（Wails v2 → v3.1.0，**M5，用户明确要求**） | 8 | 单列、不计入上面的预算：`main.go`、`app/save.go`、`go.mod`、`go.sum`、`Makefile`、`.github/workflows/ci.yml`、`.github/workflows/release.yml`、`build/package.sh`；细节与回退办法见 §3.7 |
+| 上游测试文件补丁 | 7 | 不计入预算：`execute_test.go`、`migrate_integration_test.go`、`content/domain/task_test.go`、**M5**：`desktop/builtin_content_test.go`；**收口轮**：`desktop/council_e2e_test.go` 与 `desktop/council_agentgo_e2e_test.go` 期望改三位评审（M8 加了审片员却漏改 e2e）、`timeline/domain/render_audio_test.go` 的 ffmpeg/ffprobe 调用改走 `ffbin.Path`（开发机 PATH 里 MPV 的 ffmpeg 不带 ffprobe，且测试不该依赖 PATH） |
 | 生成产物 | 4 | `api_gen.go`、`errcode_gen.go`、`api.ts`、`errors.ts` |
 | 新增文件 | 见 §2 | 全部在新目录或新文件，不碰上游内容 |
 
@@ -91,6 +91,9 @@
 | `backend/desktop/taihang_skill_series.go` | **连续剧规划技能** `taihang_series`（新文件，在 `taihang_skills()` 里登记）：xtv 没有「剧集」概念，靠项目文档串起来——`/notes/series.md` 全剧圣经、`/.memory.md` 精简进度（每轮进系统提示词，限 1500 字）、`/notes/epNN.md` 各集节拍、`/plan.md` 只放当前一集；一轮只展开一集，收尾更新集数表与进度。角色卡逐字复用保跨集长相 |
 | `backend/internal/provider/protocol/video_muse.go`（+ `_test.go`）、`backend/internal/catalog/domain/protocol_muse.go` | **`muse_video` 协议**：行为同 `openai_video`，只把单条视频上限压到 10 秒（muse 本来就只能 10 秒）。作用：平台报价时 30 秒一条会失败，内置智能体才会去规划「分镜 → 视频组 → 渲染」的脚本线，而不是一条 30 秒了事。**muse 模型的协议要选 `muse_video`**（`real_up.ps1` / `agent_up.ps1` 已改；已有数据库里的 muse 模型要手工改一次）。都是新文件，不占上游补丁名额 |
 | `taihang/scripts/agent_up.ps1`、`agent_run.mjs` | 内置智能体真模型真跑：`agent_up` 起环境（secretary 的 qwen3.7-max / deepseek-v4-flash + muse 视频模型，muse 桥不启动所以什么都提交不出去）；`agent_run` 驱动会话、自动答卡（`--prefer` 指定倾向）、停在待批准处，从不批准付费视频 |
+| `taihang/scripts/make_brand.ps1` + 覆盖的品牌图 | **换 logo**：生成 xtv 自己的图标（琥珀渐变圆角方块 + 狗爪 + 播放键）与「xtv」字标，**覆盖**上游的 `build/appicon.png`、`build/windows/appicon.ico`、`frontend/public/favicon.ico`、`frontend/public/brand/*.png`（上游是 tabtv 的蓝紫播放键）。纯二进制资源，合并上游时冲突一律留我方；改完要重新 `pnpm generate` + `build_desktop.ps1`。⚠️ 构建前先删 `frontend/.nuxt` 与 `.output`：残留的 dev 状态会让 `generate` 产出引用 `/_nuxt/@vite/client` 的 index.html，桌面版黑屏 |
+| `taihang/scripts/ui_up.ps1` | 在已有数据上起后端 + nuxt dev（不播种、不删数据），浏览器看画布；拆除同 `smoke_gate_down.ps1` |
+| `frontend/plugins/30.home-button.client.ts` | **导航**：画布页（非嵌入）顶栏最前面插「‹ 首页」「工作台」两个按钮（上游只有 logo 能返回，且回的是项目列表）；不改上游 `CanvasBoard.vue`。同时 `utils/workbench.ts` 的 `workbenchRedirect` 改成**画布页一律进工作台**（没带会话的也进；`classic=1` 才是全屏画布），工作台顶栏加「‹ 首页」。要手搭走「全屏画布」 |
 | `taihang/scripts/agentgo_link.ps1` | **M6**：把 xtv 吐出的 `tools.json` 与技能搬进 AgentGo 数据目录（只替换 `xtv_` 开头的条目、写前备份、原子写）；不含任何工具定义，xtv 改了重跑即可 |
 | `taihang/scripts/bundle_size.mjs` | **M5**：首屏包体积对比（基线 vs 当前的 Nuxt 静态产物，按静态依赖闭包算 gzip；`rel="prefetch"` 不算首屏） |
 | `taihang/scripts/gen.ps1` | Windows 上替代 `make gen` 的契约生成脚本 |
@@ -98,6 +101,12 @@
 | `taihang/scripts/fast_env.ps1` | 快速档：把测试集群 / 临时目录 / 冒烟数据指到 NVMe（F:）；D: 是机械盘，一次刷盘 44 ms vs 0.5 ms |
 | `taihang/scripts/test_clean.ps1` | 清共享测试集群里累积的测试库（`-Stop` 同时停集群）；直接用 `go test` 跑集成测试后要靠它收拾 |
 | `taihang/PATCHES.md` | 本文 |
+| `backend/internal/canvas/domain/layout.go`（+ `layout_test.go`） | **M8 自动排布**：`AutoPlaceBatch` 在 `canvas_apply` / `generate` 未指定坐标或坐标重叠时按同批连线拓扑自动分列落位、绝不叠压 |
+| `backend/internal/council/domain/checklists/reviewer.txt` | **M8 三角评审**：新增「审片员」角色清单（字幕隐患 / 隐性悬空 / 嘴型冲突 / 参考图重复 / 多余否定词），与编剧、导演三方并行评审 |
+| `backend/internal/workflow/domain/validate_canvas.go`（+ `_test.go`）、`backend/internal/agent/tools/validate_canvas.go`、`backend/desktop/taihang_validate.go` | **M8 缺口 B**：建图确定性校验（评审连线、首尾帧、时长与模型上限、多镜头全部连入 smartcut 时间线），提供只读 HTTP 接口与 `validate_canvas` / `xtv_validate_canvas` 工具 |
+| `backend/migrations/09004_qc.sql`、`backend/internal/qc/`、`backend/desktop/taihang_qc.go`、`frontend/utils/qc.ts`、`stores/qc.ts`、`components/taihang/QcNodeChip.vue`、`QcDrawer.vue` | **M8 缺口 A**：出片后 `ffbin` 3×2 抽帧联系表 + 物理机检 + 视觉评分择优 + 人工通过 / 退回修改建议闭环。接口已进 OpenAPI 契约（不再走 `notInContract` 白名单）；Snowflake id 按统一契约输出字符串；`qc/inspect` 可能调用付费视觉模型，要求 generate 权限。**收口轮**：联系表不入库 base64——存成 purpose=`qc_sheet` 的媒体对象（`sheet_media_id`），`qc/app/sheet_store.go` 是媒体服务 → SheetStore 的唯一适配器（桌面装配与集成测试共用）；删除保护走计算式引用（`qcrepo.MediaReferences`，装配注册进媒体服务，与其它域同一套）；重跑质检换新图、旧图在改指之后软删 |
+| `backend/internal/qc/app/ffprobe_sheet_test.go`、`backend/internal/qc/app/integration/qc_chain_test.go` | **QC 真实链路测试**：真 ffmpeg 抽帧（彩色 testsrc / 纯黑 / 坏文件）；真库 + 真媒体服务（内存 S3）+ 真 ffmpeg 全链路——联系表进对象存储、引用保护拦删除、重跑保人审、旧图软删、approve/reject 落库 |
+| `taihang/scripts/doctor.ps1` | 环境自检（Go / Node / pnpm / wails3 / ffmpeg / 内嵌 PG / 字体 / NSIS），只读；FAIL 退出码 1。⚠️ 中文脚本必须带 UTF-8 BOM 保存（PS5.1 无 BOM 按 ANSI 读）；函数名别用单字母 `R`——是 Invoke-History 的内置别名，别名优先级压过函数 |
 
 ## 3. 对上游文件的补丁
 
@@ -152,12 +161,19 @@
 | `content/repo/opstask.go` 卡住任务查询 | 要求 `deadline_at is not null`，等待批准没有死线 |
 | `canvas/app/service.go` `ActiveTaskCounter` | 上游没有实现它，不存在行为 |
 
+### 3.4+ 发行身份与更新（收口轮）
+
+| 文件 | 改动 | 合并时注意 |
+|---|---|---|
+| `app/updater/check.go` | `DefaultFeed` 从上游 releases 地址改成默认空（var，可 ldflags 注入）：上游发布页发的是上游的包，拿它当更新源会把二开静默换回上游。空源时 `Latest` 报 `ErrNoFeed` 且**不发任何网络请求**；有了自己的发布仓库用 `-X …/updater.DefaultFeed=…` 注入恢复 | 上游若改更新器，别把 upstream feed 硬编码回来 |
+| `README.md` / `README.en.md` | 下载表替换为二开说明（上游 releases 不含二开功能；自行源码构建；应用内更新默认关闭及恢复方法）；构建章节改成 Wails v3 现实（`build_desktop.ps1`、只有 Windows 迁移完）；功能清单的「自动更新」一行同步 | 合并上游 README 营销内容时保留二开说明块 |
+
 ### 3.5 契约（api）
 
 | 文件 | 改动 |
 |---|---|
 | `api/errors.yaml` | 新增 `40990 GATE_DUPLICATE_LIVE`（HTTP 409）、`42290 GATE_OVERRIDE_REQUIRED`（HTTP 422），取 90 号段避开上游 |
-| `api/openapi.yaml` | tag `gate`；8 个接口；`Gate*` 模型；`GenerationStatus` 与 `SmartcutGeneration.status` 枚举加 `awaiting_approval`。**M3**：tag `council`；接口 `GET /generations/{generationId}/council`（`getGenerationCouncil`）；模型 `CouncilStatus`、`CouncilVerdict`、`CouncilConfig`、`CouncilOpinion`、`CouncilRevision`、`CouncilRound`、`CouncilRun`；`GateLint` 的说明改成「评审会域的机检」。**M2b**：模型 `GateSpec`（时长、条数、计价单位 / 数量 / 单价、画幅、清晰度、音频）；`GateRecord` 加必有字段 `spec`。**M4**：接口 `GET /council/runs/{runId}`（`getCouncilRun`，参数 `CouncilRunId`，按评审记录号取，审批卡用）；`CouncilRun.note` 枚举加 `not_started`（准备阶段就被拒的会）；`getGenerationCouncil` 的说明补了「没开成的会也有记录」 |
+| `api/openapi.yaml` | tag `gate`；8 个接口；`Gate*` 模型；`GenerationStatus` 与 `SmartcutGeneration.status` 枚举加 `awaiting_approval`。**M3**：tag `council`；接口 `GET /generations/{generationId}/council`（`getGenerationCouncil`）；模型 `CouncilStatus`、`CouncilVerdict`、`CouncilConfig`、`CouncilOpinion`、`CouncilRevision`、`CouncilRound`、`CouncilRun`；`GateLint` 的说明改成「评审会域的机检」。**M2b**：模型 `GateSpec`（时长、条数、计价单位 / 数量 / 单价、画幅、清晰度、音频）；`GateRecord` 加必有字段 `spec`。**M4**：接口 `GET /council/runs/{runId}`（`getCouncilRun`，参数 `CouncilRunId`，按评审记录号取，审批卡用）；`CouncilRun.note` 枚举加 `not_started`（准备阶段就被拒的会）；`getGenerationCouncil` 的说明补了「没开成的会也有记录」。**M8**：tag `qc`；接口 `GET /generations/{generationId}/qc`、`POST /generations/{generationId}/qc/inspect|approve|reject`；模型 `QcMachineIssue`、`QcRecord`、`QcReport`、`QcInspectRequest`、`QcDecisionRequest`、`QcDecisionResult`（出片后质检与人审；`inspect` 可能调用付费视觉模型，需要 generate 权限）。**收口轮**：`QcRecord.contactSheetB64` 改为 `sheetMediaId`——联系表存成 purpose=`qc_sheet` 的媒体对象（不进素材库），图像走受保护 `GET /media/{id}`，接口只回元数据 |
 
 ### 3.6 前端（frontend）
 
@@ -171,6 +187,9 @@
 | `components/canvas/ParamPanel.vue` | 「生成」按钮 `:disabled` 加 `awaitingApproval`，`:title` 说明原因；`generate()` 的 catch 里先交给 `gateHandleAcceptError` | 等批准期间不能再点；40990 要引导去批准已有任务而不是报「生成失败」 | catch 里这一行要在原有错误处理之前 |
 | `app.vue` | 模板里加一行 `<LazyTaihangGatePendingBadge />` | 全站徽标，不依赖当前页面 | 上游若给 `app.vue` 加了 `<script>`，注意不要把徽标放进条件块 |
 | `utils/settingsNav.ts` | **M5**：`SETTINGS_SECTIONS` 里在「常规」前加一行 `{ key: "gate", path: "/settings/gate", label: "付费闸门", … }` | 设置页侧栏的「付费闸门」入口（页面本身是新文件 `pages/settings/gate.vue`） | 上游往分区表加新项不冲突，保留这一行即可 |
+| `utils/agentState.ts` | **收口轮**：删掉与 `utils/agentMessages.ts` 重复的 `AgentMessage/AgentStep/AgentCard/AgentTurn` 四个类型导出，改为 type-only import | Nuxt 自动导入重名警告（且可能解析错来源）；唯一导出点是 `agentMessages.ts` | 上游若再加重复导出，继续收编到 agentMessages |
+| `stores/agent.ts` | **收口轮**：`AgentTurnLedger` 导出同样收编；消息类型改从 `~/utils/agentMessages` import | 同上 | — |
+| `scripts/director-bundle-check.mjs` / `scripts/smartcut-bundle-check.mjs` | **收口轮**：基线路径从 `../..` 修正为脚本同目录。原来落在仓库外的 `docs/agent/*/evidence/`（docs 根本不在版本库），基线永远无法提交，CI 门禁在设计上就不可能成立——这正是它一直没进 CI 的根因。基线已记录并入库（`frontend/scripts/bundle-baseline.*.json`），CI Ubuntu 腿在 build 后跑两个检查 | 上游若改脚本注意保留仓库内基线路径 |
 
 ### 3.7 桌面壳：Wails v2 → v3.1.0（M5）
 
@@ -181,7 +200,11 @@
 | `main.go` | 整体改写：`application.New`（资源处理器 + 中间件链、服务、单实例、自己的信号处理）；窗口 `NewWithOptions`；关窗口钩子 `WindowClosing`（取消 → 询问 → 自己 `quit`）；四按钮询问用 `Dialog.Question`；`/wails/runtime.js` 由 `runtimeJS` 中间件补上；`XTV_WEBVIEW_DEBUG_PORT` 打开 WebView2 调试口（排错用） | 上游若改 `main.go`，以业务装配（`boot`、`CloseGuard`、更新器）为准手工合入 |
 | `app/save.go` | `SaveMiddleware()` 改用 v3 的 `Dialog.SaveFile()`；内部 `saveMiddleware(dialog)` 与测试不变 | — |
 | `go.mod` / `go.sum` | `wails/v2 v2.17.1` → `wails/v3 v3.1.0` | 合并后 `go mod tidy` |
-| `Makefile` | `package` 目标的 `wails build` 换成 `taihang/scripts/build_desktop.ps1`（仅 Windows；其他平台报错说明未迁移） | macOS / Linux 的 v3 构建（CGO、签名、公证）**本分支没做**；`wails.json`、`build/package.sh`、`.github/workflows/*` 里仍是 v2 的写法，未改 |
+| `Makefile` | `package` 目标的 `wails build` 换成 `taihang/scripts/build_desktop.ps1`（仅 Windows；其他平台报错说明未迁移） | macOS / Linux 的 v3 构建（CGO、签名、公证）**本分支没做** |
+| `.github/workflows/ci.yml` / `.github/workflows/release.yml` | CI push 覆盖 `taihang` 分支；构建矩阵收敛到 Windows；`wails build` v2 换成 `taihang/scripts/build_desktop.ps1`，release 显式注入版本 / commit / buildTime；CI 另外跑 Windows 安装包 smoke，防止 exe 能编但 NSIS 包装坏掉；Ubuntu 腿在 `nuxt build` 后跑 director / smartcut 两个首屏包体积预算（基线在仓库内） | 这不是放弃三平台的决定，只是承认 v3 macOS / Linux 尚未迁移；移植时恢复矩阵并共用同一构建脚本或平台脚本 |
+| `build/package.sh` | Windows 安装包图标路径从不存在的 `icon.ico` 改成实际存在的 `appicon.ico`；`makensis` 显式 `-INPUTCHARSET UTF8`（NSIS 3 不会只靠 `Unicode true` 正确识别无 BOM 的 UTF-8 中文脚本）；三处「先 wails build」的报错文案改成 v3 现实 | 上游品牌资源合并时注意不要回退成旧图标名；不要删掉输入编码参数 |
+| `.github/workflows/probe.yml` | v2 `wails build` 换成同一构建脚本加 `-Tags 'production probe'`；矩阵收敛到 Windows（Linux 腿的 v3 链未迁移）；`XTV_PROBE` 提到 job 级 env（脚本内的 `pnpm generate` 继承它） | 手动触发的诊断 workflow；迁移 macOS / Linux 时一并恢复 |
+| `wails.json` | **删除**。v3 不用它（`generate syso` 与 `go build` 都不读，实测），留着只会让后来者以为 v2 CLI 还能用 | 上游若改它直接忽略 |
 
 新增文件（全部不碰上游）：
 
@@ -191,7 +214,7 @@
 | `app/static.go`（+ `static_test.go`） | `StaticWithSPA`：先按文件返回前端产物，没有再回 `index.html`；固定 `.js/.css/...` 的 MIME。**v3 的 `Assets.Handler` 就是全部**，不自己提供静态文件会得到「首页能开、脚本样式全 404」的黑屏；Windows 注册表把 `.js` 登记成 `text/plain` 时模块脚本会被浏览器拒绝 |
 | `frontend/utils/hostRuntime.ts`（+ `.test.ts`）、`frontend/plugins/00.host.client.ts` | 垫片：在宿主页（`wails.localhost` / `wails:`）动态 `import("/wails/runtime.js")`，把 `window.go.app.App.*` 接到 `Call.ByName`，`window.runtime.EventsOn / BrowserOpenURL` 接到 `Events.On` / `Browser.OpenURL`；浏览器里是空操作 |
 | `build/windows/{wails.exe.manifest,info.json,appicon.ico}` | Windows 清单（Common-Controls v6：关窗口询问的四个自定义按钮靠它，缺了会退回两按钮 MessageBox）、版本信息、图标 |
-| `taihang/scripts/build_desktop.ps1` | 前端 `pnpm generate` → `wails3 generate syso` → `go build -tags production -ldflags "-H windowsgui"`；syso 编完即删 |
+| `taihang/scripts/build_desktop.ps1` | 前端 `pnpm generate` → `wails3 generate syso` → `go build -tags production -ldflags "-H windowsgui"`；syso 编完即删。工具链可移植：`-Wails3` / `XTV_WAILS3` 指定，未指定自动安装固定 v3.1.0 到 `build/bin/tools`；版本 / commit / buildTime 可由 CI 与 release 显式注入 |
 | `taihang/scripts/cdp_eval.mjs`、`win_front.ps1` | 排错：连 WebView2 调试口执行表达式 / 刷新抓控制台 / 直接截页面（`SHOT=`），不依赖窗口在前台 |
 
 ## 4. 生成产物（不手工合并，合并后重新生成）
@@ -245,7 +268,7 @@
 
 | 项 | 原因 |
 |---|---|
-| 所有 `https://…tabtv…` 外部网址（README 下载链接、`build/fetch-third-party.sh` 里 ffmpeg / pg 预编译包地址等） | 那是真实存在的上游发布页，改了就下载不到 |
+| `build/fetch-third-party.sh` 里 ffmpeg / pg 预编译包的 `…tabtv…` 下载地址 | 那是真实存在的上游发布页，改了就下载不到。（README 的下载表曾经是同一类，**收口轮已删**：它指给用户的上游包不含二开功能，比没有更误导；ffmpeg / pg 是构建输入不是用户产物，两回事） |
 | git remote `upstream`（github.com/li904338203/tabtv） | 它就是上游 |
 | `D:\AI短剧\docs\太行tabtv二开_*.md` 历史文档的文件名和正文 | 是当时的记录；文档里的 `D:\tabtv`、`TABTV_*`、`tabtv_*` 读作旧名。新增文档用 xtv |
 | `D:\AI短剧\.cache\tabtv_src`（上游快照，remote `snapshot` 指向它） | 只读参照物 |

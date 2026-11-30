@@ -4,13 +4,11 @@ import { watch as watchSource } from "vue";
 import {
   isAwaitingUser,
   isWorking,
-  type AgentCard,
-  type AgentMessage,
   type AgentSession,
-  type AgentSessionState,
-  type AgentStep,
-  type AgentTurn
+  type AgentSessionState
 } from "~/utils/agentState";
+// 消息类型的唯一导出点是 utils/agentMessages（Nuxt 自动导入重名会拖慢并可能解析错来源）。
+import type { AgentCard, AgentMessage, AgentStep, AgentTurn, AgentTurnLedger } from "~/utils/agentMessages";
 
 /**
  * 画布 Agent 的会话状态（AGT-27，开发 03 §5）。面板（AGT-28）与输入框（AGT-29）只读这里。
@@ -29,7 +27,6 @@ export type AgentWriteResult = components["schemas"]["AgentWriteResult"];
 export type AgentSubmitResult = components["schemas"]["AgentSubmitResult"];
 export type AgentStopResult = components["schemas"]["AgentStopResult"];
 export type AgentCancelResult = components["schemas"]["AgentCancelResult"];
-export type AgentTurnLedger = components["schemas"]["AgentTurnLedger"];
 export type AgentRefInput = components["schemas"]["AgentRefInput"];
 export type AgentTask = components["schemas"]["AgentTask"];
 export type AgentCreateSessionRequest = components["schemas"]["AgentCreateSessionRequest"];

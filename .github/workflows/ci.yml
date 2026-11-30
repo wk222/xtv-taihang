@@ -1,9 +1,9 @@
-# 门禁（TT-T-29）：每次推送与 PR。全平台跑 Go 单测、前端检查与 wails build；Linux 另跑集成测试与契约检查。
+# 门禁（TT-T-29）：每次推送与 PR。Ubuntu 跑 Go 单测、集成测试、契约检查与前端检查；Windows 跑真实 Wails v3 桌面构建与安装包 smoke（太行二开）。
 name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, taihang]
   pull_request:
 
 concurrency:
@@ -44,6 +44,13 @@ jobs:
         run: |
           pnpm run lint
           make typecheck
+      - name: 首屏包体积预算（导演台 / 智能剪辑的懒加载纪律）
+        run: |
+          pnpm --filter @xtv/web build
+          pnpm --filter @xtv/web bundle:director
+          pnpm --filter @xtv/web bundle:smartcut
+        env:
+          NUXT_TELEMETRY_DISABLED: "1"
       - name: 单测（Go + 独立 module + 前端）
         run: make test
       - name: 集成测试（内嵌 PG）
@@ -66,12 +73,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
-            plat: darwin-arm64
+          # 【太行二开】桌面壳已迁到 Wails v3，但目前只完成 Windows 构建链；
+          # macOS / Linux 仍用上游 v2 写法会给出虚假的绿色或确定性失败，移植前不放进矩阵。
           - os: windows-latest
             plat: windows-amd64
-          - os: ubuntu-22.04
-            plat: linux-amd64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults:
@@ -92,6 +97,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.0-dev
+      - name: Windows 依赖（NSIS）
+        if: runner.os == 'Windows'
+        run: command -v makensis || choco install nsis -y --no-progress
       - name: 第三方二进制与字体（按锁文件校验）
         run: |
           build/fetch-third-party.sh postgres ${{ matrix.plat }}
@@ -108,9 +116,11 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm run test
-      - name: wails build
+      - name: Wails v3 build（真实桌面产物）
+        shell: pwsh
         run: |
-          go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
-          tags=""
-          [ "$RUNNER_OS" = "Linux" ] && tags="-tags webkit2_40"
-          wails build $tags
+          & taihang\scripts\build_desktop.ps1 -Version dev -Commit $env:GITHUB_SHA
+      - name: Windows 安装包 smoke
+        run: |
+          export PATH="$PATH:/c/Program Files (x86)/NSIS"
+          build/package.sh windows-amd64 ci

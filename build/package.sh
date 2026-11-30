@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# 把 `wails build` 的产物与随包资源装成安装包（TT-T-29，dev/04 §3、R-7）。CI 与 `make package` 共用。
+# 把桌面构建产物与随包资源装成安装包（TT-T-29，dev/04 §3、R-7）。CI 与 `make package` 共用。
 #
 # 用法：build/package.sh <平台 GOOS-GOARCH> <版本（不带 v）>
-#   前提：已执行 `wails build`（产物在 build/bin/）、build/fetch-third-party.sh <平台>、build/fetch-fonts.sh。
+#   前提：已执行桌面构建（产物在 build/bin/；Windows 走 taihang/scripts/build_desktop.ps1）、build/fetch-third-party.sh <平台>、build/fetch-fonts.sh。
 #   产出：build/dist/ 下的安装包（文件名照 dev/04 R-7，自动更新按名字找包，改名会让应用内更新失效）。
 #
 # 随包资源的布局（程序按这个找，见 platform/resources、ffbin、typeset）：
@@ -88,7 +88,7 @@ cp "$FONTS"/*.txt "$RES/licenses/" 2>/dev/null || true
 case "$OS" in
   darwin)
     APP="$ROOT/build/bin/xtv.app"
-    [ -d "$APP" ] || die "缺 $APP（先 wails build -platform darwin/$ARCH）"
+    [ -d "$APP" ] || die "缺 $APP（macOS 的 v3 构建链未迁移，见 taihang/PATCHES.md）"
     cp -R "$APP" "$STAGE/xtv.app"
     cp -R "$RES/." "$STAGE/xtv.app/Contents/Resources/"
     # 未签名：去掉 ffmpeg / PG 二进制可能带的隔离属性（从 Release 下载解压来的）。
@@ -103,7 +103,7 @@ case "$OS" in
     ;;
   windows)
     EXE="$ROOT/build/bin/xtv.exe"
-    [ -f "$EXE" ] || die "缺 $EXE（先 wails build -platform windows/$ARCH）"
+    [ -f "$EXE" ] || die "缺 $EXE（先 pwsh taihang/scripts/build_desktop.ps1）"
     command -v makensis >/dev/null 2>&1 || die "缺 makensis（NSIS）"
     mkdir -p "$STAGE/app"
     cp "$EXE" "$STAGE/app/"
@@ -111,12 +111,12 @@ case "$OS" in
     OUT="$DIST/xtv-$VER-windows-$ARCH-setup.exe"
     # makensis 在 Windows 上要 Windows 路径。
     to_native() { if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"; else echo "$1"; fi; }
-    makensis -V2 -DVERSION="$VER" -DSRC="$(to_native "$STAGE/app")" -DOUT="$(to_native "$OUT")" \
-      -DICON="$(to_native "$ROOT/build/windows/icon.ico")" "$(to_native "$ROOT/build/windows/xtv.nsi")"
+    makensis -V2 -INPUTCHARSET UTF8 -DVERSION="$VER" -DSRC="$(to_native "$STAGE/app")" -DOUT="$(to_native "$OUT")" \
+      -DICON="$(to_native "$ROOT/build/windows/appicon.ico")" "$(to_native "$ROOT/build/windows/xtv.nsi")"
     ;;
   linux)
     BIN="$ROOT/build/bin/xtv"
-    [ -f "$BIN" ] || die "缺 $BIN（先 wails build -tags webkit2_40）"
+    [ -f "$BIN" ] || die "缺 $BIN（Linux 的 v3 构建链未迁移，见 taihang/PATCHES.md）"
     # ---- AppImage：可执行文件与 resources/ 放在一起（resources.Root 按可执行文件旁找）
     APPDIR="$STAGE/AppDir"
     mkdir -p "$APPDIR/usr/bin"

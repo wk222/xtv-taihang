@@ -29,7 +29,8 @@ const webRoot = resolve(here, "..");
 const repoRoot = resolve(webRoot, "../..");
 const manifestPath = join(webRoot, ".output/server/chunks/build/client.precomputed.mjs");
 const publicDir = join(webRoot, ".output/public/_nuxt");
-const baselinePath = join(repoRoot, "docs/agent/director/evidence/bundle-baseline.json");
+// 基线必须进版本库：放仓库外（docs 设计文档目录）CI 永远没有基线可比，门禁形同虚设。
+const baselinePath = join(here, "bundle-baseline.director.json");
 
 const PAGE_KEY = "pages/video/canvas/[projectId].vue";
 /** 画布页在构建产物路由表里的路径（Nuxt 的写法）。 */
