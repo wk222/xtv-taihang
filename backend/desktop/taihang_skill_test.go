@@ -83,7 +83,7 @@ func TestTaihangSkills_引用的技能都存在(t *testing.T) {
 	known := map[string]bool{
 		"taihang_video_gate": true, "video_single": true, "film_multishot": true, "story_topic": true,
 		"character_refs": true, "video_extend": true, "storyboard_grid_video": true, "video_fix": true,
-		"sound_design": true, "image_craft": true, "canvas_basics": true,
+		"sound_design": true, "image_craft": true, "canvas_basics": true, "taihang_series": true,
 	}
 	rows := regexp.MustCompile(`(?m)^\| ([a-z_]+) \|`).FindAllStringSubmatch(strings.Replace(baseSkillBody, "| code |", "|", 1), -1)
 	if len(rows) != len(known) {

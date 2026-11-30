@@ -12,7 +12,7 @@ package desktop
 // （测试只守「清单与已知表一致」，抓不到上游改名）。
 
 const baseSkillCode = "taihang_base"
-const baseSkillVersion = 2
+const baseSkillVersion = 5
 
 const baseSkillBody = `# 太行创作规则
 
@@ -32,8 +32,9 @@ const baseSkillBody = `# 太行创作规则
 | sound_design | 配乐、配音、音效 | 配乐决策 / 声音写法 |
 | image_craft | 出图与精修 | 图片写法原则 / 编辑写法（局部重绘 / 抠图 / 合成 / 文字替换） |
 | canvas_basics | 画布读写通用说明 | 节点与连线 / 创作简报 |
+| taihang_series | 连续剧、多集系列：全剧圣经 + 一轮一集 | 无 |
 
-选路：出视频一律加载 taihang_video_gate；多镜头先加载 film_multishot 做规划与脚本，出片阶段每一镜仍按 taihang_video_gate 的提交与等批准规则。
+选路：出视频一律加载 taihang_video_gate；多镜头先加载 film_multishot 做规划与脚本，出片阶段每一镜仍按 taihang_video_gate 的提交与等批准规则。用户要做多集（连续剧、系列）时先加载 taihang_series，它会再指引你加载 film_multishot 与 taihang_video_gate。
 
 ## 二、提示词硬规则（闸门机检；不满足会在批准卡上被判错，要用户放行）
 1. 开头 220 字内写「画面无字幕、无文字水印」，结尾 160 字内再写一次。
@@ -44,6 +45,9 @@ const baseSkillBody = `# 太行创作规则
 ## 三、参数写法
 - 数值参数必须是 JSON 数字：durationSec 写 10，不写 "10"。generate 提交视频必须同时给 durationSec 和 params.duration，且是同一个数。
 - 问视频规格的问答卡：题目 id 固定用 aspect_ratio / resolution / duration；duration 的选项 id 必须是纯数字秒数（写 30，不写 "3x10"），且代表「成片总时长」（30 秒短片就是 30，不是每镜时长）。单个视频模型放不下总时长时（例如 Muse 单条最长 10 秒），走 film_multishot 的脚本线：规划里每个视频条目的 durationSec 不超过该模型单次最长，再加一个 render 条目（durationSec 填成片总时长）。不要把长片硬塞成一条视频，也不要因为校验退回就改小总时长。
+- 数组和对象参数必须是真正的 JSON 数组 / 对象，不要把它们写成字符串：submit_plan 的 items、canvas_apply 的 ops、script_compose 的 kinds 都是数组；布尔值（如 wait）写 true / false，不加引号。写成字符串会被拒，白白耗掉一次调用（一轮最多 20 次，失败也算）。
+- canvas_apply 的 add_node 里 ref 必须写成 ref:xxx（如 ref:shot1_text），add_edge 的 from / to 也用同样的 ref:xxx；节点建好后才能用真实 id。
+- quote 视频要逐条报（每条一个计划项），不要用 count；报不出来（不支持 text2img、asset_gen 之类）就不要换名字反复试，直接跳过资产图，改用文字描述；script_assets 报「不支持 asset_gen」同理，不要重试，直接进 script_compose。
 - 需要「文本模型」的工具（script_storyboard、script_compose、smartcut_plan 等）modelCode 填 {{reasoningModel}}，不要填视频模型。视频模型码看系统提示词里的「当前视频模型」。
 - 视频提交用 generate 时一镜一次，prompt 逐字用已定稿的提示词。
 
