@@ -177,6 +177,14 @@ func AutoPlaceBatch(canvas json.RawMessage, ops []Op) []Op {
 		defaultTop = maxBottom + layoutGroupGap
 	}
 
+	// 无边节点的行优先游标：横向排满 gridFreeCols 列才换行。
+	// 旧兜底是所有无边节点统统 candX=0 开新行，批建一堆无连线节点就竖成一列
+	// （与前端 findFreeNodePosition 同策略：SOTA 的行优先填充，和横向数据流同向）。
+	const gridFreeCols = 5
+	const gridFreeColPitch = 420.0
+	const gridFreeRowPitch = 320.0
+	freeIdx := 0
+
 	lookupBox := func(refOrID string) (layoutBox, bool) {
 		if b, ok := placedRef[refOrID]; ok {
 			return b, true
@@ -235,6 +243,10 @@ func AutoPlaceBatch(canvas json.RawMessage, ops []Op) []Op {
 			if succCount > 0 {
 				candX = math.Max(0, minSuccLeft)
 				candY = succYSum / float64(succCount)
+			} else {
+				candX = float64(freeIdx%gridFreeCols) * gridFreeColPitch
+				candY = defaultTop + float64(freeIdx/gridFreeCols)*gridFreeRowPitch
+				freeIdx++
 			}
 		}
 
