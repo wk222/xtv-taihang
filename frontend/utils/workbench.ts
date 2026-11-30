@@ -61,7 +61,8 @@ export function isEmbedQuery(query: Record<string, unknown>): boolean {
  * 返回要去的地址，不需要改写返回 null。
  *
  * - 嵌入模式（`embed=1`）和 `classic=1` 一律放行（否则 iframe 里的画布会被重定向成工作台，套娃）。
- * - 直接打开项目（画布页没有 `session`）不改：那是“我就想看整块画布”。
+ * - 直接打开项目（画布页没有 `session`）也进工作台：新手面对一整块空画布不知道从哪下手，
+ *   默认先跟智能体说话、右边看画布；真要手动搭，工作台右上角「全屏画布」（classic=1）一键进去。
  */
 export function workbenchRedirect(path: string, query: Record<string, unknown>, enabled: boolean): string | null {
   if (!enabled) return null;
@@ -71,7 +72,6 @@ export function workbenchRedirect(path: string, query: Record<string, unknown>, 
   const match = chat ?? canvas;
   if (!match) return null;
   const sessionId = parseSessionParam(query.session);
-  if (canvas && !sessionId) return null;
   const nodeRaw = firstString(query.node);
   const nodeIds = nodeRaw ? nodeRaw.split(",") : [];
   return workbenchPath(decodeURIComponent(match[1]!), { sessionId, nodeIds });

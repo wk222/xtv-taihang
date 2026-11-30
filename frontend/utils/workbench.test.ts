@@ -36,9 +36,10 @@ describe("重定向", () => {
     expect(workbenchRedirect("/video/chat/p1", {}, true)).toBe("/video/workbench/p1");
     expect(workbenchRedirect("/video/chat/p1", { session: "5" }, true)).toBe("/video/workbench/p1?session=5");
   });
-  it("带会话的画布页走工作台，没会话的不动（直接开画布）", () => {
+  it("画布页一律走工作台：带会话的保留会话与节点，直接开项目的也进（新手先对话，要手搭走全屏画布）", () => {
     expect(workbenchRedirect("/video/canvas/p1", { session: "5", node: "a,b" }, true)).toBe("/video/workbench/p1?session=5&node=a,b");
-    expect(workbenchRedirect("/video/canvas/p1", {}, true)).toBeNull();
+    expect(workbenchRedirect("/video/canvas/p1", {}, true)).toBe("/video/workbench/p1");
+    expect(workbenchRedirect("/video/canvas/p1", { classic: "1" }, true)).toBeNull();
   });
   it("嵌入模式放行（否则 iframe 套娃）", () => {
     expect(isEmbedQuery({ embed: "1" })).toBe(true);
@@ -48,7 +49,8 @@ describe("重定向", () => {
     expect(workbenchRedirect("/video/chat/p1", {}, false)).toBeNull();
     expect(workbenchRedirect("/video/projects", {}, true)).toBeNull();
     expect(workbenchRedirect("/video/canvas/p1/extra", { session: "5" }, true)).toBeNull();
-    expect(workbenchRedirect("/video/canvas/p1", { session: "abc" }, true)).toBeNull();
+    expect(workbenchRedirect("/video/canvas/p1", { session: "abc" }, false)).toBeNull();
+    expect(workbenchRedirect("/video/canvas/p1", { session: "abc" }, true)).toBe("/video/workbench/p1"); // 非法会话号丢掉，工作台照开
   });
 });
 
