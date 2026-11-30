@@ -13,7 +13,9 @@ param(
   [int]$MusePort = 18610, [int]$SecretaryPort = 18090, [int]$AgentGoPort = 8787,
   [string]$MuseLauncher = 'D:\AI短剧\.cache\start_muse2api.py',
   [string]$SecretaryDir = 'D:\云电脑穿透\secretary-api',
-  [string]$AgentGoExe = 'C:\Users\wgk\Documents\GitHub\agentgo\bin\agentgo.exe'
+  [string]$AgentGoExe = 'C:\Users\wgk\Documents\GitHub\agentgo\bin\agentgo.exe',
+  [string]$AgentGoData = 'F:\tabtv_fast\agentgo_data',
+  [string]$AgentGoModel = 'qwen/qwen3.7-max'
 )
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Root | Out-Null
@@ -51,8 +53,19 @@ if ($Secretary) {
 }
 if ($AgentGo) {
   if (Test-Port $AgentGoPort) { 'AgentGo 已在监听' } else {
-    # 用你已有的二进制与你本机的数据目录（模型、额度都是你配好的）；评审会话会以 council-* 为名留在它的库里
-    $p = Start-Process -FilePath $AgentGoExe -ArgumentList '--serve' -WorkingDirectory (Split-Path $AgentGoExe) -WindowStyle Hidden -PassThru
-    $pids['agentgo'] = $p.Id; Save; Wait-Port $AgentGoPort 90 'AgentGo'; "AgentGo 就绪 (PID $($p.Id))"
+    # 隔离的数据目录（XDG_DATA_HOME 指过去）：不碰你本机 AgentGo 的库与配置；评审会话以 council-* 为名留在这个临时库里。
+    # 模型走本机 secretary-api；密钥只从环境变量 AGENTGO_API_KEY 取（它优先于 config.json），不写盘。
+    if (-not $env:AGENTGO_API_KEY) { throw '要先设环境变量 AGENTGO_API_KEY（秘书的 sk-sec-… 密钥）' }
+    New-Item -ItemType Directory -Force $AgentGoData | Out-Null
+    $cfg = Join-Path $AgentGoData 'config.json'
+    if (-not (Test-Path $cfg)) {
+      $json = @{ llm = @{ api_base = "http://127.0.0.1:$SecretaryPort/v1"; model = $AgentGoModel }; governance = @{ control_mode = 'balanced' } } | ConvertTo-Json -Depth 5
+      [System.IO.File]::WriteAllText($cfg, $json, (New-Object System.Text.UTF8Encoding $false))
+    }
+    $old = $env:XDG_DATA_HOME
+    $env:XDG_DATA_HOME = $AgentGoData
+    try { $p = Start-Process -FilePath $AgentGoExe -ArgumentList '--serve' -WorkingDirectory (Split-Path $AgentGoExe) -WindowStyle Hidden -PassThru }
+    finally { $env:XDG_DATA_HOME = $old }
+    $pids['agentgo'] = $p.Id; Save; Wait-Port $AgentGoPort 90 'AgentGo'; "AgentGo 就绪 (PID $($p.Id))，数据目录 $AgentGoData"
   }
 }

@@ -25,7 +25,7 @@ param(
   [string]$SecretaryExe = 'D:\云电脑穿透\secretary-api\secretary-api.exe',
   [string]$TextModel = 'qwen/qwen3.7-max',
   [int]$WebPort = 3000,
-  [string]$AgentGoInfo = 'C:\Users\wgk\AppData\Local\agentgo-serve.json',   # AgentGo --serve 写的连接信息（含令牌）
+  [string]$AgentGoInfo = 'F:\tabtv_fast\agentgo_data\agentgo-serve.json',   # AgentGo --serve 写的连接信息（含令牌），数据目录见 real_deps.ps1
   [switch]$Nuxt,
   [switch]$FreshData,
   [switch]$NoBuild
