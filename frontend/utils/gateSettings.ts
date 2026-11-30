@@ -153,8 +153,8 @@ export function secretStatus(masked: unknown): string {
   return s ? `已设置（${s}）` : "未设置";
 }
 
-/** 内置评审角色（与后端 `council/domain.AllCritics` 一致；目前只有这两个清单）。 */
-export const ALL_CRITICS = ["编剧", "导演"] as const;
+/** 内置评审角色（与后端 `council/domain.AllCritics` 一致）。 */
+export const ALL_CRITICS = ["编剧", "导演", "审片员"] as const;
 
 /** 设置值 → 勾选的角色：按内置顺序、过滤不认识的名字（后端同样处理）；一个都没有时后端回退为全选，界面同样显示全选。 */
 export function criticsFromSetting(raw: unknown): string[] {

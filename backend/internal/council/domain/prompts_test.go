@@ -31,12 +31,12 @@ func TestParseCritics(t *testing.T) {
 		in   string
 		want []string
 	}{
-		{"", []string{"编剧", "导演"}},
-		{"编剧,导演", []string{"编剧", "导演"}},
-		{"导演、编剧", []string{"编剧", "导演"}}, // 顺序以内置为准
+		{"", []string{"编剧", "导演", "审片员"}},
+		{"编剧,导演,审片员", []string{"编剧", "导演", "审片员"}},
+		{"审片员、导演、编剧", []string{"编剧", "导演", "审片员"}}, // 顺序以内置为准
 		{"编剧", []string{"编剧"}},
-		{"  导演 ；导演", []string{"导演"}},    // 去重
-		{"导播,场记", []string{"编剧", "导演"}}, // 全不认识 → 用全部，不能因为配错而零评审
+		{"  导演 ；导演", []string{"导演"}},           // 去重
+		{"导播,场记", []string{"编剧", "导演", "审片员"}}, // 全不认识 → 用全部，不能因为配错而零评审
 		{"导播，编剧", []string{"编剧"}},
 	}
 	for _, c := range cases {
@@ -50,6 +50,10 @@ func TestPrompts_形状(t *testing.T) {
 	sys := CriticSystem("编剧")
 	if !strings.Contains(sys, "编剧") || !strings.Contains(sys, "不要提") {
 		t.Errorf("评审员系统指令不对：%s", sys)
+	}
+	revSys := CriticSystem("审片员")
+	if !strings.Contains(revSys, "审片员") || !strings.Contains(revSys, "踩坑") {
+		t.Errorf("审片员系统指令不对：%s", revSys)
 	}
 	// 真跑里编剧要求把台词补进提示词、机检又不许有，三轮来回翻；这几句是把它拉住的。
 	for _, want := range []string{"台词原文只在需求单里", "不要要求把台词补进提示词", "需求单没给台词原文时，台词类条目视为通过"} {

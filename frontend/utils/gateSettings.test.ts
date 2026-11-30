@@ -103,11 +103,11 @@ describe("其他", () => {
     expect(secretStatus(undefined)).toBe("未设置");
   });
   it("评审角色：按内置顺序、过滤陌生名字；空值回退全选", () => {
-    expect(criticsFromSetting("导演,编剧,路人")).toEqual(["编剧", "导演"]);
+    expect(criticsFromSetting("审片员,导演,编剧,路人")).toEqual(["编剧", "导演", "审片员"]);
     expect(criticsFromSetting("导演")).toEqual(["导演"]);
-    expect(criticsFromSetting("")).toEqual(["编剧", "导演"]);
-    expect(criticsFromSetting(undefined)).toEqual(["编剧", "导演"]);
-    expect(criticsToSetting(["导演", "编剧"])).toBe("编剧,导演");
+    expect(criticsFromSetting("")).toEqual(["编剧", "导演", "审片员"]);
+    expect(criticsFromSetting(undefined)).toEqual(["编剧", "导演", "审片员"]);
+    expect(criticsToSetting(["审片员", "导演", "编剧"])).toBe("编剧,导演,审片员");
     expect(criticsToSetting([])).toBe("");
   });
 });

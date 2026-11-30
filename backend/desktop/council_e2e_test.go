@@ -223,8 +223,8 @@ func TestCouncilE2E_评审会端到端(t *testing.T) {
 	if gateStr(out, "type") != "text" || gateStr(out, "text") != councilRevisedPlan {
 		t.Fatalf("产物应当是定稿文本：%v", out)
 	}
-	if c, r := chat.counts(); c != 4 || r != 1 {
-		t.Fatalf("上游发言应当恰好 评审 4 次（两轮 × 两位）+ 修改员 1 次，实际 %d + %d", c, r)
+	if c, r := chat.counts(); c != 6 || r != 1 {
+		t.Fatalf("上游发言应当恰好 评审 6 次（两轮 × 三位，v3 起含审片员）+ 修改员 1 次，实际 %d + %d", c, r)
 	}
 
 	// ⑤ 评审记录：每一轮的机检、每位评审的裁决、修改员的新稿、结论都在。
@@ -246,14 +246,14 @@ func TestCouncilE2E_评审会端到端(t *testing.T) {
 	if lint, _ := r1["lint"].(map[string]any); len(listField(lint, "errors")) == 0 {
 		t.Fatalf("第一轮的方案没有无字幕声明，机检应当有错误：%v", r1["lint"])
 	}
-	if ops := listField(r1, "opinions"); len(ops) != 2 || r1["passed"] != false {
-		t.Fatalf("第一轮两位评审都应当提意见、本轮不通过：%v", r1)
+	if ops := listField(r1, "opinions"); len(ops) != 3 || r1["passed"] != false {
+		t.Fatalf("第一轮三位评审都应当提意见、本轮不通过：%v", r1)
 	}
 	if rev, _ := r1["revision"].(map[string]any); gateStr(rev, "text") != councilRevisedPlan {
 		t.Fatalf("第一轮应当有修改员的新稿：%v", r1["revision"])
 	}
-	if ops := listField(r2, "opinions"); len(ops) != 2 || r2["passed"] != true {
-		t.Fatalf("第二轮两位评审应当通过、本轮通过：%v", r2)
+	if ops := listField(r2, "opinions"); len(ops) != 3 || r2["passed"] != true {
+		t.Fatalf("第二轮三位评审应当通过、本轮通过：%v", r2)
 	}
 	// 别的任务没有评审记录。
 	code, _ = call(http.MethodGet, "/api/v1/generations/1/council", nil)
@@ -344,7 +344,7 @@ func TestCouncilE2E_评审会端到端(t *testing.T) {
 		t.Fatalf("视频上游应恰好被提交 1 次，实际 %d 次", n)
 	}
 	// 上游发言次数没有因为后面的视频受理而变（没有谁偷偷再开会）。
-	if c, r := chat.counts(); c != 4 || r != 1 {
+	if c, r := chat.counts(); c != 6 || r != 1 {
 		t.Fatalf("评审会的上游发言次数不该再增加，实际 %d + %d", c, r)
 	}
 
@@ -391,7 +391,7 @@ func TestCouncilE2E_评审会端到端(t *testing.T) {
 	if gateStr(byRun, "generationId") != badGen || gateStr(byRun, "note") != "not_started" {
 		t.Fatalf("按记录号取到的应当是那条没开成的记录：%v", byRun)
 	}
-	if c, r := chat.counts(); c != 4 || r != 1 {
+	if c, r := chat.counts(); c != 6 || r != 1 {
 		t.Fatalf("没开成的会不该有任何上游发言，实际 %d + %d", c, r)
 	}
 }

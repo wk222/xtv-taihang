@@ -60,7 +60,7 @@ func TestDirective_Apply(t *testing.T) {
 func TestNewConfig_收边界(t *testing.T) {
 	c := NewConfig("  ds4 ", 0, "", 0, "乱写")
 	if c.Model != "ds4" || c.Rounds != DefaultRounds || c.MaxParallel != DefaultMaxParallel ||
-		c.LintMode != LintEnforce || len(c.Critics) != 2 {
+		c.LintMode != LintEnforce || len(c.Critics) != 3 {
 		t.Errorf("缺省值不对：%+v", c)
 	}
 	c = NewConfig("m", 99, "编剧", 99, "WARN")

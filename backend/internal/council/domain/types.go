@@ -28,9 +28,9 @@ const AgentGoModel = "agentgo"
 // Version 是评审规则的版本：角色指令、清单、机检规则任何一处改了就加一，
 // 记录里带着它，事后能说清「这份结论是按哪一版规矩评的」。
 //
-// 版本史：1 = 初版（移植自原型）；2 = 评审指令写明「台词原文只在需求单里，提示词没有台词是对的」
-// （真跑里编剧与机检、修改员来回翻：编剧要台词、机检不许有，三轮都过不了）。
-const Version = 2
+// 版本史：1 = 初版（移植自原型）；2 = 评审指令写明「台词原文只在需求单里，提示词没有台词是对的」；
+// 3 = 新增「审片员」角色清单（踩坑排雷），默认三方并行评审。
+const Version = 3
 
 // Status 是一次评审会的进度。
 type Status string
@@ -64,7 +64,7 @@ const MaxInputRunes = 20000
 const (
 	DefaultRounds      = 3
 	MaxRounds          = 5
-	DefaultMaxParallel = 2
+	DefaultMaxParallel = 3
 	MaxMaxParallel     = 4
 )
 

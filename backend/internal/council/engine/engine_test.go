@@ -147,20 +147,20 @@ func TestRun_一轮全票通过(t *testing.T) {
 		t.Fatalf("应当有结束时间且定稿机检通过：%v %+v", run.FinishedAt, run.Lint)
 	}
 	ops := run.Rounds[0].Opinions
-	if len(ops) != 2 || ops[0].Role != "编剧" || ops[1].Role != "导演" {
-		t.Fatalf("两位评审按内置顺序排列：%+v", ops)
+	if len(ops) != 3 || ops[0].Role != "编剧" || ops[1].Role != "导演" || ops[2].Role != "审片员" {
+		t.Fatalf("三位评审按内置顺序排列：%+v", ops)
 	}
 	for _, op := range ops {
 		if !op.Passed || op.PlanHash != domain.PlanHash(cleanPlan) {
 			t.Fatalf("裁决应当通过并带着所评方案的哈希：%+v", op)
 		}
 	}
-	if h.sp.total() != 2 {
-		t.Fatalf("只该问两位评审各一次，实际 %d 次", h.sp.total())
+	if h.sp.total() != 3 {
+		t.Fatalf("只该问三位评审各一次，实际 %d 次", h.sp.total())
 	}
 	// 每步落库：轮开始 1 次 + 每位评审回话 1 次 + 收尾 1 次。
-	if h.saveCount() != 4 {
-		t.Fatalf("应落库 4 次，实际 %d", h.saveCount())
+	if h.saveCount() != 5 {
+		t.Fatalf("应落库 5 次，实际 %d", h.saveCount())
 	}
 	h.lastSavedEqualsFinal(t, run)
 }
@@ -214,8 +214,8 @@ func TestRun_评审提意见_修改后下一轮通过(t *testing.T) {
 			t.Fatalf("发言请求应带着模型与记录号：%+v", c)
 		}
 	}
-	if h.sp.count(engine.KindCritic, "") != 4 || h.sp.count(engine.KindReviser, "") != 1 {
-		t.Fatalf("应当评 4 次、改 1 次")
+	if h.sp.count(engine.KindCritic, "") != 6 || h.sp.count(engine.KindReviser, "") != 1 {
+		t.Fatalf("应当评 6 次、改 1 次")
 	}
 	h.lastSavedEqualsFinal(t, run)
 }
@@ -288,8 +288,8 @@ func TestRun_轮数用完_BLOCKED仍带最后一稿(t *testing.T) {
 	if run.FinalText != "无字幕。第3稿。无字幕。" || run.FinalHash != domain.PlanHash(run.FinalText) {
 		t.Fatalf("BLOCKED 也要给最后一稿：%q", run.FinalText)
 	}
-	if h.sp.total() != 9 {
-		t.Fatalf("3 轮 × (2 评审 + 1 修改) = 9 次，实际 %d", h.sp.total())
+	if h.sp.total() != 12 {
+		t.Fatalf("3 轮 × (3 评审 + 1 修改) = 12 次，实际 %d", h.sp.total())
 	}
 	h.lastSavedEqualsFinal(t, run)
 }
@@ -308,8 +308,8 @@ func TestRun_修改员没改动_提前结束不再烧钱(t *testing.T) {
 	if run.Verdict != domain.VerdictBlocked || run.Note != domain.NoteNoChange || len(run.Rounds) != 1 {
 		t.Fatalf("应当一轮后 BLOCKED/no_change：%s/%s/%d 轮", run.Verdict, run.Note, len(run.Rounds))
 	}
-	if h.sp.total() != 3 {
-		t.Fatalf("2 评审 + 1 修改 = 3 次，实际 %d", h.sp.total())
+	if h.sp.total() != 4 {
+		t.Fatalf("3 评审 + 1 修改 = 4 次，实际 %d", h.sp.total())
 	}
 }
 
@@ -412,8 +412,8 @@ func TestRun_发言失败_中断保留已完成轮次_再跑接着来(t *testing
 	if h.sp.count(engine.KindReviser, "") != before {
 		t.Fatalf("续跑不该重新叫修改员")
 	}
-	if run.Rounds[1].PlanIn != revised || len(run.Rounds[1].Opinions) != 2 {
-		t.Fatalf("续跑的第二轮应当重新评出两份裁决：%+v", run.Rounds[1])
+	if run.Rounds[1].PlanIn != revised || len(run.Rounds[1].Opinions) != 3 {
+		t.Fatalf("续跑的第二轮应当重新评出三份裁决：%+v", run.Rounds[1])
 	}
 }
 
@@ -541,7 +541,7 @@ func TestRun_评审并行度受配置约束(t *testing.T) {
 				t.Fatalf("同时发言的峰值应为 %d，实际 %d", tc.wantMax, peak.Load())
 			}
 			ops := run.Rounds[0].Opinions
-			if len(ops) != 2 || ops[0].Role != "编剧" || ops[1].Role != "导演" {
+			if len(ops) != 3 || ops[0].Role != "编剧" || ops[1].Role != "导演" || ops[2].Role != "审片员" {
 				t.Fatalf("记录里仍按内置顺序排：%+v", ops)
 			}
 		})

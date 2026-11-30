@@ -23,10 +23,14 @@ var screenwriterChecklist string
 //go:embed checklists/director.txt
 var directorChecklist string
 
+//go:embed checklists/reviewer.txt
+var reviewerChecklist string
+
 // 评审角色：名称 → 清单。顺序即默认的发言顺序与记录里的排列顺序。
 var criticRoles = []struct{ Name, Checklist string }{
 	{"编剧", screenwriterChecklist},
 	{"导演", directorChecklist},
+	{"审片员", reviewerChecklist},
 }
 
 // AllCritics 全部内置评审角色（按默认顺序）。
@@ -95,6 +99,12 @@ const reviseAddendum = "逐条处理与提示词内容有关的必改项；涉�
 
 // CriticSystem 评审员的系统指令。
 func CriticSystem(role string) string {
+	if role == "审片员" {
+		return "你是严格的短剧审片员，专职按过往实战踩坑清单逐条排雷。" +
+			"机器预检只查字面关键词，你必须从画面风险与语义层面核查字幕隐患、悬空穿模、嘴型声画冲突、参考图重复绑定与多余否定词。" +
+			"台词原文只在需求单里：提示词里没有台词是正确的，不要要求把台词补进提示词；需求单没给台词原文时，台词类条目视为通过。" +
+			"只评你清单里的条目，清单没有的不要提新要求。"
+	}
 	return "你是严格的短剧" + role + "评审。" + reviewerBase
 }
 

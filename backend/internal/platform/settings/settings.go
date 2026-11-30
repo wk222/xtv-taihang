@@ -75,6 +75,8 @@ const (
 	// AgentGo 发言人（council.model = agentgo 时用）：AgentGo 网关的地址与访问令牌（令牌可空）。
 	CouncilAgentGoURL   = "council.agentgo_url"
 	CouncilAgentGoToken = "council.agentgo_token"
+	// 【太行二开】出片质检视觉模型（空 = 自动取第一个支持视觉或文本的模型）。
+	QCVisionModel = "qc.vision_model"
 )
 
 // Definitions 是全部合法的键。
@@ -100,11 +102,12 @@ var Definitions = []Definition{
 	{Key: GateExpireHours, Kind: KindInt, Default: 24, Min: 1, Max: 720},
 	{Key: CouncilModel, Kind: KindString, Default: ""},
 	{Key: CouncilRounds, Kind: KindInt, Default: 3, Min: 1, Max: 5},
-	{Key: CouncilCritics, Kind: KindString, Default: "编剧,导演"},
-	{Key: CouncilMaxParallel, Kind: KindInt, Default: 2, Min: 1, Max: 4},
+	{Key: CouncilCritics, Kind: KindString, Default: "编剧,导演,审片员"},
+	{Key: CouncilMaxParallel, Kind: KindInt, Default: 3, Min: 1, Max: 4},
 	{Key: CouncilLintMode, Kind: KindString, Default: "enforce"},
 	{Key: CouncilAgentGoURL, Kind: KindString, Default: "http://127.0.0.1:8787"},
 	{Key: CouncilAgentGoToken, Kind: KindSecret, Default: ""},
+	{Key: QCVisionModel, Kind: KindString, Default: ""},
 }
 
 func definition(key string) (Definition, bool) {

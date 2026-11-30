@@ -201,6 +201,7 @@ func TestCouncilE2E_AgentGo发言(t *testing.T) {
 	want := map[string]int{
 		"council-" + runID + "-critic-编剧":        2,
 		"council-" + runID + "-critic-导演":        2,
+		"council-" + runID + "-critic-审片员":       2,
 		"council-" + runID + "-reviser-视频提示词设计师": 1,
 	}
 	if len(sessions) != len(want) {
@@ -251,8 +252,8 @@ func TestCouncilE2E_AgentGo发言(t *testing.T) {
 	if strings.Contains(gateStr(out, "error"), "ftp://not-agentgo") {
 		t.Fatalf("不该回显填进去的地址原值：%v", out["error"])
 	}
-	if n := ag.total(); n != 5 {
-		t.Fatalf("地址不对时不该再向 AgentGo 发言（总共应仍是 5 次），实际 %d", n)
+	if n := ag.total(); n != 7 {
+		t.Fatalf("地址不对时不该再向 AgentGo 发言（总共应仍是 7 次 = 三位评审 × 两轮 + 修改员一次），实际 %d", n)
 	}
 }
 
