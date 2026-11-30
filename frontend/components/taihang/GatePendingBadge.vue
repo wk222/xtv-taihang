@@ -15,9 +15,11 @@ import {
 const GateApproveDialog = defineAsyncComponent(() => import("./GateApproveDialog.vue"));
 // 评审抽屉同理（全站只有这一个）：节点角标、失败提示、审批卡上的「查看评审过程」都是 `council.open(...)`，打开时才下载。
 const CouncilDrawer = defineAsyncComponent(() => import("./CouncilDrawer.vue"));
+const QcDrawer = defineAsyncComponent(() => import("./QcDrawer.vue"));
 
 const gate = useGateStore();
 const council = useCouncilStore();
+const qc = useQcStore();
 const count = computed(() => gate.pending.length);
 const summary = computed(() => gate.summary);
 
@@ -100,6 +102,7 @@ function review(generationId: string) {
   </div>
   <GateApproveDialog v-if="gate.dialogId" />
   <CouncilDrawer v-if="council.openTarget" />
+  <QcDrawer v-if="qc.openGenerationId" />
 </template>
 
 <style scoped>

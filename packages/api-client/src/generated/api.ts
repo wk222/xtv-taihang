@@ -3522,6 +3522,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/generations/{generationId}/qc": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                generationId: components["parameters"]["GenerationId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * @description 读取一个已成功出片视频任务的产后质检记录：每个候选输出一条，含 3×2 抽帧联系表、
+         *     物理机检、视觉评分、推荐候选与人工裁决。尚未运行质检时返回空 `records`。
+         */
+        get: operations["getGenerationQc"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/generations/{generationId}/qc/inspect": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                generationId: components["parameters"]["GenerationId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description 对一个已成功出片的视频任务执行产后质检：复制视频到临时文件、用随包 ffprobe / ffmpeg 抽 3×2 联系表，
+         *     做时长 / 画幅 / 黑帧等确定性机检；配置或指定视觉模型时，把联系表交给视觉模型评分并选出推荐候选。
+         *
+         *     ⚠️ 这可能调用付费视觉模型，因此需要 `generate` 权限；重复执行会覆盖机器与视觉结果，
+         *     但保留已有的人工裁决与备注。
+         */
+        post: operations["inspectGenerationQc"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/generations/{generationId}/qc/approve": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                generationId: components["parameters"]["GenerationId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description 人工通过某个候选输出，表示选定它进入后续时间线 / 交付。必须先运行过质检。 */
+        post: operations["approveGenerationQc"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/generations/{generationId}/qc/reject": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                generationId: components["parameters"]["GenerationId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description 人工退回某个候选输出。`note` 必填：退回原因会进入 `retryPromptHint`，
+         *     供 Agent 或用户回填到下一轮提示词。
+         */
+        post: operations["rejectGenerationQc"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/generations/{generationId}/outputs/{index}": {
         parameters: {
             query?: never;
@@ -9090,6 +9202,66 @@ export interface components {
             updatedAt: string;
             /** Format: date-time */
             finishedAt?: string;
+        };
+        /** @description 一条物理机检命中的问题。 */
+        QcMachineIssue: {
+            /** @description 稳定机器码，如 duration_mismatch / black_frame */
+            code: string;
+            /** @description 给用户看的原因 */
+            message: string;
+        };
+        /** @description 单条候选视频产物的质检与人审记录。 */
+        QcRecord: {
+            id: components["schemas"]["Id"];
+            generationId: components["schemas"]["Id"];
+            /** @description 生成任务 outputs 里的候选序号，从 0 起 */
+            outputIndex: number;
+            mediaId: components["schemas"]["Id"];
+            sheetMediaId: components["schemas"]["Id"];
+            probeDurationMs: number;
+            probeWidth: number;
+            probeHeight: number;
+            machineOk: boolean;
+            machineIssues: components["schemas"]["QcMachineIssue"][];
+            /** @description 视觉模型评分；0 表示未评分或模型未返回有效分 */
+            visionScore: number;
+            /** @enum {string} */
+            visionVerdict: "pass" | "warn" | "fail" | "skipped";
+            visionSummary: string;
+            visionIssues: string[];
+            /** @description 是否为服务端按机检与视觉评分选出的推荐候选 */
+            recommended: boolean;
+            /** @enum {string} */
+            humanDecision: "pending" | "approved" | "rejected";
+            humanNote: string;
+            decidedBy?: components["schemas"]["Id"];
+            /** Format: date-time */
+            decidedAt?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @description 一个生成任务的全部候选质检结果。 */
+        QcReport: {
+            generationId: components["schemas"]["Id"];
+            /** @description 推荐候选的 outputIndex；没有推荐（尚未质检或全部不可用）为 -1 */
+            recommendedIndex: number;
+            records: components["schemas"]["QcRecord"][];
+        };
+        QcInspectRequest: {
+            /** @description 视觉模型编码；空串依次使用设置 `qc.vision_model`、第一个可用视觉 / 文本模型 */
+            visionModel?: string;
+        };
+        QcDecisionRequest: {
+            outputIndex: number;
+            /** @description 通过备注或退回原因；退回时服务端要求非空 */
+            note?: string;
+        };
+        QcDecisionResult: {
+            record: components["schemas"]["QcRecord"];
+            /** @description 退回时生成的可回填修改建议；通过时缺省 */
+            retryPromptHint?: string;
         };
         /**
          * @description 这次生成的规格与计价算式：批准的人据此看懂这笔钱买的是什么（几秒、几条、什么画幅）、总价怎么算的。
@@ -17189,6 +17361,139 @@ export interface operations {
                     "application/json": components["schemas"]["CouncilRun"];
                 };
             };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getGenerationQc: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                generationId: components["parameters"]["GenerationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 质检报告 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QcReport"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    inspectGenerationQc: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                generationId: components["parameters"]["GenerationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["QcInspectRequest"];
+            };
+        };
+        responses: {
+            /** @description 本次质检报告 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QcReport"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    approveGenerationQc: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                generationId: components["parameters"]["GenerationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QcDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description 已记录人工通过 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QcDecisionResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    rejectGenerationQc: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                generationId: components["parameters"]["GenerationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QcDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description 已记录退回，并给出修改建议 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QcDecisionResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
             404: components["responses"]["NotFound"];
         };
     };

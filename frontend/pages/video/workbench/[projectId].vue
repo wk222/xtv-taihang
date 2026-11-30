@@ -12,7 +12,7 @@
  * 顶栏「关闭分屏」写本地偏好后回到上游页面。
  */
 import type { components } from "@xtv/api-client";
-import { ArrowUpRight, Brain, FolderOpen, History, LoaderCircle, Maximize2, PanelLeftClose, Plus, SlidersHorizontal, Sparkles } from "@lucide/vue";
+import { ArrowUpRight, Brain, ChevronLeft, FolderOpen, History, LayoutGrid, LoaderCircle, Maximize2, PanelLeftClose, Plus, SlidersHorizontal, Sparkles } from "@lucide/vue";
 import AgentPanel from "~/components/agent/panel/AgentPanel.vue";
 import { AGENT_PANEL_BRIDGE } from "~/utils/agentPanelBridge";
 import { onHostEvent } from "~/utils/desktopBridge";
@@ -102,6 +102,13 @@ function fitCanvas() {
   win.dispatchEvent(new FrameKeyboardEvent("keydown", { key: "0", code: "Digit0", ctrlKey: true, bubbles: true, cancelable: true }));
 }
 
+function tidyCanvas() {
+  const win = frameRef.value?.contentWindow;
+  if (!win || !frameLoaded.value) return;
+  const FrameKeyboardEvent = (win as unknown as { KeyboardEvent: typeof KeyboardEvent }).KeyboardEvent;
+  win.dispatchEvent(new FrameKeyboardEvent("keydown", { key: "F", code: "KeyF", altKey: true, shiftKey: true, bubbles: true, cancelable: true }));
+}
+
 function onFrameLoad() {
   frameLoaded.value = true;
   // 带了 ?node= 的是「定位到这几个节点」，不要再被整体适配盖掉。
@@ -156,7 +163,8 @@ onBeforeUnmount(() => {
             <template #topbar="{ openMemory, openHistory, openFiles, openPrefs, newSession, filesOpen, memoryOpen, historyOpen }">
               <header class="wb-topbar">
                 <div class="wb-left">
-                  <NuxtLink to="/video/projects" class="wb-mark" title="返回项目"><img class="aitv-mark" src="/brand/logo-mark.png" alt="xtv" draggable="false"></NuxtLink>
+                  <NuxtLink to="/create" class="wb-pill wb-home" title="返回首页"><ChevronLeft :size="15" />首页</NuxtLink>
+                  <NuxtLink to="/create" class="wb-mark" title="返回首页"><img class="aitv-mark" src="/brand/logo-mark.png" alt="xtv" draggable="false"></NuxtLink>
                   <span class="wb-project" :title="projectName">{{ projectName || '未命名项目' }}</span>
                   <span v-if="sessionTitle" class="wb-session" :title="sessionTitle">
                     <LoaderCircle v-if="agent.anyWorking" :size="12" class="spin" />
@@ -183,9 +191,10 @@ onBeforeUnmount(() => {
           <div class="wb-canvas-bar">
             <span class="wb-canvas-title">画布 · 实时预览</span>
             <span class="wb-canvas-actions">
+              <button type="button" class="wb-pill" title="按连线方向自动分列排布（Alt+Shift+F）" @click="tidyCanvas()"><LayoutGrid :size="14" />整理画布</button>
               <button type="button" class="wb-pill" title="适应画面（Ctrl+0）" @click="fitCanvas()"><Maximize2 :size="14" />适应画面</button>
               <NuxtLink :to="classicCanvas" class="wb-pill" title="全屏打开画布（上游画布页，带对话栏）">全屏画布<ArrowUpRight :size="14" /></NuxtLink>
-              <button type="button" class="wb-pill" title="关闭分屏，回到全屏对话页" @click="closeSplit()"><PanelLeftClose :size="14" />关闭分屏</button>
+              <button type="button" class="wb-pill" title="关闭分屏，回到全屏对话页（不想用工作台时用；想回首页点左上角「首页」）" @click="closeSplit()"><PanelLeftClose :size="14" />关闭分屏</button>
             </span>
           </div>
           <div class="wb-frame-wrap">
@@ -220,6 +229,7 @@ onBeforeUnmount(() => {
 .wb-topbar { height: 52px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; }
 .wb-left, .wb-right { min-width: 0; display: flex; align-items: center; gap: 6px; }
 .wb-right { flex: none; }
+.wb-home { flex: none; padding-left: 6px; }
 .wb-mark { display: grid; place-items: center; margin-right: 4px; text-decoration: none; }
 .wb-project { max-width: 160px; overflow: hidden; border: 1px solid var(--canvas-line-strong); border-radius: 8px; padding: 5px 12px; color: var(--cv-n90); font-size: 13px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
 .wb-session { min-width: 0; max-width: 160px; display: inline-flex; align-items: center; gap: 4px; overflow: hidden; color: var(--canvas-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }

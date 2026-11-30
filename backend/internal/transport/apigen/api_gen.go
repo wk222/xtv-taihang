@@ -2536,6 +2536,51 @@ func (e ProviderRequestLogErrorType) Valid() bool {
 	}
 }
 
+// Defines values for QcRecordHumanDecision.
+const (
+	QcRecordHumanDecisionApproved QcRecordHumanDecision = "approved"
+	QcRecordHumanDecisionPending  QcRecordHumanDecision = "pending"
+	QcRecordHumanDecisionRejected QcRecordHumanDecision = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the QcRecordHumanDecision enum.
+func (e QcRecordHumanDecision) Valid() bool {
+	switch e {
+	case QcRecordHumanDecisionApproved:
+		return true
+	case QcRecordHumanDecisionPending:
+		return true
+	case QcRecordHumanDecisionRejected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for QcRecordVisionVerdict.
+const (
+	QcRecordVisionVerdictFail    QcRecordVisionVerdict = "fail"
+	QcRecordVisionVerdictPass    QcRecordVisionVerdict = "pass"
+	QcRecordVisionVerdictSkipped QcRecordVisionVerdict = "skipped"
+	QcRecordVisionVerdictWarn    QcRecordVisionVerdict = "warn"
+)
+
+// Valid indicates whether the value is a known member of the QcRecordVisionVerdict enum.
+func (e QcRecordVisionVerdict) Valid() bool {
+	switch e {
+	case QcRecordVisionVerdictFail:
+		return true
+	case QcRecordVisionVerdictPass:
+		return true
+	case QcRecordVisionVerdictSkipped:
+		return true
+	case QcRecordVisionVerdictWarn:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for QuickGenerationInputKind.
 const (
 	QuickGenerationInputKindReference QuickGenerationInputKind = "reference"
@@ -9526,6 +9571,94 @@ type ProviderRequestLog struct {
 // 它同时驱动重试决策（408/429/5xx 可重试，401/403/4xx 不可）。
 type ProviderRequestLogErrorType string
 
+// QcDecisionRequest defines model for QcDecisionRequest.
+type QcDecisionRequest struct {
+	// Note 通过备注或退回原因；退回时服务端要求非空
+	Note        *string `json:"note,omitempty"`
+	OutputIndex int     `json:"outputIndex"`
+}
+
+// QcDecisionResult defines model for QcDecisionResult.
+type QcDecisionResult struct {
+	// Record 单条候选视频产物的质检与人审记录。
+	Record QcRecord `json:"record"`
+
+	// RetryPromptHint 退回时生成的可回填修改建议；通过时缺省
+	RetryPromptHint *string `json:"retryPromptHint,omitempty"`
+}
+
+// QcInspectRequest defines model for QcInspectRequest.
+type QcInspectRequest struct {
+	// VisionModel 视觉模型编码；空串依次使用设置 `qc.vision_model`、第一个可用视觉 / 文本模型
+	VisionModel *string `json:"visionModel,omitempty"`
+}
+
+// QcMachineIssue 一条物理机检命中的问题。
+type QcMachineIssue struct {
+	// Code 稳定机器码，如 duration_mismatch / black_frame
+	Code string `json:"code"`
+
+	// Message 给用户看的原因
+	Message string `json:"message"`
+}
+
+// QcRecord 单条候选视频产物的质检与人审记录。
+type QcRecord struct {
+	CreatedAt time.Time  `json:"createdAt"`
+	DecidedAt *time.Time `json:"decidedAt,omitempty"`
+
+	// DecidedBy Snowflake id。内部 int64，**对外一律 string**（GO-34）。
+	DecidedBy *Id `json:"decidedBy,omitempty"`
+
+	// GenerationId Snowflake id。内部 int64，**对外一律 string**（GO-34）。
+	GenerationId  Id                    `json:"generationId"`
+	HumanDecision QcRecordHumanDecision `json:"humanDecision"`
+	HumanNote     string                `json:"humanNote"`
+
+	// Id Snowflake id。内部 int64，**对外一律 string**（GO-34）。
+	Id            Id               `json:"id"`
+	MachineIssues []QcMachineIssue `json:"machineIssues"`
+	MachineOk     bool             `json:"machineOk"`
+
+	// MediaId Snowflake id。内部 int64，**对外一律 string**（GO-34）。
+	MediaId Id `json:"mediaId"`
+
+	// OutputIndex 生成任务 outputs 里的候选序号，从 0 起
+	OutputIndex     int `json:"outputIndex"`
+	ProbeDurationMs int `json:"probeDurationMs"`
+	ProbeHeight     int `json:"probeHeight"`
+	ProbeWidth      int `json:"probeWidth"`
+
+	// Recommended 是否为服务端按机检与视觉评分选出的推荐候选
+	Recommended bool `json:"recommended"`
+
+	// SheetMediaId Snowflake id。内部 int64，**对外一律 string**（GO-34）。
+	SheetMediaId Id        `json:"sheetMediaId"`
+	UpdatedAt    time.Time `json:"updatedAt"`
+	VisionIssues []string  `json:"visionIssues"`
+
+	// VisionScore 视觉模型评分；0 表示未评分或模型未返回有效分
+	VisionScore   int                   `json:"visionScore"`
+	VisionSummary string                `json:"visionSummary"`
+	VisionVerdict QcRecordVisionVerdict `json:"visionVerdict"`
+}
+
+// QcRecordHumanDecision defines model for QcRecord.HumanDecision.
+type QcRecordHumanDecision string
+
+// QcRecordVisionVerdict defines model for QcRecord.VisionVerdict.
+type QcRecordVisionVerdict string
+
+// QcReport 一个生成任务的全部候选质检结果。
+type QcReport struct {
+	// GenerationId Snowflake id。内部 int64，**对外一律 string**（GO-34）。
+	GenerationId Id `json:"generationId"`
+
+	// RecommendedIndex 推荐候选的 outputIndex；没有推荐（尚未质检或全部不可用）为 -1
+	RecommendedIndex int        `json:"recommendedIndex"`
+	Records          []QcRecord `json:"records"`
+}
+
 // QuickGenerationInput defines model for QuickGenerationInput.
 type QuickGenerationInput struct {
 	Kind *QuickGenerationInputKind `json:"kind,omitempty"`
@@ -12325,6 +12458,34 @@ type GetGenerationOutputParams struct {
 	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
 }
 
+// GetGenerationQcParams defines parameters for GetGenerationQc.
+type GetGenerationQcParams struct {
+	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
+}
+
+// ApproveGenerationQcParams defines parameters for ApproveGenerationQc.
+type ApproveGenerationQcParams struct {
+	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
+}
+
+// InspectGenerationQcParams defines parameters for InspectGenerationQc.
+type InspectGenerationQcParams struct {
+	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
+}
+
+// RejectGenerationQcParams defines parameters for RejectGenerationQc.
+type RejectGenerationQcParams struct {
+	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
+}
+
 // RejectGenerationParams defines parameters for RejectGeneration.
 type RejectGenerationParams struct {
 	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
@@ -14523,6 +14684,15 @@ type EstimateGenerationJSONRequestBody = GenerationEstimateRequest
 
 // ApproveGenerationJSONRequestBody defines body for ApproveGeneration for application/json ContentType.
 type ApproveGenerationJSONRequestBody = GateApproveRequest
+
+// ApproveGenerationQcJSONRequestBody defines body for ApproveGenerationQc for application/json ContentType.
+type ApproveGenerationQcJSONRequestBody = QcDecisionRequest
+
+// InspectGenerationQcJSONRequestBody defines body for InspectGenerationQc for application/json ContentType.
+type InspectGenerationQcJSONRequestBody = QcInspectRequest
+
+// RejectGenerationQcJSONRequestBody defines body for RejectGenerationQc for application/json ContentType.
+type RejectGenerationQcJSONRequestBody = QcDecisionRequest
 
 // RejectGenerationJSONRequestBody defines body for RejectGeneration for application/json ContentType.
 type RejectGenerationJSONRequestBody = GateRejectRequest
@@ -18117,6 +18287,18 @@ type ServerInterface interface {
 	// (GET /generations/{generationId}/outputs/{index})
 	GetGenerationOutput(w http.ResponseWriter, r *http.Request, generationId GenerationId, index int, params GetGenerationOutputParams)
 
+	// (GET /generations/{generationId}/qc)
+	GetGenerationQc(w http.ResponseWriter, r *http.Request, generationId GenerationId, params GetGenerationQcParams)
+
+	// (POST /generations/{generationId}/qc/approve)
+	ApproveGenerationQc(w http.ResponseWriter, r *http.Request, generationId GenerationId, params ApproveGenerationQcParams)
+
+	// (POST /generations/{generationId}/qc/inspect)
+	InspectGenerationQc(w http.ResponseWriter, r *http.Request, generationId GenerationId, params InspectGenerationQcParams)
+
+	// (POST /generations/{generationId}/qc/reject)
+	RejectGenerationQc(w http.ResponseWriter, r *http.Request, generationId GenerationId, params RejectGenerationQcParams)
+
 	// (POST /generations/{generationId}/reject)
 	RejectGeneration(w http.ResponseWriter, r *http.Request, generationId GenerationId, params RejectGenerationParams)
 
@@ -19394,6 +19576,26 @@ func (_ Unimplemented) ListGenerationOutputs(w http.ResponseWriter, r *http.Requ
 
 // (GET /generations/{generationId}/outputs/{index})
 func (_ Unimplemented) GetGenerationOutput(w http.ResponseWriter, r *http.Request, generationId GenerationId, index int, params GetGenerationOutputParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// (GET /generations/{generationId}/qc)
+func (_ Unimplemented) GetGenerationQc(w http.ResponseWriter, r *http.Request, generationId GenerationId, params GetGenerationQcParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// (POST /generations/{generationId}/qc/approve)
+func (_ Unimplemented) ApproveGenerationQc(w http.ResponseWriter, r *http.Request, generationId GenerationId, params ApproveGenerationQcParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// (POST /generations/{generationId}/qc/inspect)
+func (_ Unimplemented) InspectGenerationQc(w http.ResponseWriter, r *http.Request, generationId GenerationId, params InspectGenerationQcParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// (POST /generations/{generationId}/qc/reject)
+func (_ Unimplemented) RejectGenerationQc(w http.ResponseWriter, r *http.Request, generationId GenerationId, params RejectGenerationQcParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -25615,6 +25817,222 @@ func (siw *ServerInterfaceWrapper) GetGenerationOutput(w http.ResponseWriter, r 
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetGenerationOutput(w, r, generationId, index, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetGenerationQc operation middleware
+func (siw *ServerInterfaceWrapper) GetGenerationQc(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "generationId" -------------
+	var generationId GenerationId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "generationId", chi.URLParam(r, "generationId"), &generationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "generationId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetGenerationQcParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Workspace-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Workspace-Id")]; found {
+		var XWorkspaceId WorkspaceId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Workspace-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Workspace-Id", valueList[0], &XWorkspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Workspace-Id", Err: err})
+			return
+		}
+
+		params.XWorkspaceId = XWorkspaceId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Workspace-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Workspace-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetGenerationQc(w, r, generationId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ApproveGenerationQc operation middleware
+func (siw *ServerInterfaceWrapper) ApproveGenerationQc(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "generationId" -------------
+	var generationId GenerationId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "generationId", chi.URLParam(r, "generationId"), &generationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "generationId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ApproveGenerationQcParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Workspace-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Workspace-Id")]; found {
+		var XWorkspaceId WorkspaceId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Workspace-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Workspace-Id", valueList[0], &XWorkspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Workspace-Id", Err: err})
+			return
+		}
+
+		params.XWorkspaceId = XWorkspaceId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Workspace-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Workspace-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ApproveGenerationQc(w, r, generationId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// InspectGenerationQc operation middleware
+func (siw *ServerInterfaceWrapper) InspectGenerationQc(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "generationId" -------------
+	var generationId GenerationId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "generationId", chi.URLParam(r, "generationId"), &generationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "generationId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params InspectGenerationQcParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Workspace-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Workspace-Id")]; found {
+		var XWorkspaceId WorkspaceId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Workspace-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Workspace-Id", valueList[0], &XWorkspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Workspace-Id", Err: err})
+			return
+		}
+
+		params.XWorkspaceId = XWorkspaceId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Workspace-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Workspace-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.InspectGenerationQc(w, r, generationId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RejectGenerationQc operation middleware
+func (siw *ServerInterfaceWrapper) RejectGenerationQc(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "generationId" -------------
+	var generationId GenerationId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "generationId", chi.URLParam(r, "generationId"), &generationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "generationId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params RejectGenerationQcParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Workspace-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Workspace-Id")]; found {
+		var XWorkspaceId WorkspaceId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Workspace-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Workspace-Id", valueList[0], &XWorkspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Workspace-Id", Err: err})
+			return
+		}
+
+		params.XWorkspaceId = XWorkspaceId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Workspace-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Workspace-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RejectGenerationQc(w, r, generationId, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -36167,6 +36585,18 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 		r.Get(options.BaseURL+"/council/runs/{runId}", wrapper.GetCouncilRun)
 	})
 	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/generations/{generationId}/qc", wrapper.GetGenerationQc)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/generations/{generationId}/qc/inspect", wrapper.InspectGenerationQc)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/generations/{generationId}/qc/approve", wrapper.ApproveGenerationQc)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/generations/{generationId}/qc/reject", wrapper.RejectGenerationQc)
+	})
+	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/generations/{generationId}/outputs/{index}", wrapper.GetGenerationOutput)
 	})
 	r.Group(func(r chi.Router) {
@@ -44235,6 +44665,227 @@ func (response GetGenerationOutput403JSONResponse) VisitGetGenerationOutputRespo
 type GetGenerationOutput404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response GetGenerationOutput404JSONResponse) VisitGetGenerationOutputResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetGenerationQcRequestObject struct {
+	GenerationId GenerationId `json:"generationId"`
+	Params       GetGenerationQcParams
+}
+
+type GetGenerationQcResponseObject interface {
+	VisitGetGenerationQcResponse(w http.ResponseWriter) error
+}
+
+type GetGenerationQc200JSONResponse QcReport
+
+func (response GetGenerationQc200JSONResponse) VisitGetGenerationQcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetGenerationQc404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response GetGenerationQc404JSONResponse) VisitGetGenerationQcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ApproveGenerationQcRequestObject struct {
+	GenerationId GenerationId `json:"generationId"`
+	Params       ApproveGenerationQcParams
+	Body         *ApproveGenerationQcJSONRequestBody
+}
+
+type ApproveGenerationQcResponseObject interface {
+	VisitApproveGenerationQcResponse(w http.ResponseWriter) error
+}
+
+type ApproveGenerationQc200JSONResponse QcDecisionResult
+
+func (response ApproveGenerationQc200JSONResponse) VisitApproveGenerationQcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ApproveGenerationQc400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response ApproveGenerationQc400JSONResponse) VisitApproveGenerationQcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ApproveGenerationQc404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response ApproveGenerationQc404JSONResponse) VisitApproveGenerationQcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type InspectGenerationQcRequestObject struct {
+	GenerationId GenerationId `json:"generationId"`
+	Params       InspectGenerationQcParams
+	Body         *InspectGenerationQcJSONRequestBody
+}
+
+type InspectGenerationQcResponseObject interface {
+	VisitInspectGenerationQcResponse(w http.ResponseWriter) error
+}
+
+type InspectGenerationQc200JSONResponse QcReport
+
+func (response InspectGenerationQc200JSONResponse) VisitInspectGenerationQcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type InspectGenerationQc400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response InspectGenerationQc400JSONResponse) VisitInspectGenerationQcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type InspectGenerationQc403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response InspectGenerationQc403JSONResponse) VisitInspectGenerationQcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type InspectGenerationQc404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response InspectGenerationQc404JSONResponse) VisitInspectGenerationQcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type InspectGenerationQc409JSONResponse struct{ ConflictJSONResponse }
+
+func (response InspectGenerationQc409JSONResponse) VisitInspectGenerationQcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RejectGenerationQcRequestObject struct {
+	GenerationId GenerationId `json:"generationId"`
+	Params       RejectGenerationQcParams
+	Body         *RejectGenerationQcJSONRequestBody
+}
+
+type RejectGenerationQcResponseObject interface {
+	VisitRejectGenerationQcResponse(w http.ResponseWriter) error
+}
+
+type RejectGenerationQc200JSONResponse QcDecisionResult
+
+func (response RejectGenerationQc200JSONResponse) VisitRejectGenerationQcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RejectGenerationQc400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response RejectGenerationQc400JSONResponse) VisitRejectGenerationQcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RejectGenerationQc404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response RejectGenerationQc404JSONResponse) VisitRejectGenerationQcResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response); err != nil {
@@ -54071,6 +54722,18 @@ type StrictServerInterface interface {
 	// (GET /generations/{generationId}/outputs/{index})
 	GetGenerationOutput(ctx context.Context, request GetGenerationOutputRequestObject) (GetGenerationOutputResponseObject, error)
 
+	// (GET /generations/{generationId}/qc)
+	GetGenerationQc(ctx context.Context, request GetGenerationQcRequestObject) (GetGenerationQcResponseObject, error)
+
+	// (POST /generations/{generationId}/qc/approve)
+	ApproveGenerationQc(ctx context.Context, request ApproveGenerationQcRequestObject) (ApproveGenerationQcResponseObject, error)
+
+	// (POST /generations/{generationId}/qc/inspect)
+	InspectGenerationQc(ctx context.Context, request InspectGenerationQcRequestObject) (InspectGenerationQcResponseObject, error)
+
+	// (POST /generations/{generationId}/qc/reject)
+	RejectGenerationQc(ctx context.Context, request RejectGenerationQcRequestObject) (RejectGenerationQcResponseObject, error)
+
 	// (POST /generations/{generationId}/reject)
 	RejectGeneration(ctx context.Context, request RejectGenerationRequestObject) (RejectGenerationResponseObject, error)
 
@@ -58869,6 +59532,138 @@ func (sh *strictHandler) GetGenerationOutput(w http.ResponseWriter, r *http.Requ
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetGenerationOutputResponseObject); ok {
 		if err := validResponse.VisitGetGenerationOutputResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetGenerationQc operation middleware
+func (sh *strictHandler) GetGenerationQc(w http.ResponseWriter, r *http.Request, generationId GenerationId, params GetGenerationQcParams) {
+	var request GetGenerationQcRequestObject
+
+	request.GenerationId = generationId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetGenerationQc(ctx, request.(GetGenerationQcRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetGenerationQc")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetGenerationQcResponseObject); ok {
+		if err := validResponse.VisitGetGenerationQcResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ApproveGenerationQc operation middleware
+func (sh *strictHandler) ApproveGenerationQc(w http.ResponseWriter, r *http.Request, generationId GenerationId, params ApproveGenerationQcParams) {
+	var request ApproveGenerationQcRequestObject
+
+	request.GenerationId = generationId
+	request.Params = params
+
+	var body ApproveGenerationQcJSONRequestBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ApproveGenerationQc(ctx, request.(ApproveGenerationQcRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ApproveGenerationQc")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ApproveGenerationQcResponseObject); ok {
+		if err := validResponse.VisitApproveGenerationQcResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// InspectGenerationQc operation middleware
+func (sh *strictHandler) InspectGenerationQc(w http.ResponseWriter, r *http.Request, generationId GenerationId, params InspectGenerationQcParams) {
+	var request InspectGenerationQcRequestObject
+
+	request.GenerationId = generationId
+	request.Params = params
+
+	var body InspectGenerationQcJSONRequestBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		if !errors.Is(err, io.EOF) {
+			sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+			return
+		}
+	} else {
+		request.Body = &body
+	}
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.InspectGenerationQc(ctx, request.(InspectGenerationQcRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "InspectGenerationQc")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(InspectGenerationQcResponseObject); ok {
+		if err := validResponse.VisitInspectGenerationQcResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RejectGenerationQc operation middleware
+func (sh *strictHandler) RejectGenerationQc(w http.ResponseWriter, r *http.Request, generationId GenerationId, params RejectGenerationQcParams) {
+	var request RejectGenerationQcRequestObject
+
+	request.GenerationId = generationId
+	request.Params = params
+
+	var body RejectGenerationQcJSONRequestBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.RejectGenerationQc(ctx, request.(RejectGenerationQcRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RejectGenerationQc")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RejectGenerationQcResponseObject); ok {
+		if err := validResponse.VisitRejectGenerationQcResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

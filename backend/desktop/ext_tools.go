@@ -109,6 +109,16 @@ func extToolTable() []extTool {
 				}
 				return g.forward(r, http.MethodGet, "/projects/"+id, nil)
 			}},
+		{Name: "validate_canvas", Risk: "low",
+			Description: "对画布做确定性工作流校验（缺口 B）：检查评审会连线、首尾帧输入、时长匹配与多镜头入时间线。",
+			Params:      obj(map[string]any{"projectId": pid}, "projectId"),
+			run: func(g *extGateway, r *http.Request, a json.RawMessage) (any, error) {
+				id, err := extProjectID(a)
+				if err != nil {
+					return nil, err
+				}
+				return g.forward(r, http.MethodGet, "/projects/"+id+"/validate-canvas", nil)
+			}},
 		{Name: "canvas_apply", Risk: "medium", Mutating: true,
 			Description: "按操作修改画布：add_node / update_node / move_node / add_edge / add_frame / set_frame_members。" +
 				"新节点 id 由服务端分配并在结果里返回；同批后续操作可用 ref:xxx 引用本批新建的节点。" +
@@ -155,6 +165,35 @@ func extToolTable() []extTool {
 					return nil, httpx.Errf(errcode.InvalidArgument, "generationId 必须是数字字符串")
 				}
 				return g.forward(r, http.MethodGet, "/generations/"+in.GenerationID, nil)
+			}},
+		{Name: "qc_inspect", Risk: "high", Mutating: true,
+			Description: "对已出片视频运行产后质检（抽帧联系表 + 物理机检 + 视觉打分），并在多候选中标出最佳推荐。视觉打分可能调用付费模型；它不是视频生成本身，但仍要按会产生模型费用对待。",
+			Params: obj(map[string]any{
+				"generationId": str("xtv_generate 返回的 id"),
+				"visionModel":  str("可选：指定视觉评分模型 code"),
+			}, "generationId"),
+			run: func(g *extGateway, r *http.Request, a json.RawMessage) (any, error) {
+				var in struct {
+					GenerationID string `json:"generationId"`
+					VisionModel  string `json:"visionModel"`
+				}
+				if err := json.Unmarshal(a, &in); err != nil || !isDigits(in.GenerationID) {
+					return nil, httpx.Errf(errcode.InvalidArgument, "generationId 必须是数字字符串")
+				}
+				body, _ := json.Marshal(map[string]string{"visionModel": in.VisionModel})
+				return g.forward(r, http.MethodPost, "/generations/"+in.GenerationID+"/qc/inspect", body)
+			}},
+		{Name: "qc_detail", Risk: "low",
+			Description: "查看某次出片的质检结果、视觉评分、推荐候选与人工审片状态。",
+			Params:      obj(map[string]any{"generationId": str("xtv_generate 返回的 id")}, "generationId"),
+			run: func(g *extGateway, r *http.Request, a json.RawMessage) (any, error) {
+				var in struct {
+					GenerationID string `json:"generationId"`
+				}
+				if err := json.Unmarshal(a, &in); err != nil || !isDigits(in.GenerationID) {
+					return nil, httpx.Errf(errcode.InvalidArgument, "generationId 必须是数字字符串")
+				}
+				return g.forward(r, http.MethodGet, "/generations/"+in.GenerationID+"/qc", nil)
 			}},
 		extAPITool(), // 脚本 / 分组 / 时间线 / 智能剪辑 / 导演台：白名单转发（ext_tools_api.go）
 	}

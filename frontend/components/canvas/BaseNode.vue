@@ -85,6 +85,8 @@ const GateNodeOverlay = defineAsyncComponent(() => import("../taihang/GateNodeOv
 /** 【太行二开】评审会节点的角标与失败原因：只有评审会节点才渲染，同样按需加载（画布页首屏包体有上限）。 */
 const CouncilNodeChip = defineAsyncComponent(() => import("../taihang/CouncilNodeChip.vue"));
 const CouncilFailedReason = defineAsyncComponent(() => import("../taihang/CouncilFailedReason.vue"));
+/** 【太行二开】已出片视频节点的产后质检角标（缺口 A，按需加载不进画布首屏包）。 */
+const QcNodeChip = defineAsyncComponent(() => import("../taihang/QcNodeChip.vue"));
 const SmartcutSourceBadge = defineAsyncComponent(() => import("./SmartcutSourceBadge.vue"));
 /**
  * 图片工具条的四个编辑器（docs/agent/imagetools IMGD-21，IMG-N-06）：**只能异步引入** —— 画布页首屏包体只剩约 5 KB 余量，
@@ -120,6 +122,25 @@ const icon = computed(() => icons[props.data.nodeType as keyof typeof icons] ?? 
 const generation = computed(() => props.data.generation);
 /** 【太行二开】评审会节点（文本节点 + 评审会模型）：节点上出评审角标，失败时写出评审记录里的真实原因。 */
 const councilNode = computed(() => props.data.nodeType === "text" && councilIsCouncilModel(props.data.params.model));
+
+/** 【太行二开】未出图但已写入参数/提示词的节点：显示紧凑摘要卡，替代空白的「尝试：…」占位。 */
+const paramSummary = computed(() => {
+  const p = props.data.params;
+  if (!p) return null;
+  const prompt = String(p.prompt ?? p.text ?? "").trim();
+  const chips: string[] = [];
+  const model = String(p.model ?? p.modelCode ?? "").trim();
+  if (model) chips.push(councilNode.value ? "评审会" : model);
+  const dur = Number(p.duration ?? 0);
+  if (dur > 0) chips.push(`${dur}s`);
+  const ratio = String(p.aspectRatio ?? p.ratio ?? "").trim();
+  if (ratio) chips.push(ratio);
+  const mode = String(p.mode ?? "").trim();
+  if (mode === "first_frame") chips.push("首帧");
+  else if (mode === "first_last_frame") chips.push("首尾帧");
+  if (!prompt && !chips.length) return null;
+  return { prompt, chips };
+});
 
 /**
  * 手写文本节点（「尝试：自己编写内容」，2026-10-30 用户反馈）：卡片本身就是输入框，内容存 `params.text`。
@@ -785,6 +806,13 @@ const suggestionIcons: Record<string, Component> = {
         <ImageUpscale :size="42" stroke-width="1.4" />
         <p>配置参数生成高清图像</p>
       </div>
+      <div v-else-if="paramSummary" class="node-param-summary" :class="{ 'is-busy': generationActive }">
+        <div v-if="paramSummary.chips.length" class="node-param-chips">
+          <span v-for="chip in paramSummary.chips" :key="chip">{{ chip }}</span>
+        </div>
+        <p v-if="paramSummary.prompt" class="node-param-prompt">{{ paramSummary.prompt }}</p>
+        <p v-else class="node-param-hint">已配置规格，等待运行</p>
+      </div>
       <div v-else class="node-preview-empty" :class="{ 'is-busy': generationActive }">
         <component :is="data.nodeType === 'video' ? Play : icon" :size="42" stroke-width="1.4" />
         <div><span>尝试：</span><button v-for="item in suggestions[data.nodeType] ?? []" :key="item" type="button" class="nodrag" @mousedown.stop @click.stop="runSuggestion(item)"><component :is="suggestionIcons[item] ?? Sparkles" :size="16" />{{ item }}</button></div>
@@ -801,6 +829,7 @@ const suggestionIcons: Record<string, Component> = {
       <div v-else-if="generationActive && generation" class="node-status-overlay"><span class="status-ring" /><strong>{{ progressLabel.head }}</strong><small v-if="progressLabel.detail" aria-hidden="true">{{ progressLabel.detail }}</small><button v-if="generation.id" type="button" title="取消生成" @click.stop="generationStore.cancel(id, generation.id)"><Square :size="13" />取消</button></div>
       <component :is="GateNodeOverlay" v-if="generation?.status === 'awaiting_approval'" :generation-id="generation.id" />
       <component :is="CouncilNodeChip" v-if="councilNode && generation?.id" :generation-id="generation.id" :status="generation.status" />
+      <component :is="QcNodeChip" v-if="data.nodeType === 'video' && generation?.status === 'success' && generation.id" :generation-id="generation.id" />
       <div v-if="generation?.status === 'failed'" class="node-status-overlay failed"><strong>{{ generation.errorCode === 'cancelled' ? '已取消' : '生成失败' }}</strong><small>{{ generation.error }}</small><component :is="CouncilFailedReason" v-if="councilNode && generation.id" :generation-id="generation.id" /><button v-if="generation.id" type="button" title="重试生成" @click.stop="generationStore.retry(id, generation.id)"><RefreshCw :size="13" />重试</button></div>
       <DirectorSourceBadge
         v-if="publishedNode"

@@ -57,6 +57,8 @@ import (
 	"github.com/li904338203/xtv/backend/internal/projectpkg"
 	providerrepo "github.com/li904338203/xtv/backend/internal/provider/repo"
 	providertransport "github.com/li904338203/xtv/backend/internal/provider/transport"
+	qcrepo "github.com/li904338203/xtv/backend/internal/qc/repo"
+	qchttp "github.com/li904338203/xtv/backend/internal/qc/transport"
 	scriptapp "github.com/li904338203/xtv/backend/internal/script/app"
 	scripthttp "github.com/li904338203/xtv/backend/internal/script/transport"
 	smartcuthttp "github.com/li904338203/xtv/backend/internal/smartcut/transport"
@@ -168,6 +170,9 @@ func assemble(ctx context.Context, cfg config.Config, deps *bootstrap.Deps, iden
 	councilSvc := newCouncil(pool, core.TextProvider, catalogSvc, core.GenRepo, st, cfg.Dev.AllowPrivateNetwork, gen.Next, logger)
 	gateSvc.SetLinter(councilSvc.GateLinter())
 	gateSvc.SetCouncil(councilSvc.GateCouncil())
+	qcSvc := newQC(pool, core.GenRepo, mediaSvc, core.TextProvider, catalogSvc, st, gen.Next, logger)
+	// 联系表的删除保护同样是计算式的：还在被质检记录指着的图，删不掉也收不走。
+	mediaSvc.AddReferenceChecker(mediaRefChecker{"qc_sheet", qcrepo.New(pool).MediaReferences})
 
 	// ---- 时间线（含渲染受理）与智能剪辑
 	tlSvc := wiring.NewTimelineService(wiring.TimelineInput{
@@ -322,6 +327,8 @@ func assemble(ctx context.Context, cfg config.Config, deps *bootstrap.Deps, iden
 		genHandler.Mount(r, identity.RequireUser, wsGuard, userID)
 		gatehttp.NewHandler(gateSvc).Mount(r, identity.RequireUser, wsGuard, userID)
 		councilhttp.NewHandler(councilSvc).Mount(r, identity.RequireUser, wsGuard)
+		qchttp.NewHandler(qcSvc, userID).Mount(r, identity.RequireUser, wsGuard)
+		mountCanvasValidate(r, core.Canvas, identity.RequireUser, wsGuard)
 		r.Group(func(r chi.Router) {
 			r.Use(identity.RequireUser, wsCtx)
 			extGW.mount(r)

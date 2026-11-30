@@ -45,6 +45,8 @@ tags:
     description: 【太行二开】付费闸门：视频等花钱的生成先等人批准，再提交上游（待批准、详情、批准、驳回、账本、策略）
   - name: council
     description: 【太行二开】评审会：选「评审会」模型的文本任务由编剧 / 导演等评审轮流把关、修改员改稿，开完给定稿与结论（评审记录）
+  - name: qc
+    description: 【太行二开】出片后质检：3×2 抽帧联系表、物理机检、视觉评分、候选推荐与人工通过 / 退回
   - name: media
     description: 上传与受保护媒体
   - name: workflow
@@ -4546,6 +4548,100 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CouncilRun' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /generations/{generationId}/qc:
+    parameters:
+      - $ref: '#/components/parameters/GenerationId'
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      tags: [qc]
+      operationId: getGenerationQc
+      description: |
+        读取一个已成功出片视频任务的产后质检记录：每个候选输出一条，含 3×2 抽帧联系表、
+        物理机检、视觉评分、推荐候选与人工裁决。尚未运行质检时返回空 `records`。
+      responses:
+        '200':
+          description: 质检报告
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QcReport' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /generations/{generationId}/qc/inspect:
+    parameters:
+      - $ref: '#/components/parameters/GenerationId'
+      - $ref: '#/components/parameters/WorkspaceId'
+    post:
+      tags: [qc]
+      operationId: inspectGenerationQc
+      description: |
+        对一个已成功出片的视频任务执行产后质检：复制视频到临时文件、用随包 ffprobe / ffmpeg 抽 3×2 联系表，
+        做时长 / 画幅 / 黑帧等确定性机检；配置或指定视觉模型时，把联系表交给视觉模型评分并选出推荐候选。
+
+        ⚠️ 这可能调用付费视觉模型，因此需要 `generate` 权限；重复执行会覆盖机器与视觉结果，
+        但保留已有的人工裁决与备注。
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/QcInspectRequest' }
+      responses:
+        '200':
+          description: 本次质检报告
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QcReport' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /generations/{generationId}/qc/approve:
+    parameters:
+      - $ref: '#/components/parameters/GenerationId'
+      - $ref: '#/components/parameters/WorkspaceId'
+    post:
+      tags: [qc]
+      operationId: approveGenerationQc
+      description: |
+        人工通过某个候选输出，表示选定它进入后续时间线 / 交付。必须先运行过质检。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/QcDecisionRequest' }
+      responses:
+        '200':
+          description: 已记录人工通过
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QcDecisionResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /generations/{generationId}/qc/reject:
+    parameters:
+      - $ref: '#/components/parameters/GenerationId'
+      - $ref: '#/components/parameters/WorkspaceId'
+    post:
+      tags: [qc]
+      operationId: rejectGenerationQc
+      description: |
+        人工退回某个候选输出。`note` 必填：退回原因会进入 `retryPromptHint`，
+        供 Agent 或用户回填到下一轮提示词。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/QcDecisionRequest' }
+      responses:
+        '200':
+          description: 已记录退回，并给出修改建议
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QcDecisionResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /generations/{generationId}/outputs/{index}:
@@ -11649,6 +11745,84 @@ components:
         startedAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
         finishedAt: { type: string, format: date-time }
+
+    QcMachineIssue:
+      type: object
+      description: 一条物理机检命中的问题。
+      required: [code, message]
+      properties:
+        code: { type: string, description: '稳定机器码，如 duration_mismatch / black_frame' }
+        message: { type: string, description: 给用户看的原因 }
+
+    QcRecord:
+      type: object
+      description: 单条候选视频产物的质检与人审记录。
+      required: [id, generationId, outputIndex, mediaId, sheetMediaId, probeDurationMs, probeWidth, probeHeight,
+                 machineOk, machineIssues, visionScore, visionVerdict, visionSummary, visionIssues,
+                 recommended, humanDecision, humanNote, createdAt, updatedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        generationId: { $ref: '#/components/schemas/Id' }
+        outputIndex: { type: integer, minimum: 0, description: 生成任务 outputs 里的候选序号，从 0 起 }
+        mediaId: { $ref: '#/components/schemas/Id' }
+        sheetMediaId:
+          $ref: '#/components/schemas/Id'
+          # 3×2 抽帧联系表存成媒体对象（purpose='qc_sheet'）：图像走受保护的 GET /media/{id}，
+          # 质检接口只回元数据，列表不会被 base64 撑大；0 表示抽帧或入库失败没有图。
+        probeDurationMs: { type: integer, minimum: 0 }
+        probeWidth: { type: integer, minimum: 0 }
+        probeHeight: { type: integer, minimum: 0 }
+        machineOk: { type: boolean }
+        machineIssues: { type: array, items: { $ref: '#/components/schemas/QcMachineIssue' } }
+        visionScore: { type: integer, minimum: 0, maximum: 10, description: 视觉模型评分；0 表示未评分或模型未返回有效分 }
+        visionVerdict: { type: string, enum: [pass, warn, fail, skipped] }
+        visionSummary: { type: string }
+        visionIssues: { type: array, items: { type: string } }
+        recommended: { type: boolean, description: 是否为服务端按机检与视觉评分选出的推荐候选 }
+        humanDecision: { type: string, enum: [pending, approved, rejected] }
+        humanNote: { type: string }
+        decidedBy: { $ref: '#/components/schemas/Id' }
+        decidedAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    QcReport:
+      type: object
+      description: 一个生成任务的全部候选质检结果。
+      required: [generationId, recommendedIndex, records]
+      properties:
+        generationId: { $ref: '#/components/schemas/Id' }
+        recommendedIndex:
+          type: integer
+          minimum: -1
+          description: 推荐候选的 outputIndex；没有推荐（尚未质检或全部不可用）为 -1
+        records: { type: array, items: { $ref: '#/components/schemas/QcRecord' } }
+
+    QcInspectRequest:
+      type: object
+      properties:
+        visionModel:
+          type: string
+          description: 视觉模型编码；空串依次使用设置 `qc.vision_model`、第一个可用视觉 / 文本模型
+
+    QcDecisionRequest:
+      type: object
+      required: [outputIndex]
+      properties:
+        outputIndex: { type: integer, minimum: 0 }
+        note:
+          type: string
+          maxLength: 2000
+          description: 通过备注或退回原因；退回时服务端要求非空
+
+    QcDecisionResult:
+      type: object
+      required: [record]
+      properties:
+        record: { $ref: '#/components/schemas/QcRecord' }
+        retryPromptHint:
+          type: string
+          description: 退回时生成的可回填修改建议；通过时缺省
 
     GateSpec:
       type: object

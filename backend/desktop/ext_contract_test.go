@@ -9,6 +9,7 @@ func init() {
 		"POST /ext/tools/{}",
 		"GET /ext/skills",
 		"GET /ext/skills/{}/SKILL.md",
+		"GET /projects/{}/validate-canvas",
 	} {
 		notInContract[route] = why
 	}

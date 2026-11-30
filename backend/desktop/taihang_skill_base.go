@@ -12,7 +12,7 @@ package desktop
 // （测试只守「清单与已知表一致」，抓不到上游改名）。
 
 const baseSkillCode = "taihang_base"
-const baseSkillVersion = 5
+const baseSkillVersion = 6
 
 const baseSkillBody = `# 太行创作规则
 
@@ -51,11 +51,12 @@ const baseSkillBody = `# 太行创作规则
 - 需要「文本模型」的工具（script_storyboard、script_compose、smartcut_plan 等）modelCode 填 {{reasoningModel}}，不要填视频模型。视频模型码看系统提示词里的「当前视频模型」。
 - 视频提交用 generate 时一镜一次，prompt 逐字用已定稿的提示词。
 
-## 四、画布要搭成看得见的工作流
+## 四、标准工作流路线（画布必须连成看得见的有向图）
+- 统一主链路：**规划文档/角色卡 → 每镜独立评审会文本节点（model 填 taihang_council）→ 每镜视频节点（连入评审文本 + 首帧/参考图）→ smartcut 成片时间线（多镜头必连）**。不同模型不得绕开评审会节点或省掉连线。
 - 连线有执行语义，只连允许的：文本 → 视频、图片 → 视频、视频 → 智能剪辑。没有「脚本 → 视频」「文档 → 任何节点」，写了会被拒；不要为了好看乱连。
-- 多镜头：每一镜的视频节点建好后，用 smartcut_create 建一个「成片时间线」，按镜头顺序把各视频节点连进去（顺序即 order）；视频还没出片也可以先连，等用户批准、出片后再装配与导出。
-- 最后用 canvas_apply 加画框，把规划文档、脚本、各镜头与时间线框在一起。
-- 经脚本 / 视频组出片时，每镜提示词来自 script_compose，不再逐镜开评审会；批准卡上的机检就是把关。
+- 多镜头：每一镜的视频节点建好后，立刻用 smartcut_create 建一个「成片时间线」，按镜头顺序把各视频节点连进去（顺序即 order）；视频还没出片也可以先连，等用户批准、出片后再装配与导出。
+- 建图完成后、调用 generate 提交前，**必须先调 validate_canvas** 自检：有任何 error（缺评审节点、缺首帧、时长超限或不一致、多镜头未连时间线）立即用 canvas_apply 补齐后再提交。
+- 最后用 canvas_apply 加画框，把规划文档、评审节点、各视频镜头与时间线框在一起。
 
 ## 五、提交与收尾
 - 同一镜头只提交一次。提交后状态是「等待批准」就是成功：告诉用户在待批准里核对，然后停下，不要轮询，不要换个说法重提。
