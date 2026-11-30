@@ -299,7 +299,7 @@ func TestToolSpecs_营销工具只在营销会话下发(t *testing.T) {
 		// 3D 导演台（DRT-29）：通用工具，只在执行态。
 		"director_create", "director_build",
 		// 智能剪辑（SCT-41）：通用工具；建与剪只在执行态。
-		"smartcut_create", "smartcut_get", "smartcut_plan"}
+		"smartcut_create", "smartcut_get", "smartcut_plan", "validate_canvas"}
 	for _, sc := range []Scene{SceneGeneral, ""} {
 		if got := AllowedToolsIn(sc, StatePlanning, nil); !reflect.DeepEqual(got, generalPlan) {
 			t.Errorf("通用会话（%q）规划态工具变了：%v", sc, got)

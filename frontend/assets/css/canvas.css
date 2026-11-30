@@ -656,7 +656,7 @@
 .vue-flow__pane.dragging { cursor: grabbing; }
 .vue-flow__node { width: auto; border: 0; background: transparent; }
 .vue-flow__node.selected { z-index: 20 !important; box-shadow: none; }
-.vue-flow__edge-path { stroke: var(--cv-cyan-56a82); stroke-width: 1.7; }
+.vue-flow__edge-path { stroke: var(--cv-cyan-56a82); stroke-width: 2; }
 .vue-flow__edge.animated path { animation-duration: 1.2s; }
 .vue-flow__connection-path { stroke: var(--cv-cyan-76); stroke-width: 2; stroke-dasharray: 12 8; filter: drop-shadow(0 0 4px var(--cv-cyan-64a90)); animation: connection-flow 700ms linear infinite; }
 /* 双击连线出现的剪刀（深底白图标，与视频节点的播放键同一组 token，两种主题下都看得清） */
@@ -738,6 +738,7 @@
   box-shadow: 0 14px 30px var(--cv-shade-30);
 }
 .node-video .node-preview-frame { min-height: 220px; }
+.node-preview-frame:has(.node-param-summary) { min-height: 112px; }
 .aitv-node.selected .node-preview-frame { border-color: var(--cv-n94a80); box-shadow: 0 0 0 1px var(--cv-tint-18), 0 18px 36px var(--cv-shade-34); }
 .node-preview-frame.has-generated-image { background: var(--cv-n08); transition: height 160ms ease; }
 .node-image-output,
@@ -761,7 +762,13 @@
 .node-audio-output audio { width: 100%; height: 34px; }
 .node-preview-empty { min-height: inherit; display: grid; align-content: center; gap: 20px; padding: 24px 28px; color: var(--cv-n42); }
 /* 生成中：空卡片上的图标与「尝试」藏起来但仍占位（卡片高度不跳），不从半透明的状态层底下透出来（2026-11-01） */
-.node-preview-empty.is-busy { visibility: hidden; }
+.node-preview-empty.is-busy,
+.node-param-summary.is-busy { visibility: hidden; }
+.node-param-summary { min-height: 112px; display: grid; align-content: start; gap: 10px; padding: 14px 16px; color: var(--cv-n80); }
+.node-param-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.node-param-chips span { display: inline-flex; align-items: center; height: 21px; padding: 0 8px; border: 1px solid var(--canvas-line); border-radius: 5px; background: var(--cv-n20); color: var(--cv-n87); font-size: 11px; font-weight: 500; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.node-param-prompt { margin: 0; font-size: 12px; line-height: 1.55; color: var(--cv-n87); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.node-param-hint { margin: 0; font-size: 12px; color: var(--cv-n57); }
 .node-preview-empty > svg { margin: 0 auto; }
 /* 工具子节点未生成时的一句说明（高清：「配置参数生成高清图像」，IMG-F-50） */
 .node-preview-empty.node-tool-empty > p { margin: 0; color: var(--cv-n63); font-size: 12px; text-align: center; }

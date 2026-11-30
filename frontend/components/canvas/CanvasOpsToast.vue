@@ -69,9 +69,8 @@ onBeforeUnmount(() => clearTimeout(timer));
 <style scoped>
 .canvas-ops-toast {
   position: absolute;
+  top: 64px;
   right: 16px;
-  /* 底栏（dock 高 49，离底 17）之上：画布区窄时 dock 会往右让开、伸到这一侧（小地图 2026-11-01 起在左下角） */
-  bottom: 74px;
   z-index: 30;
   display: flex;
   align-items: center;

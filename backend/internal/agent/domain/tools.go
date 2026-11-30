@@ -46,6 +46,7 @@ const (
 	ToolSmartcutCreate ToolName = "smartcut_create"
 	ToolSmartcutGet    ToolName = "smartcut_get"
 	ToolSmartcutPlan   ToolName = "smartcut_plan"
+	ToolValidateCanvas ToolName = "validate_canvas"
 )
 
 // 营销场景工具（MKT-T-18）：**只在营销会话下发**（ToolSpec.Scenes），通用会话的工具列表逐字不变。
@@ -142,6 +143,7 @@ var toolSpecs = []ToolSpec{
 	{Name: ToolSmartcutCreate, CanvasWrite: true, Action: ActionEdit, States: execOnly},
 	{Name: ToolSmartcutGet, Action: ActionView, States: execOnly},
 	{Name: ToolSmartcutPlan, CanvasWrite: true, Action: ActionEdit, States: execOnly},
+	{Name: ToolValidateCanvas, Action: ActionView, States: execOnly},
 	// ---- 营销场景（MKT-T-18）：只读、免费，规划与执行都可用；只在营销会话下发。
 	{Name: ToolListMarketingOptions, Action: ActionView, States: planAndExec, Scenes: marketingOnly},
 	{Name: ToolViewMedia, Action: ActionView, States: planAndExec, Scenes: marketingOnly},

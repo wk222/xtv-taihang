@@ -52,9 +52,10 @@ export default defineNuxtPlugin((nuxtApp) => {
   style.textContent = [
     ".tt-embed .agent-panel, .tt-embed .agent-toggle { display: none !important; }",
     ".tt-embed .canvas-app { min-width: 0; display: grid; grid-template-columns: 0 minmax(0, 1fr) 0 !important; }",
-    ".tt-embed .canvas-topbar { display: flex; right: 0; }",
+    ".tt-embed .canvas-topbar, .tt-embed .sidebar-open, .tt-embed .gate-badge { display: none !important; }",
     ".tt-embed .canvas-stage { display: block; }",
-    ".tt-embed .canvas-sidebar, .tt-embed .canvas-mobile-block { display: none !important; }"
+    ".tt-embed .canvas-sidebar, .tt-embed .canvas-mobile-block { display: none !important; }",
+    ".tt-embed .canvas-ops-toast { top: 14px; bottom: auto; }"
   ].join("\n");
   document.head.appendChild(style);
   // ⚠️ 动态加载：直接用自动导入的 useAgentStore 会把整个 agent store 拖进首屏包（实测 +5.8 KB gzip），

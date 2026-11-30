@@ -445,6 +445,9 @@ func (b *background) startAgent(ctx context.Context, p providers, genRepo *genre
 	if err := toolReg.Register(wiring.NewAgentViewMediaTool(agentrepo.New(pool), images)); err != nil {
 		return err
 	}
+	if err := toolReg.Register(agenttools.ValidateCanvas{Canvas: wiring.AgentCanvas{Svc: core.Canvas}}); err != nil {
+		return err
+	}
 	runner := wiring.NewAgentRunner(wiring.AgentRunnerInput{
 		AgentRepo: agentrepo.New(pool), Chat: p.http, Catalog: b.catalog,
 		Billing: b.billing, BillingSvc: billingapp.New(b.billing), Collab: collabrepo.New(pool),

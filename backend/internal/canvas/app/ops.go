@@ -72,7 +72,8 @@ func (s *Service) ApplyOps(ctx context.Context, in ApplyOpsInput) (ApplyOpsResul
 
 	entry, replayed, err := s.repo.ApplyOpsTx(ctx, in.WorkspaceID, in.ProjectID, in.BatchID,
 		func(canvas json.RawMessage, _ int) (repo.OpWrite, error) {
-			a, err := domain.Apply(canvas, in.Ops, in.Actor, s.newNodeID)
+			placed := domain.AutoPlaceBatch(canvas, in.Ops)
+			a, err := domain.Apply(canvas, placed, in.Actor, s.newNodeID)
 			if err != nil {
 				return repo.OpWrite{}, err
 			}
