@@ -26,7 +26,7 @@
 
 | 类别 | 数量 | 说明 |
 |---|---|---|
-| 手写的上游源文件补丁 | 25 | 预算 ≤ 25：M1 用掉 19（后端），M2 用掉 5（前端，见 §3.6），**M3 用掉 0，M2b 用掉 0，AgentGo 发言适配器用掉 0，M4（前后端）用掉 0，M5 用掉 1（设置页导航 `utils/settingsNav.ts`，见 §3.6），M6（工作台 + 外部智能体网关）用掉 0——只在已登记的 `desktop/assemble.go` 里加了 6 行，M7（批准口令 + `xtv_api`）用掉 0——同一文件再加 1 行**；桌面壳迁移单列（见下行） |
+| 手写的上游源文件补丁 | 25 | 预算 ≤ 25：M1 用掉 19（后端），M2 用掉 5（前端，见 §3.6），**M3 用掉 0，M2b 用掉 0，AgentGo 发言适配器用掉 0，M4（前后端）用掉 0，M5 用掉 1（设置页导航 `utils/settingsNav.ts`，见 §3.6），M6（工作台 + 外部智能体网关）用掉 0——只在已登记的 `desktop/assemble.go` 里加了 6 行，M7（批准口令 + `xtv_api`）用掉 0——同一文件再加 1 行，内置智能体默认技能再加 1 行（`r.Use(defaultSkillMiddleware)`）**；桌面壳迁移单列（见下行） |
 | 桌面壳迁移（Wails v2 → v3.1.0，**M5，用户明确要求**） | 5 | 单列、不计入上面的预算：`main.go`、`app/save.go`、`go.mod`、`go.sum`、`Makefile`；细节与回退办法见 §3.7 |
 | 上游测试文件补丁 | 4 | 不计入预算：`execute_test.go`、`migrate_integration_test.go`、`content/domain/task_test.go`、**M5**：`desktop/builtin_content_test.go`（「通用技能都有封面」的查询排除 `taihang_` 前缀的太行技能） |
 | 生成产物 | 4 | `api_gen.go`、`errcode_gen.go`、`api.ts`、`errors.ts` |
@@ -87,6 +87,9 @@
 | `backend/desktop/approve_guard.go`（+ `approve_guard_test.go`） | **M7 批准口令**：环境变量 `XTV_APPROVE_SECRET` 非空时，`POST /generations/{id}/approve|reject`、`/gate/` 下写操作、`PUT /settings` 必须带请求头 `X-Xtv-Approve-Secret`（常量时间比较，403）；读操作与发起生成不受影响；未设口令 = 空操作（桌面版、测试不变）。口令只由启动无窗口后端的人设置，不进清单 / 技能 / 工具参数；网关转发只带 `Authorization` 与 `X-Workspace-Id` 两个头，外部智能体塞不进去。⚠️ 防的是「拿不到口令的外部智能体」，防不住同机能读环境变量 / 直接改库的程序 |
 | `frontend/utils/approveSecret.ts`（+ `.test.ts`）、`frontend/plugins/20.approve-secret.client.ts`、`frontend/components/taihang/ApproveSecret.vue` | **M7**：浏览器端口令（localStorage）；插件包一层 `window.fetch`，只给上述几类写请求补头（规则与后端 `needsApproveSecret` 同一套，两边测试各钉一份）；设置 → 付费闸门页里填。桌面版没有口令，插件什么都不做 |
 | `backend/desktop/ext_tools_api.go`（+ `ext_tools_api_test.go`） | **M7 `xtv_api`**：受限的通用接口工具。**白名单转发**——方法 + 路径必须命中表里某一行（脚本 / 分镜 / 素材、分组、时间线 / 渲染、智能剪辑、导演台共 60 行），才交给整个路由；路径规整（不许查询串 / 编码 / `..` / `//` / 域名）；批准、闸门、设置、管理端、直接生成、项目与画布写入都不在表里（测试逐条钉住，端到端里还验证了「绕过尝试之后视频仍停在等待批准、上游 0 次提交」）。工具说明里的接口清单从同一张表生成；清单里超时给 300 秒（智能剪辑规划 / 翻译要同步调模型） |
+| `backend/desktop/taihang_skill_base.go`、`default_skill.go`（+ `taihang_skill_test.go`） | **内置智能体默认技能**：`taihang_base`（太行创作规则）启动时幂等写入并启用（`taihang_skill.go` 加了版本标记 `<!-- taihang-skill vN -->`，旧版自动升级，用户改过（无标记）的不碰）。内容：可用技能码与附属文档的确切名字（真跑时模型连猜 12 次不存在的名字）、提示词四条机检硬规则、参数写法（数字别传字符串、时长选项 id 写纯数字、文本模型用 `{{reasoningModel}}`）、画布连线规则、长片走脚本线。`defaultSkillMiddleware`：建会话（`POST /agent/sessions`）没带 `skillCode` 且场景为空 / general 时补上 `taihang_base`，其余请求原样放行。⚠️ 技能表里的上游技能码 / 文档名写死，合并上游后要人工核对（测试只查静态表） |
+| `backend/internal/provider/protocol/video_muse.go`（+ `_test.go`）、`backend/internal/catalog/domain/protocol_muse.go` | **`muse_video` 协议**：行为同 `openai_video`，只把单条视频上限压到 10 秒（muse 本来就只能 10 秒）。作用：平台报价时 30 秒一条会失败，内置智能体才会去规划「分镜 → 视频组 → 渲染」的脚本线，而不是一条 30 秒了事。**muse 模型的协议要选 `muse_video`**（`real_up.ps1` / `agent_up.ps1` 已改；已有数据库里的 muse 模型要手工改一次）。都是新文件，不占上游补丁名额 |
+| `taihang/scripts/agent_up.ps1`、`agent_run.mjs` | 内置智能体真模型真跑：`agent_up` 起环境（secretary 的 qwen3.7-max / deepseek-v4-flash + muse 视频模型，muse 桥不启动所以什么都提交不出去）；`agent_run` 驱动会话、自动答卡（`--prefer` 指定倾向）、停在待批准处，从不批准付费视频 |
 | `taihang/scripts/agentgo_link.ps1` | **M6**：把 xtv 吐出的 `tools.json` 与技能搬进 AgentGo 数据目录（只替换 `xtv_` 开头的条目、写前备份、原子写）；不含任何工具定义，xtv 改了重跑即可 |
 | `taihang/scripts/bundle_size.mjs` | **M5**：首屏包体积对比（基线 vs 当前的 Nuxt 静态产物，按静态依赖闭包算 gzip；`rel="prefetch"` 不算首屏） |
 | `taihang/scripts/gen.ps1` | Windows 上替代 `make gen` 的契约生成脚本 |

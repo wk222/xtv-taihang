@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   起一套「真跑」环境：真实的评审会文本模型（云电脑秘书 secretary-api）+ 真实的视频通道（muse2api，经 musebridge 转成 openai_video 协议）
   + 无窗口后端 + 种子项目与画布（+ 可选 Nuxt）。与 smoke_gate_up.ps1 的区别：这里没有任何假上游。
@@ -127,7 +127,7 @@ Write-Step '写种子：muse 视频通道（一个账号一次只出一条，并
 Provider 'muse' 'Muse（免费，经 musebridge）' "http://127.0.0.1:$BridgePort" 'local-bridge' 1 120000
 Model @{
   code = 'muse_video'; name = 'Muse 视频（免费，单条最长 10 秒）'; providerCode = 'muse'; domain = 'video'; upstreamModelCode = 'muse-video'
-  apiProtocol = 'openai_video'; submitPath = '/v1/videos'; queryPath = '/v1/videos/{taskId}'; estSeconds = 120; sort = 1; maxDurationSec = 10
+  apiProtocol = 'muse_video'; submitPath = '/v1/videos'; queryPath = '/v1/videos/{taskId}'; estSeconds = 120; sort = 1; maxDurationSec = 10
 }
 
 Write-Step "写种子：评审会发言模型（云电脑秘书 $TextModel）"

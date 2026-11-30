@@ -95,11 +95,16 @@ Model @{
   code = 'agent_qwen'; name = '智能体（千问）'; providerCode = 'secretary'; domain = 'text'; upstreamModelCode = $TextModel
   apiProtocol = 'openai_chat'; submitPath = '/chat/completions'; estSeconds = 30; sort = 1; agentCapable = $true
 }
+Write-Step '写种子：DeepSeek V4 Flash（同一个秘书通道，对比用；会话里用 prefs.reasoning.model 选）'
+Model @{
+  code = 'agent_deepseek'; name = '智能体（DeepSeek V4 Flash）'; providerCode = 'secretary'; domain = 'text'; upstreamModelCode = 'deepseek-v4-flash'
+  apiProtocol = 'openai_chat'; submitPath = '/chat/completions'; estSeconds = 30; sort = 3; agentCapable = $true
+}
 Write-Step '写种子：muse 视频模型（只登记；没起桥，闸门拦着不会提交）'
 Provider 'muse' 'Muse（仅登记）' 'http://127.0.0.1:18611' 'local-bridge' 1 120000
 Model @{
   code = 'muse_video'; name = 'Muse 视频（免费，单条最长 10 秒）'; providerCode = 'muse'; domain = 'video'; upstreamModelCode = 'muse-video'
-  apiProtocol = 'openai_video'; submitPath = '/v1/videos'; queryPath = '/v1/videos/{taskId}'; estSeconds = 120; sort = 2; maxDurationSec = 10
+  apiProtocol = 'muse_video'; submitPath = '/v1/videos'; queryPath = '/v1/videos/{taskId}'; estSeconds = 120; sort = 2; maxDurationSec = 10
 }
 $null = Api PUT '/api/v1/settings' @{ 'provider.allow_private_network' = $true }
 

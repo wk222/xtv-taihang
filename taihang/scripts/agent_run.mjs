@@ -8,7 +8,7 @@ const ROOT = process.env.AGENT_ROOT || "F:\\xtv_fast\\agent";
 const info = JSON.parse(fs.readFileSync(path.join(ROOT, "agent.json"), "utf8"));
 const args = process.argv.slice(2);
 const flag = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
-const flagVals = ["--answer", "--timeout", "--skill", "--project", "--session"].map(flag);
+const flagVals = ["--answer", "--timeout", "--skill", "--project", "--session", "--model", "--prefer"].map(flag);
 const text = args.find(a => !a.startsWith("--") && !flagVals.includes(a));
 const projectId = flag("--project") || info.projectId;
 const timeoutMs = Number(flag("--timeout") || 300) * 1000;
@@ -36,11 +36,19 @@ async function canvasSummary() {
   for (const e of edges) console.log(`  → ${e.source} ⟶ ${e.target}`);
 }
 
+// --prefer "关键词,关键词"：选项标签含关键词的优先（按关键词顺序），否则选第一个
+const prefer = (flag("--prefer") || "").split(",").map(s => s.trim()).filter(Boolean);
+function pick(options = []) {
+  for (const k of prefer) { const o = options.find(o => (o.label ?? "").includes(k)); if (o) return o.id; }
+  return options[0]?.id;
+}
+
 async function main() {
   if (!text && !flag("--session")) throw new Error('用法：agent_run.mjs "<要求>" [--skill 码] [--project 号] [--session 号（续跑）] [--timeout 秒]');
   const created = flag("--session") ? { sessionId: flag("--session"), turnId: "-" } : must(await api("POST", "/agent/sessions", {
     projectId: projectId, title: "真跑", message: { text },
-    ...(flag("--skill") ? { skillCode: flag("--skill") } : {})
+    ...(flag("--skill") ? { skillCode: flag("--skill") } : {}),
+    ...(flag("--model") ? { prefs: { reasoning: { model: flag("--model") } } } : {})
   }, { "Idempotency-Key": `agent-run-${Date.now().toString(36)}` }), "建会话");
   const sid = created.sessionId;
   log(`会话 ${sid} 已建，轮 ${created.turnId}，开始等智能体（上限 ${timeoutMs / 1000} 秒）`);
@@ -57,9 +65,9 @@ async function main() {
       const card = s.pendingCards[0];
       let submission = null;
       if (card.kind === "questions") {
-        submission = { answers: (card.payload.questions ?? []).map(q => ({ questionId: q.id, selected: [q.options?.[0]?.id].filter(Boolean) })) };
+        submission = { answers: (card.payload.questions ?? []).map(q => ({ questionId: q.id, selected: [pick(q.options)].filter(Boolean) })) };
       } else if (card.kind === "choice") {
-        submission = { selected: [card.payload.options?.[0]?.id].filter(Boolean) };
+        submission = { selected: [pick(card.payload.options)].filter(Boolean) };
       } else if (card.kind === "plan_confirm" || card.kind === "budget") {
         submission = { decision: "approve" };
       }

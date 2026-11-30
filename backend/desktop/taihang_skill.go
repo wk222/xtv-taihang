@@ -4,10 +4,14 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"strings"
 
 	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
 	agentdomain "github.com/li904338203/xtv/backend/internal/agent/domain"
+	agentrepo "github.com/li904338203/xtv/backend/internal/agent/repo"
 )
+
+const gateSkillVersion = 2
 
 // 【太行二开】Agent 技能「视频出片（先评审、再批准）」（M5）。
 //
@@ -17,38 +21,94 @@ import (
 
 const gateSkillCode = "taihang_video_gate"
 
+// 太行技能的版本标记：写在正文末尾。启动时库里的正文带标记且版本比包里的旧 → 更新；
+// 没有标记（用户改过正文）或版本不旧 → 一律不碰。
+const skillMarkerPrefix = "<!-- taihang-skill v"
+
+func skillMarker(v int) string { return fmt.Sprintf("%s%d -->", skillMarkerPrefix, v) }
+
+// markerVersion 读出正文里的版本标记；没有标记返回 0。
+func markerVersion(body string) int {
+	i := strings.LastIndex(body, skillMarkerPrefix)
+	if i < 0 {
+		return 0
+	}
+	var v int
+	if _, err := fmt.Sscanf(body[i+len(skillMarkerPrefix):], "%d -->", &v); err != nil {
+		return 0
+	}
+	return v
+}
+
+type taihangSkill struct {
+	in      agentapp.SkillInput
+	version int
+}
+
+func taihangSkills() []taihangSkill {
+	return []taihangSkill{
+		{version: gateSkillVersion, in: agentapp.SkillInput{
+			Code: gateSkillCode, Name: "视频出片（先评审、再批准）", Category: "视频生成",
+			Description: "出一条视频的完整流程：先把提示词交给评审会改好，再建视频节点提交；提交后任务停在「等待批准」，" +
+				"由用户在界面里核对并批准才会真正提交上游、产生费用。适合需要把关质量与花费的片子。",
+			Tags: []string{"评审会", "批准", "视频", "把关"},
+			Body: gateSkillBody + "\n\n" + skillMarker(gateSkillVersion),
+			Steps: []agentdomain.SkillStep{
+				{No: 1, Name: "弄清需求", Checkpoint: true},
+				{No: 2, Name: "确认费用", Checkpoint: true},
+				{No: 3, Name: "评审提示词", Checkpoint: false},
+				{No: 4, Name: "提交视频", Checkpoint: false},
+				{No: 5, Name: "等用户批准", Checkpoint: false},
+			},
+			Sort: 42,
+		}},
+		{version: baseSkillVersion, in: agentapp.SkillInput{
+			Code: baseSkillCode, Name: "太行创作规则", Category: "画布与工作流",
+			Description: "所有会话默认带上：可用技能与附属文档清单、提示词机检硬规则、参数写法、画布连线与工作流搭法、提交与收尾。",
+			Tags:        []string{"太行", "规则", "工作流"},
+			Body:        baseSkillBody + "\n\n" + skillMarker(baseSkillVersion),
+			Sort:        5,
+		}},
+	}
+}
+
+// installGateSkill 幂等写入太行的 Agent 技能（名字沿用 M5，assemble.go 里的调用不用动）。
 func installGateSkill(ctx context.Context, admin *agentapp.SkillAdmin, operatorID int64, log *slog.Logger) error {
 	all, err := admin.List(ctx)
 	if err != nil {
 		return fmt.Errorf("读取技能列表失败：%w", err)
 	}
-	for _, s := range all {
-		if s.Code == gateSkillCode {
-			return nil
+	for _, def := range taihangSkills() {
+		var have *agentrepo.AdminSkill
+		for i := range all {
+			if all[i].Code == def.in.Code {
+				have = &all[i]
+				break
+			}
 		}
+		if have == nil {
+			saved, err := admin.Create(ctx, operatorID, def.in)
+			if err != nil {
+				return fmt.Errorf("写入技能 %s：%w", def.in.Code, err)
+			}
+			if _, err := admin.SetEnabled(ctx, operatorID, saved.ID, true); err != nil {
+				return fmt.Errorf("启用技能 %s：%w", def.in.Code, err)
+			}
+			log.Info("太行技能已写入", "skill", def.in.Code, "version", def.version)
+			continue
+		}
+		v := markerVersion(have.Body)
+		if v == 0 && def.in.Code == gateSkillCode && strings.HasPrefix(have.Body, "# 视频出片（先评审、再批准）") {
+			v = 1 // M5 写入的初版没有标记
+		}
+		if v == 0 || v >= def.version {
+			continue // 用户改过正文，或已是新版：不碰
+		}
+		if _, err := admin.Update(ctx, operatorID, have.ID, have.Version, def.in); err != nil {
+			return fmt.Errorf("更新技能 %s：%w", def.in.Code, err)
+		}
+		log.Info("太行技能已更新", "skill", def.in.Code, "version", def.version)
 	}
-	saved, err := admin.Create(ctx, operatorID, agentapp.SkillInput{
-		Code: gateSkillCode, Name: "视频出片（先评审、再批准）", Category: "视频生成",
-		Description: "出一条视频的完整流程：先把提示词交给评审会改好，再建视频节点提交；提交后任务停在「等待批准」，" +
-			"由用户在界面里核对并批准才会真正提交上游、产生费用。适合需要把关质量与花费的片子。",
-		Tags: []string{"评审会", "批准", "视频", "把关"},
-		Body: gateSkillBody,
-		Steps: []agentdomain.SkillStep{
-			{No: 1, Name: "弄清需求", Checkpoint: true},
-			{No: 2, Name: "确认费用", Checkpoint: true},
-			{No: 3, Name: "评审提示词", Checkpoint: false},
-			{No: 4, Name: "提交视频", Checkpoint: false},
-			{No: 5, Name: "等用户批准", Checkpoint: false},
-		},
-		Sort: 42,
-	})
-	if err != nil {
-		return fmt.Errorf("写入视频出片技能：%w", err)
-	}
-	if _, err := admin.SetEnabled(ctx, operatorID, saved.ID, true); err != nil {
-		return fmt.Errorf("启用视频出片技能：%w", err)
-	}
-	log.Info("视频出片技能已写入", "skill", gateSkillCode)
 	return nil
 }
 
@@ -72,6 +132,7 @@ const gateSkillBody = `# 视频出片（先评审、再批准）
 5. 等用户批准：generate 返回的状态是「等待批准」就是成功受理了（返回别的状态说明这个模型被设成了免批准，已经开始生成，按普通生成等结果即可）。告诉用户：任务已提交到待批准队列，在界面右上角的待批准徽标或视频节点上核对提示词、估价与评审结论后批准；批准前不会提交上游、不会花钱。然后结束本轮，不要轮询，不要重复提交同样的生成（会被拦下，提示已有一个在等批准）。
 
 ## 要求
+- 提示词硬规则（闸门机检，不满足会被判错、要用户放行）：开头 220 字内写「画面无字幕、无文字水印」，结尾 160 字内再写一次；不用引号包台词；不用肯定语气写「探头、扒着、悬空、悬浮」，写「四脚着地站在地面」；用了参考音频必须写「说话者嘴巴持续明显开合对口型」。
 - 提示词里不写台词原文、素材地址、费用；台词原文只放在需求里。评审会按这个约定检查，提示词里没有台词是正确的。
 - 同一条视频只提交一次。被告知「已有同样内容在等待批准」时，把那一条指给用户，不要改几个字再提交。
 - 用户驳回或批准过期后，才可以按新的理由重新提交。
