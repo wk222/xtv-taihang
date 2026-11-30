@@ -51,14 +51,14 @@
     },
     {
       "name": "mediabunny",
-      "version": "1.62.1",
+      "version": "1.66.5",
       "license": "MPL-2.0",
       "url": "https://github.com/Vanilagy/mediabunny",
       "note": "预演视频封装成 mp4（WebCodecs 编码，DRT-25）；MPL-2.0 只约束到文件级，只调用、不改源码"
     },
     {
       "name": "@mediapipe/tasks-vision",
-      "version": "1.1.1",
+      "version": "1.2.3",
       "license": "Apache-2.0",
       "url": "https://github.com/google-ai-edge/mediapipe",
       "note": "参考图转姿势（Pose Landmarker，跑在 Web Worker 里，DRT-23）；第一次点「识别」时才加载"
