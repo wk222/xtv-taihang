@@ -1130,6 +1130,53 @@ export function newNodePosition(index: number) {
   };
 }
 
+/**
+ * 新节点落位（行优先宽网格 + 碰撞扫描）：从左上开始横向排满一行再换行，
+ * 第一块不与任何现有节点重叠的格子胜出。
+ *
+ * 旧的 newNodePosition 按序号取 2 列网格：宽屏上节点纵向往下堆，视觉上就是
+ * 「上下一字排开」；而且序号格不知道用户把节点拖去了哪，拖过之后必然撞上实物。
+ * 行优先与整理画布（canvasTidy）的横向数据流同向，逐条生成的节点自然连成横排。
+ */
+const FREE_GRID_COLS = 5;
+const FREE_COL_PITCH = 420;
+const FREE_ROW_PITCH = 380;
+const FREE_PAD = 24;
+const FREE_NODE_W = 340;
+const FREE_NODE_H = 260;
+
+type FreeBoxNode = {
+  position?: { x: number; y: number };
+  width?: number;
+  size?: { w?: number; h?: number } | null;
+};
+
+function freeBoxOf(node: FreeBoxNode) {
+  return {
+    x: Number(node.position?.x) || 0,
+    y: Number(node.position?.y) || 0,
+    w: Number(node.width) || Number(node.size?.w) || FREE_NODE_W,
+    h: Number(node.size?.h) || FREE_NODE_H
+  };
+}
+
+export function findFreeNodePosition(existing: readonly FreeBoxNode[], width = FREE_NODE_W) {
+  const boxes = existing.filter(node => node.position).map(freeBoxOf);
+  const collides = (x: number, y: number) => boxes.some(b =>
+    x < b.x + b.w + FREE_PAD && x + width + FREE_PAD > b.x &&
+    y < b.y + b.h + FREE_PAD && y + FREE_NODE_H + FREE_PAD > b.y);
+  for (let row = 0; row < 200; row++) {
+    for (let col = 0; col < FREE_GRID_COLS; col++) {
+      const x = 180 + col * FREE_COL_PITCH;
+      const y = 100 + row * FREE_ROW_PITCH;
+      if (!collides(x, y)) return { x, y };
+    }
+  }
+  // 200×5 格全满才到这里：放最底行下面，总比重叠强。
+  const bottom = boxes.reduce((m, b) => Math.max(m, b.y + b.h), 100);
+  return { x: 180, y: bottom + FREE_ROW_PITCH };
+}
+
 export function mergeMaterialReferences(
   params: JsonObject,
   nodes: CanvasNode[],

@@ -15,7 +15,7 @@ import type {
   UndoEntry
 } from "~/types/canvas";
 import { canvasSaveState, templateApplyState } from "~/utils/asyncState";
-import { asObject, cloneJson, detachScriptSourceParams, generationInputs, newNodePosition, nextInputOrder, normalizeEdgeOrders, presetNodeParams, presetNodePosition, resetScriptEntryParams, scriptEntryResetPlan } from "~/utils/canvas";
+import { asObject, cloneJson, detachScriptSourceParams, findFreeNodePosition, generationInputs, nextInputOrder, normalizeEdgeOrders, presetNodeParams, presetNodePosition, resetScriptEntryParams, scriptEntryResetPlan } from "~/utils/canvas";
 import { FRAME_TYPE, canvasEdgeToStored, canvasNodeToStored, documentExtras, storedToCanvasEdge, storedToCanvasNode } from "~/utils/canvasDocument";
 import { conflictDetails, readDraft, removeDraft, writeDraft, type ConflictDetails } from "~/utils/canvasConflict";
 import { applyInverse, applyOps, diffDocuments, inverseOf, type DocumentDiff, type LinkedGeneration } from "~/utils/canvasOps";
@@ -901,7 +901,7 @@ export const useCanvasStore = defineStore("canvas", () => {
     nodes.value.push({
       id,
       type: "aitv",
-      position: options.position ?? newNodePosition(index),
+      position: options.position ?? findFreeNodePosition(nodes.value as { position?: { x: number; y: number }; width?: number }[], nodeDefaultWidth(nodeType, params)),
       width: nodeDefaultWidth(nodeType, params),
       data: { nodeType, title: options.exactTitle ? title : `${title}节点 ${index}`, params }
     });
