@@ -243,11 +243,9 @@
 | `D:\AI短剧\docs\太行tabtv二开_*.md` 历史文档的文件名和正文 | 是当时的记录；文档里的 `D:\tabtv`、`TABTV_*`、`tabtv_*` 读作旧名。新增文档用 xtv |
 | `D:\AI短剧\.cache\tabtv_src`（上游快照，remote `snapshot` 指向它） | 只读参照物 |
 
-### 7.3 对已有数据的影响（没有迁移）
+### 7.3 对已有数据的影响
 
-- `F:\xtv_fast\real`（M5 真跑出片的数据）里的库、用户名还是 `tabtv`，新版打不开它：状态文件叫 `tabtv.json`，库叫 `tabtv`。要保留就得手工改名（重命名状态文件，并在该集群里 `ALTER DATABASE tabtv RENAME TO xtv; ALTER ROLE tabtv RENAME TO xtv;`，再按新密码处理）；不要就删。
-- 本机用户邮箱 `local@tabtv.invalid` 也变成 `local@xtv.invalid`。老数据里会再建出第二个本机用户。
-- 没有 `%APPDATA%\tabtv`（用户从未用安装版装过），所以没有真实用户数据受影响。
+用户确认：旧数据不需要保存，当作新项目。旧名数据目录（库名、状态文件都叫 tabtv）新版不认；开发机上的 `F:\xtv_fast\real\data` 已删除，其余测试数据已重建。没有 `%APPDATA%\tabtv`，没有真实用户数据受影响。不提供迁移。
 
 ### 7.4 合并上游的新做法（取代 §5 第 1～2 步的直接合并）
 
