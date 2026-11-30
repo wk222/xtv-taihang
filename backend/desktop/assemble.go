@@ -271,6 +271,7 @@ func assemble(ctx context.Context, cfg config.Config, deps *bootstrap.Deps, iden
 	r.Use(httpx.TraceID)
 	r.Use(httpx.Recover)
 	r.Use(ident.LocalAuth)
+	r.Use(approveGuardFromEnv()) // 【太行二开】批准口令（XTV_APPROVE_SECRET 未设则空操作）
 	r.Use(requestTimeout(30*time.Second, scriptapp.SyncLLMRequestTimeout))
 
 	r.Route("/api/v1", func(r chi.Router) {

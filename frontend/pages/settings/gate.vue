@@ -114,6 +114,8 @@ onMounted(() => { void load(); });
       </ElFormItem>
     </ElForm>
 
+    <TaihangApproveSecret />
+
     <div class="section-head"><div><h3>各模型的批准策略</h3><p>视频默认要批准；免费通道选「免批准」并把单价填 0；图片 / 文本 / 音频想管的选「一定要批准」</p></div></div>
     <TaihangGatePolicyTable :models="models" :policies="policies" @reload="loadPolicies" />
 

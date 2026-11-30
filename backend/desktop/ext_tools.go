@@ -156,6 +156,7 @@ func extToolTable() []extTool {
 				}
 				return g.forward(r, http.MethodGet, "/generations/"+in.GenerationID, nil)
 			}},
+		extAPITool(), // 脚本 / 分组 / 时间线 / 智能剪辑 / 导演台：白名单转发（ext_tools_api.go）
 	}
 }
 
@@ -224,7 +225,7 @@ func (g *extGateway) canvasApply(r *http.Request, a json.RawMessage) (any, error
 }
 
 // forward 把请求交给整个路由（走本机身份中间件与各接口自己的校验），成功返回解出的 JSON，失败还原成 httpx 错误。
-func (g *extGateway) forward(r *http.Request, method, path string, body []byte) (any, error) {
+func (g *extGateway) forward(r *http.Request, method, path string, body []byte, extraHeaders ...string) (any, error) {
 	var rd io.Reader
 	if body != nil {
 		rd = bytes.NewReader(body)
@@ -242,6 +243,9 @@ func (g *extGateway) forward(r *http.Request, method, path string, body []byte) 
 		if json.Unmarshal(body, &k) == nil && k.Key != "" {
 			req.Header.Set("Idempotency-Key", k.Key)
 		}
+	}
+	for i := 0; i+1 < len(extraHeaders); i += 2 {
+		req.Header.Set(extraHeaders[i], extraHeaders[i+1])
 	}
 	for _, h := range []string{"Authorization", "X-Workspace-Id"} {
 		if v := r.Header.Get(h); v != "" {
@@ -368,8 +372,11 @@ func (g *extGateway) manifestFor(base string) map[string]any {
 	tools := make([]map[string]any, 0, len(g.tools))
 	for _, t := range g.tools {
 		timeout := 30
-		if t.Name == "generate" {
+		switch t.Name {
+		case "generate":
 			timeout = 60 // 受理时要报价、落节点、过闸门
+		case "api":
+			timeout = 300 // 智能剪辑规划 / 翻译、脚本生成要同步调模型（AgentGo 的上限是 5 分钟）
 		}
 		tools = append(tools, map[string]any{
 			"name": extToolPrefix + t.Name, "description": t.Description, "parameters": t.Params,

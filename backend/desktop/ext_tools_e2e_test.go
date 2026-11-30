@@ -179,4 +179,35 @@ func TestExtTools_外部智能体工具网关(t *testing.T) {
 	if code, _ = run("xtv_approve", map[string]any{}); code != http.StatusNotFound {
 		t.Errorf("没有批准工具，应 404，实际 %d", code)
 	}
+
+	// ⑥ xtv_api 白名单转发：允许的接口走真实路由（带查询参数）；批准 / 设置 / 管理 / 非法路径一律拒绝，
+	// 不会因为「转发」就绕过闸门。
+	code, out = run("xtv_api", map[string]any{"method": "GET", "path": "/timelines", "query": map[string]any{"projectId": pid}})
+	ok2xx("xtv_api 列时间线", code, out)
+	if code, _ = run("xtv_api", map[string]any{"method": "GET", "path": "/scripts/999999999"}); code != http.StatusNotFound {
+		t.Errorf("允许的接口 + 不存在的脚本，应原样带回 404，实际 %d", code)
+	}
+	for _, bad := range []map[string]any{
+		{"method": "POST", "path": "/generations/" + genID + "/approve", "body": map[string]any{"contentHash": "x"}},
+		{"method": "POST", "path": "/api/v1/generations/" + genID + "/reject"},
+		{"method": "PUT", "path": "/settings", "body": map[string]any{"gate.enabled": false}},
+		{"method": "PUT", "path": "/gate/policies/ext_video", "body": map[string]any{"fenPerUnit": 0}},
+		{"method": "GET", "path": "/admin/models/"},
+		{"method": "POST", "path": "/generations", "body": gen},
+	} {
+		if code, out = run("xtv_api", bad); code != http.StatusForbidden {
+			t.Errorf("xtv_api %v 应 403，实际 %d %v", bad["path"], code, out)
+		}
+	}
+	for _, p := range []string{"/scripts/1?x=1", "/scripts/%2e%2e/1", "/../settings", "scripts/1"} {
+		if code, _ = run("xtv_api", map[string]any{"method": "GET", "path": p}); code != http.StatusBadRequest {
+			t.Errorf("xtv_api 非法路径 %q 应 400，实际 %d", p, code)
+		}
+	}
+	// 绕过尝试之后，那条视频仍然没批准、上游仍然一次没碰。
+	code, out = run("xtv_generation_status", map[string]any{"generationId": genID})
+	ok2xx("再查进度", code, out)
+	if gateStr(out, "status") != "awaiting_approval" || up.submits.Load() != 0 {
+		t.Fatalf("xtv_api 不该能批准：状态 %v，上游提交 %d 次", gateStr(out, "status"), up.submits.Load())
+	}
 }
