@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // docs/agent/smartcut SCT-38：只收地址的上游收不到参考媒体时，受理在扣费之前就拒。

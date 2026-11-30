@@ -9,7 +9,7 @@
  * - 选了「生成字幕」：已识别过的素材当场写字幕，其余识别完成后服务端写进时间线（`timeline.updated`，reason=subtitles）。
  */
 import { ElMessage } from "element-plus";
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { SmartcutFlushError, type SmartcutTranscribeOptions } from "~/stores/smartcut";
 import { useSmartcutConfig } from "~/composables/useSmartcutConfig";
 import {

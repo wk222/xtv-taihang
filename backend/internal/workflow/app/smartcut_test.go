@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/workflow/domain"
-	"github.com/li904338203/tabtv/backend/internal/workflow/repo"
+	"github.com/li904338203/xtv/backend/internal/workflow/domain"
+	"github.com/li904338203/xtv/backend/internal/workflow/repo"
 )
 
 // 整图里的智能剪辑（SCT-09）：成片从端口取（不读 params）；过期的不当静态素材；发布节点读 smartcutSource；

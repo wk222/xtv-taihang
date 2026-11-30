@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
 )
 
 // 多段工具（AGT-50）的端口：脚本线 / 整图 / 时间线，以及扫描循环按业务引用查终态。

@@ -1,7 +1,7 @@
 // Package testcluster 给集成测试提供一个**跨进程共享**的内嵌 PostgreSQL 集群（TT-T-04）。
 //
-// 来源系统每个测试包起一个 docker 容器；tabtv 不依赖 docker：
-//   - 集群放在固定目录（TABTV_TEST_PG_DIR，缺省系统临时目录下的 tabtv-test-pg），
+// 来源系统每个测试包起一个 docker 容器；xtv 不依赖 docker：
+//   - 集群放在固定目录（XTV_TEST_PG_DIR，缺省系统临时目录下的 xtv-test-pg），
 //     第一个进程起它，其余进程直接连（目录锁串行化，避免两个进程同时 initdb）；
 //   - 迁移只跑一次，结果存成模板库 tpl_v<迁移版本>；每个测试进程从模板 `create database` 一份自己的库，
 //     毫秒级、互相隔离；迁移有新版本时模板名随之变化，旧模板自然作废；
@@ -20,18 +20,18 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/migrate"
-	"github.com/li904338203/tabtv/backend/internal/platform/pgembed"
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
-	"github.com/li904338203/tabtv/backend/migrations"
+	"github.com/li904338203/xtv/backend/internal/platform/migrate"
+	"github.com/li904338203/xtv/backend/internal/platform/pgembed"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
+	"github.com/li904338203/xtv/backend/migrations"
 )
 
 // Dir 返回共享测试集群所在目录。
 func Dir() string {
-	if v := os.Getenv("TABTV_TEST_PG_DIR"); v != "" {
+	if v := os.Getenv("XTV_TEST_PG_DIR"); v != "" {
 		return v
 	}
-	return filepath.Join(os.TempDir(), "tabtv-test-pg")
+	return filepath.Join(os.TempDir(), "xtv-test-pg")
 }
 
 // Options 返回共享测试集群的启动参数。
@@ -44,7 +44,7 @@ func Options() (pgembed.Options, error) {
 	return pgembed.Options{
 		Home:    home,
 		Data:    filepath.Join(dir, "pg"),
-		State:   filepath.Join(dir, "tabtv.json"),
+		State:   filepath.Join(dir, "xtv.json"),
 		LogFile: filepath.Join(dir, "postgres.log"),
 		// 多个测试包并行（make test-it 是 -p 4），每个包一个 32 连接的池（testsupport），再加模板与管理连接。
 		MaxConnections: 200,

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
 )
 
 // 营销会话的规划条目（MKT-T-20）在 app 层要用到的 scene_input 读法。

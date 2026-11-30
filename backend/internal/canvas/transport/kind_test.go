@@ -3,7 +3,7 @@ package transport
 import (
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/canvas/repo"
+	"github.com/li904338203/xtv/backend/internal/canvas/repo"
 )
 
 // 类型筛选白名单（AGT-45）：缺省与 all 都是全部；写错要 400 而不是静默给全部 ——

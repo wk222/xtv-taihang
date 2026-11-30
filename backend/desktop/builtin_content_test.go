@@ -10,8 +10,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
-	seeddata "github.com/li904338203/tabtv/backend/internal/platform/seed/data"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
+	seeddata "github.com/li904338203/xtv/backend/internal/platform/seed/data"
 )
 
 // 内置营销内容（TT-T-24）：首次启动全部装上并启用、有封面；第二次启动不重复插入。
@@ -19,7 +19,7 @@ func TestBoot_内置营销内容装上且幂等(t *testing.T) {
 	if _, err := resources.Postgres(); err != nil {
 		t.Skipf("没有 PG 二进制：%v", err)
 	}
-	t.Setenv("TABTV_DATA_DIR", t.TempDir())
+	t.Setenv("XTV_DATA_DIR", t.TempDir())
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	ctx := context.Background()
 

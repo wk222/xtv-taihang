@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 func TestCleanOptimizedText(t *testing.T) {

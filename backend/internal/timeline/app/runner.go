@@ -17,12 +17,12 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/ffbin"
+	"github.com/li904338203/xtv/backend/internal/platform/ffbin"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/ffsem"
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	"github.com/li904338203/tabtv/backend/internal/timeline/repo"
-	"github.com/li904338203/tabtv/backend/internal/timeline/typeset"
+	"github.com/li904338203/xtv/backend/internal/platform/ffsem"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/timeline/repo"
+	"github.com/li904338203/xtv/backend/internal/timeline/typeset"
 )
 
 // 渲染执行（NEW-10、NEW-11）。Worker 侧。

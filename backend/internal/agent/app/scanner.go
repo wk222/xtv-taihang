@@ -12,8 +12,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
 )
 
 // 扫描循环（Worker，每 2s，AGT-25 / dev/01 §4.3）。

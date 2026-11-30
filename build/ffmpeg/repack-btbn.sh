@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 把 BtbN/FFmpeg-Builds 的 lgpl 构建重打包成 tabtv 的统一布局（TT-T-26，Windows / Linux）。
+# 把 BtbN/FFmpeg-Builds 的 lgpl 构建重打包成 xtv 的统一布局（TT-T-26，Windows / Linux）。
 #
 # 用法：build/ffmpeg/repack-btbn.sh <BtbN 包（.zip / .tar.xz）> <平台 GOOS-GOARCH> <版本> <BtbN tag> [BtbN 构建脚本 commit]
 #   产物：$OUT/ffmpeg-<版本>-<平台>.tar.xz（OUT 缺省 build/ffmpeg/out）
@@ -12,7 +12,7 @@
 # ⚠️ 选 lgpl-**shared** 而不是静态包：BtbN 的静态包里 ffmpeg 与 ffprobe 各自带一整套库，
 #    Linux 上两个可执行文件合计 280MB；shared 包两者共用 libav*，约 170MB（压缩后 62MB 对 128MB）。
 # ⚠️ BtbN 的 lgpl 变体带 --enable-version3，整体许可是 **LGPL-3.0-or-later**（macOS 自编的是 LGPL-2.1）。
-#    tabtv 以独立进程调用 ffmpeg、不链接它，两种都只要求随附许可证与提供源码。
+#    xtv 以独立进程调用 ffmpeg、不链接它，两种都只要求随附许可证与提供源码。
 # ⚠️ 不要 ffplay：用不到，Linux 上单个 22MB。
 set -euo pipefail
 
@@ -84,12 +84,12 @@ grep -q -- '--enable-version3' <<<"$conf" && LICENSE_ID="LGPL-3.0-or-later"
 
 ffver="$(LC_ALL=C strings -n 8 "$STAGE"/bin/ffmpeg$EXT "$STAGE"/bin/*.dll "$STAGE"/lib/* 2>/dev/null | grep -m1 -oE '\bn[0-9]+\.[0-9]+(\.[0-9]+)?-[0-9]+-g[0-9a-f]+' || true)"
 {
-  echo "# tabtv 随包 ffmpeg 的组成（许可证随附于 licenses/；源码获取方式见下）"
+  echo "# xtv 随包 ffmpeg 的组成（许可证随附于 licenses/；源码获取方式见下）"
   echo "ffmpeg ${ffver:-$VERSION} $LICENSE_ID"
   echo "  构建：BtbN/FFmpeg-Builds（https://github.com/BtbN/FFmpeg-Builds）tag $TAG${COMMIT:+，构建脚本 commit $COMMIT}"
   echo "  原始包：$(basename "$ARCHIVE") sha256 $(sha256 "$ARCHIVE")"
   if [[ "$ffver" =~ -g([0-9a-f]+)$ ]]; then
-    echo "  ffmpeg 源码：https://github.com/FFmpeg/FFmpeg/archive/${BASH_REMATCH[1]}.tar.gz（tabtv 的发布页另附一份）"
+    echo "  ffmpeg 源码：https://github.com/FFmpeg/FFmpeg/archive/${BASH_REMATCH[1]}.tar.gz（xtv 的发布页另附一份）"
   fi
   echo "  各依赖库的版本与源码地址由该 commit 的 scripts.d/ 逐个固定。"
   echo "  configure 参数见 buildconf.txt。"

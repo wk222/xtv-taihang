@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/content/domain"
+	"github.com/li904338203/xtv/backend/internal/content/domain"
 )
 
 // 任务中心：四类任务的统一历史（P13-02；GAP-05）。

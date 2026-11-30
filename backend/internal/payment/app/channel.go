@@ -15,7 +15,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/payment/domain"
+	"github.com/li904338203/xtv/backend/internal/payment/domain"
 )
 
 // PayParams 是给前端去拉起支付的参数。

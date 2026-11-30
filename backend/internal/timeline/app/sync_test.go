@@ -3,7 +3,7 @@ package app
 import (
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 func syncBase() domain.Content {

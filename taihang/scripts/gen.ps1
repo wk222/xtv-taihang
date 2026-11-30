@@ -3,8 +3,8 @@
 # 产物：backend/internal/transport/errcode/errcode_gen.go、apigen/api_gen.go、packages/api-client/src/generated/api.ts
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$env:TEMP = 'D:\tabtv\tmp'
-$env:TMP  = 'D:\tabtv\tmp'
+$env:TEMP = 'D:\xtv\tmp'
+$env:TMP  = 'D:\xtv\tmp'
 New-Item -ItemType Directory -Force $env:TEMP | Out-Null
 
 function Step($name, [scriptblock]$body) {

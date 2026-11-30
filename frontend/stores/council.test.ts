@@ -1,6 +1,6 @@
 import { reactive, ref } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ErrorCode } from "@tabtv/api-client";
+import { ErrorCode } from "@xtv/api-client";
 
 /**
  * 评审会 store 的钉子（太行二开 M4）：按任务号 / 记录号读取、404 与出错的区分、单飞、盯梢（引用计数、

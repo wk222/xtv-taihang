@@ -4,12 +4,12 @@ import (
 	"context"
 	"errors"
 
-	"github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	"github.com/li904338203/tabtv/backend/internal/catalog/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/audit"
-	"github.com/li904338203/tabtv/backend/internal/provider/protocol"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/catalog/domain"
+	"github.com/li904338203/xtv/backend/internal/catalog/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/audit"
+	"github.com/li904338203/xtv/backend/internal/provider/protocol"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // PriceRow 是后台价格列表的一行：价格本身 + 此刻靠它报价的能力。

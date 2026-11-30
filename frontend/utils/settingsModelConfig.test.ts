@@ -17,7 +17,7 @@ const report = (over: Partial<ModelConfigReport> = {}): ModelConfigReport => ({
 
 describe("settingsModelConfig", () => {
   it("文件名带日期", () => {
-    expect(modelConfigFileName(new Date(2026, 10, 5))).toBe("tabtv-model-config-20261105.json");
+    expect(modelConfigFileName(new Date(2026, 10, 5))).toBe("xtv-model-config-20261105.json");
   });
 
   it("只认模型配置文件，别的设置文件说清去哪导", () => {

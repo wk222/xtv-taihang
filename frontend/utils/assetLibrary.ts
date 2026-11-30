@@ -1,7 +1,7 @@
 /**
  * 我的资产（画布左侧「资产」页签、创作资产页）的纯函数。接口见 openapi `/library/*`（迁移 00074）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 
 export type LibraryItem = components["schemas"]["LibraryItem"];
 export type LibraryFolder = components["schemas"]["LibraryFolder"];

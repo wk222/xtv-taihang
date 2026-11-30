@@ -11,7 +11,7 @@
  * - 「已导出」之后再改了时间线，状态仍是已导出（成片还在、下游还能用），由「剪辑已改，成片未更新」角标说明。
  * - 取消的导出不算失败（是用户自己停的），卡片回到内容状态。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 
 type SmartcutSummary = components["schemas"]["SmartcutSummary"];
 

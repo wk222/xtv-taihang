@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
 )
 
 // RunnerStore 是轮次运行器用到的数据访问（agent/repo 的一个投影）。

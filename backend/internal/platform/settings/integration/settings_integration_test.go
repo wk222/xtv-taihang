@@ -8,8 +8,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/settings"
-	"github.com/li904338203/tabtv/backend/internal/platform/testsupport"
+	"github.com/li904338203/xtv/backend/internal/platform/settings"
+	"github.com/li904338203/xtv/backend/internal/platform/testsupport"
 )
 
 func raw(v any) json.RawMessage { b, _ := json.Marshal(v); return b }

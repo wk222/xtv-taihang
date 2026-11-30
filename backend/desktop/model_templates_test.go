@@ -10,7 +10,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
 )
 
 // 模板模式（TT-T-18）：列出模板 → 不填 Key 启用被拒 → 填 Key 启用后模板模型逐个过发布检查并启用。
@@ -18,7 +18,7 @@ func TestModelTemplates_填Key启用(t *testing.T) {
 	if _, err := resources.Postgres(); err != nil {
 		t.Skipf("没有 PG 二进制：%v", err)
 	}
-	t.Setenv("TABTV_DATA_DIR", t.TempDir())
+	t.Setenv("XTV_DATA_DIR", t.TempDir())
 	rt, err := Boot(context.Background(), slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {
 		t.Fatalf("启动失败：%v", err)

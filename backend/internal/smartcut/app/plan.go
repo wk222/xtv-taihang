@@ -11,11 +11,11 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/li904338203/tabtv/backend/internal/smartcut/domain"
-	"github.com/li904338203/tabtv/backend/internal/smartcut/repo"
-	timelinedomain "github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/smartcut/domain"
+	"github.com/li904338203/xtv/backend/internal/smartcut/repo"
+	timelinedomain "github.com/li904338203/xtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // AI 剪辑主链路（docs/agent/smartcut SCT-27，SCD-24 / SCD-25，dev/01 §3.4）：

@@ -5,11 +5,11 @@ import (
 	"errors"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/content/domain"
-	"github.com/li904338203/tabtv/backend/internal/content/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/audit"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/content/domain"
+	"github.com/li904338203/xtv/backend/internal/content/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/audit"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // ---------------------------------------------------------------- Banner 运营

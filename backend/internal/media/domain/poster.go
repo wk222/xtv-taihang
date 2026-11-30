@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/ffbin"
+	"github.com/li904338203/xtv/backend/internal/platform/ffbin"
 )
 
 // 视频的封面帧与末帧（CD-83）。

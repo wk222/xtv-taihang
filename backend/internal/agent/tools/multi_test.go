@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
 )
 
 // ---------------------------------------------------------------- 假端口

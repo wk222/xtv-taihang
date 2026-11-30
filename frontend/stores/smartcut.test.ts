@@ -1,6 +1,6 @@
 import { computed, ref, toRaw, type Ref } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { smartcutConflictText, smartcutRemoteNoticeText } from "~/utils/smartcutPlan";
 
 /**

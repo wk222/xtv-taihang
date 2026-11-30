@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
 )
 
 // 建营销会话的请求体（MKT-T-17）：slot / order / scene / marketing 原样进到 app 入参。

@@ -19,9 +19,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	catalogdomain "github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	"github.com/li904338203/tabtv/backend/internal/catalog/repo"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	catalogdomain "github.com/li904338203/xtv/backend/internal/catalog/domain"
+	"github.com/li904338203/xtv/backend/internal/catalog/repo"
 )
 
 func modelInput(code, provider, status string) catalogapp.ModelInput {

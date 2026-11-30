@@ -4,7 +4,7 @@
 // 总有一处找错地方，而症状分别是「数据库起不来」「渲染失败」「字幕没字」—— 看起来毫不相干。
 //
 // 查找顺序：
-//  1. 环境变量 TABTV_RESOURCES（开发与测试时显式指定）；
+//  1. 环境变量 XTV_RESOURCES（开发与测试时显式指定）；
 //  2. 可执行文件旁：<exe 目录>/resources，macOS 的 .app 里是 Contents/Resources；
 //  3. 开发态：从当前目录往上找仓库里的 build/third_party（由 build/fetch-third-party.sh 下载）。
 package resources
@@ -24,7 +24,7 @@ func Platform() string { return runtime.GOOS + "-" + runtime.GOARCH }
 
 // Root 返回打包后的资源根目录（含 pg/、bin/、fonts/）；开发态返回空串。
 func Root() string {
-	if v := os.Getenv("TABTV_RESOURCES"); v != "" {
+	if v := os.Getenv("XTV_RESOURCES"); v != "" {
 		return v
 	}
 	exe, err := os.Executable()
@@ -35,7 +35,7 @@ func Root() string {
 	dir := filepath.Dir(exe)
 	for _, c := range []string{
 		filepath.Join(dir, "resources"),
-		filepath.Join(dir, "..", "Resources"), // macOS: tabtv.app/Contents/MacOS/tabtv → Contents/Resources
+		filepath.Join(dir, "..", "Resources"), // macOS: xtv.app/Contents/MacOS/xtv → Contents/Resources
 	} {
 		if st, err := os.Stat(c); err == nil && st.IsDir() {
 			return c
@@ -68,7 +68,7 @@ func ThirdParty(name string) string { return devThirdParty(name) }
 
 // Postgres 返回 PG 二进制根目录（其下有 bin/、lib/、share/）。
 func Postgres() (string, error) {
-	if v := os.Getenv("TABTV_PG_HOME"); v != "" {
+	if v := os.Getenv("XTV_PG_HOME"); v != "" {
 		return v, nil
 	}
 	if root := Root(); root != "" {

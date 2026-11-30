@@ -11,10 +11,10 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	collabtransport "github.com/li904338203/tabtv/backend/internal/collaboration/transport"
-	councilapp "github.com/li904338203/tabtv/backend/internal/council/app"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	collabtransport "github.com/li904338203/xtv/backend/internal/collaboration/transport"
+	councilapp "github.com/li904338203/xtv/backend/internal/council/app"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 type Handler struct{ svc *councilapp.Service }

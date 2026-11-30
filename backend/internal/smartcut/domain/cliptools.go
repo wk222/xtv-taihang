@@ -3,7 +3,7 @@ package domain
 import (
 	"encoding/json"
 
-	tl "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	tl "github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // 片段级生成的产物落点（docs/agent/smartcut SCT-37~39，SCD-33 / SCD-35）：纯函数，回写那一步照它改内容。

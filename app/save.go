@@ -85,7 +85,7 @@ func saveMiddleware(dialog func(name string) (string, error)) func(http.Handler)
 
 // spool 把请求体写进系统临时目录，返回路径与字节数（几百 MB 的成片不进内存）。
 func spool(body io.Reader) (string, int64, error) {
-	f, err := os.CreateTemp("", "tabtv-save-*")
+	f, err := os.CreateTemp("", "xtv-save-*")
 	if err != nil {
 		return "", 0, err
 	}
@@ -102,7 +102,7 @@ func spool(body io.Reader) (string, int64, error) {
 
 // writeFile 先写临时文件再改名：写到一半出错不会留下一个看似完整的半截文件。
 func writeFile(path string, body io.Reader) error {
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".tabtv-save-*")
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".xtv-save-*")
 	if err != nil {
 		return err
 	}
@@ -122,7 +122,7 @@ func writeFile(path string, body io.Reader) error {
 func sanitizeName(name string) string {
 	name = filepath.Base(strings.ReplaceAll(name, "\\", "/"))
 	if name == "." || name == "/" || name == "" {
-		return "tabtv-download"
+		return "xtv-download"
 	}
 	return name
 }

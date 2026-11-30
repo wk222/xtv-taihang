@@ -9,8 +9,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/marketing/app"
-	"github.com/li904338203/tabtv/backend/internal/marketing/repo"
+	"github.com/li904338203/xtv/backend/internal/marketing/app"
+	"github.com/li904338203/xtv/backend/internal/marketing/repo"
 )
 
 // 路由层只测「挂没挂对」：只读成员 403 走真实工作区闸，在 marketing/transport/integration 里测

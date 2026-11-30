@@ -7,10 +7,10 @@ import (
 	"io"
 	"log/slog"
 
-	"github.com/li904338203/tabtv/backend/internal/generation/domain"
-	"github.com/li904338203/tabtv/backend/internal/generation/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/generation/domain"
+	"github.com/li904338203/xtv/backend/internal/generation/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // MediaArchiver 由媒体域实现：把产物字节写进对象存储并登记 media_object。

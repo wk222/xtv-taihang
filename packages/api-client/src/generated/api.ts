@@ -1186,7 +1186,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * @description 把项目打成 `<项目名>.tabtv.zip`（TT-T-33，dev/02 §6）：manifest、project.json（画布原文）、
+         * @description 把项目打成 `<项目名>.xtv.zip`（TT-T-33，dev/02 §6）：manifest、project.json（画布原文）、
          *     项目从属表（脚本、镜头、资产、组、时间线、导演台、生成记录与产物、上传参考、项目文档）与引用的媒体字节。
          *     **不含**厂商配置、Key、上游原文、Agent 会话与调用日志。文件取不到的媒体记进 manifest 的 warnings。
          *     建议文件名在 `Content-Disposition` 与 `X-Filename`（URL 编码）里。
@@ -7123,7 +7123,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         ModelConfigFile: {
-            /** @example tabtv.settings */
+            /** @example xtv.settings */
             format: string;
             /** @example model-config */
             kind: string;
@@ -22253,7 +22253,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description 模型配置文件（`format=tabtv.settings`、`kind=model-config`、`version=1`） */
+            /** @description 模型配置文件（`format=xtv.settings`、`kind=model-config`、`version=1`） */
             200: {
                 headers: {
                     [name: string]: unknown;

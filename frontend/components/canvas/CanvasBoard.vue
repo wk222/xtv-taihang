@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { components } from '~/types/legacy';
-import type { components as ApiComponents } from "@tabtv/api-client";
+import type { components as ApiComponents } from "@xtv/api-client";
 import type { Connection, EdgeMouseEvent, NodeDragEvent, NodeMouseEvent, OnConnectStartParams, ViewportTransform } from "@vue-flow/core";
 import { VueFlow, useVueFlow } from "@vue-flow/core";
 import { Background } from "@vue-flow/background";
@@ -1836,7 +1836,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="canvas-app" :class="{ 'sidebar-collapsed': !sidebarOpen, 'agent-open': agent.panelOpen, 'agent-overlay': agentOverlay }" :style="appStyle" :data-realtime-state="generation.connectionState">
     <header class="canvas-topbar">
-      <div class="canvas-project"><NuxtLink to="/video" title="返回项目"><img class="aitv-mark" src="/brand/logo-mark.png" alt="tabtv" draggable="false"></NuxtLink><span class="top-separator" /><input
+      <div class="canvas-project"><NuxtLink to="/video" title="返回项目"><img class="aitv-mark" src="/brand/logo-mark.png" alt="xtv" draggable="false"></NuxtLink><span class="top-separator" /><input
         v-if="renaming"
         ref="renameInput"
         v-model="renameDraft"

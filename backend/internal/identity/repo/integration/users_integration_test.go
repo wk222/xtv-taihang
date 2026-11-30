@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/identity/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/testsupport"
+	"github.com/li904338203/xtv/backend/internal/identity/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/testsupport"
 )
 
 // ⚠️ 起因（P15-05）：列表此前不带水印开关与注册时间，管理端的「AI 水印」列对所有人都显示

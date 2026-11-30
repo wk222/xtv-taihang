@@ -7,7 +7,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
 )
 
 // Turn 是 agent_turn 的一行（计费单位，refType=agent_turn，refID=ID）。

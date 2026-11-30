@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/marketing/domain"
-	"github.com/li904338203/tabtv/backend/internal/marketing/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/marketing/domain"
+	"github.com/li904338203/xtv/backend/internal/marketing/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 角色库服务的单测：校验与错误形状、adopt 的分支。重名 / 隔离 / 复制字节在真库集成测试里验。

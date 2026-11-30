@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 
-	"github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	"github.com/li904338203/tabtv/backend/internal/provider/protocol"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/catalog/domain"
+	"github.com/li904338203/xtv/backend/internal/provider/protocol"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // ---------------------------------------------------------------- 智能剪辑（docs/agent/smartcut）

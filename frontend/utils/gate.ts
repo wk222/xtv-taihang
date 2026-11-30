@@ -8,8 +8,8 @@
  *
  * 命名带 `gate` 前缀：Nuxt 会把 utils/ 里的导出全部自动导入成全局，不加前缀容易与别处撞名。
  */
-import { ErrorCode } from "@tabtv/api-client";
-import type { components } from "@tabtv/api-client";
+import { ErrorCode } from "@xtv/api-client";
+import type { components } from "@xtv/api-client";
 import { errorCode } from "~/utils/asyncState";
 
 export type GateRecord = components["schemas"]["GateRecord"];

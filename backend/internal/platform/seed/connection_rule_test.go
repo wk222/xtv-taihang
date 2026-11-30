@@ -3,8 +3,8 @@ package seed
 import (
 	"testing"
 
-	catalogdomain "github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	smartcutdomain "github.com/li904338203/tabtv/backend/internal/smartcut/domain"
+	catalogdomain "github.com/li904338203/xtv/backend/internal/catalog/domain"
+	smartcutdomain "github.com/li904338203/xtv/backend/internal/smartcut/domain"
 )
 
 // seed 不走后台的连线规则校验（直接写库），所以要由测试保证：每一条 seed 规则都讲得通，

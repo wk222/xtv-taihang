@@ -9,13 +9,13 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
 )
 
 func newTestClient(t *testing.T, cfg config.Storage) *Client {
 	t.Helper()
 	if cfg.Bucket == "" {
-		cfg.Bucket = "tabtv-test"
+		cfg.Bucket = "xtv-test"
 	}
 	cfg.AccessKey, cfg.SecretKey = "ak", "sk"
 	c, err := New(context.Background(), cfg)
@@ -34,7 +34,7 @@ func TestPresign_寻址方式跟着配置走(t *testing.T) {
 		t.Fatal(err)
 	}
 	p, _ := url.Parse(u)
-	if p.Host != "tabtv-test.tos-s3-cn-beijing.volces.com" || p.Path != "/media/a.png" {
+	if p.Host != "xtv-test.tos-s3-cn-beijing.volces.com" || p.Path != "/media/a.png" {
 		t.Errorf("TOS 应为 virtual-hosted 地址，实际 host=%s path=%s", p.Host, p.Path)
 	}
 
@@ -42,7 +42,7 @@ func TestPresign_寻址方式跟着配置走(t *testing.T) {
 		PathStyle: true, SignTTL: 3600e9})
 	u, _ = minio.PresignGet(context.Background(), "media/a.png")
 	p, _ = url.Parse(u)
-	if p.Host != "127.0.0.1:9100" || p.Path != "/tabtv-test/media/a.png" {
+	if p.Host != "127.0.0.1:9100" || p.Path != "/xtv-test/media/a.png" {
 		t.Errorf("MinIO 应为 path-style 地址，实际 host=%s path=%s", p.Host, p.Path)
 	}
 }
@@ -65,7 +65,7 @@ func TestPrefix_统一加在客户端上(t *testing.T) {
 	if p.Path != "/local/media/a.png" {
 		t.Errorf("预签名地址应带前缀，实际 path=%s", p.Path)
 	}
-	in := &s3.GetObjectInput{Bucket: aws.String("tabtv-test"), Key: aws.String("media/b.png")}
+	in := &s3.GetObjectInput{Bucket: aws.String("xtv-test"), Key: aws.String("media/b.png")}
 	out := withPrefix(in, "local/").(*s3.GetObjectInput)
 	if *out.Key != "local/media/b.png" || *in.Key != "media/b.png" {
 		t.Errorf("应改拷贝不改原入参：拷贝 %s 原入参 %s", *out.Key, *in.Key)

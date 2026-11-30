@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/canvas/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/canvas/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 项目来源 origin（MKD-3、MKT-AC-21③）：建后不可改。

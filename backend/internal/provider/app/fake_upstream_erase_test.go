@@ -7,7 +7,7 @@ import (
 	"os"
 	"testing"
 
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
 )
 
 // SC-AC-56（联调）：在**真的跑着的假上游**（scripts/fake-upstream）下走一遍去字幕 —— 发出去的是截出来的 3 秒

@@ -6,10 +6,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 
-const ROOT = process.env.REAL_ROOT || "F:\\tabtv_fast\\real";
+const ROOT = process.env.REAL_ROOT || "F:\\xtv_fast\\real";
 const info = JSON.parse(fs.readFileSync(path.join(ROOT, "real.json"), "utf8"));
 const STATE = path.join(ROOT, "real_state.json");
-const OUT_DIR = process.env.REAL_OUT || "D:\\AI短剧\\output\\tabtv_real";
+const OUT_DIR = process.env.REAL_OUT || "D:\\AI短剧\\output\\xtv_real";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const stage = process.argv[2];
 const approve = process.argv.includes("--approve");

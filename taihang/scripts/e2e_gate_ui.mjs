@@ -16,7 +16,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Cdp, killEdge, launchEdge, sleep } from "./cdp.mjs";
 
-const SMOKE_ROOT = process.env.SMOKE_ROOT ?? "D:\\tabtv\\tmp\\smoke";
+const SMOKE_ROOT = process.env.SMOKE_ROOT ?? "D:\\xtv\\tmp\\smoke";
 const smoke = JSON.parse(readFileSync(join(SMOKE_ROOT, "smoke.json"), "utf8"));
 const SHOTS = join(SMOKE_ROOT, "shots");
 const PROMPT = "四条狗站在老卫生室门口，镜头缓慢推近，不要字幕";

@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
 )
 
 func TestDirectorGuardPrompt_模板优先于兜底(t *testing.T) {

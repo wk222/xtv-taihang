@@ -4,7 +4,7 @@
 # 预算（压缩后）：dev/04 §3 的解压合计约 270MB，安装包按 200MB 告警。
 set -euo pipefail
 DIR="${1:-build/dist}"
-LIMIT_MB="${TABTV_SIZE_LIMIT_MB:-200}"
+LIMIT_MB="${XTV_SIZE_LIMIT_MB:-200}"
 OUT="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
 { echo "| 安装包 | 体积 |"; echo "| --- | --- |"; } >> "$OUT"
 for f in "$DIR"/*; do

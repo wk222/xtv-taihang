@@ -44,7 +44,7 @@ import { smartcutStepMs } from "~/utils/smartcutTimecode";
 import { smartcutDefaultZoom, smartcutFormatTime, smartcutZoomLevels } from "~/utils/smartcutTimeline";
 import { useSmartcutPreviewAssets } from "~/composables/useSmartcutPreviewAssets";
 import { useSmartcutAi } from "~/composables/useSmartcutAi";
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import SmartcutConflictBar from "./SmartcutConflictBar.vue";
 import SmartcutGuide from "./SmartcutGuide.vue";
 import SmartcutToolbar from "./SmartcutToolbar.vue";

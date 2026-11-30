@@ -5,10 +5,10 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	"github.com/li904338203/tabtv/backend/internal/catalog/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/catalog/domain"
+	"github.com/li904338203/xtv/backend/internal/catalog/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // ---------------------------------------------------------------- 3D 导演台（docs/agent/director）

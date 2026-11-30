@@ -9,14 +9,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
-	smartcutapp "github.com/li904338203/tabtv/backend/internal/smartcut/app"
-	smartcutdomain "github.com/li904338203/tabtv/backend/internal/smartcut/domain"
-	timelineapp "github.com/li904338203/tabtv/backend/internal/timeline/app"
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	timelinerepo "github.com/li904338203/tabtv/backend/internal/timeline/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
+	smartcutapp "github.com/li904338203/xtv/backend/internal/smartcut/app"
+	smartcutdomain "github.com/li904338203/xtv/backend/internal/smartcut/domain"
+	timelineapp "github.com/li904338203/xtv/backend/internal/timeline/app"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
+	timelinerepo "github.com/li904338203/xtv/backend/internal/timeline/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // planned 先 AI 剪一版（三段，origin=ai），再模拟用户亲手改过第一段（origin=user）。返回当前版本。

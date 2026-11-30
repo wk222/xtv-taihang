@@ -10,7 +10,7 @@
  *    下游受理按产出取 —— 两个不一样的话，同一个节点在两条路上是两条片子。
  * ⚠️ 重新导出后旧发布节点**不自动替换**，只在角标上说「剪辑已更新」（SCT-24）：用户可能正拿旧版去生成。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import type { GenerationView, JsonObject } from "~/types/canvas";
 
 type RenderJob = components["schemas"]["RenderJob"];

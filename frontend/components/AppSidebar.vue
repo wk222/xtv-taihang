@@ -77,8 +77,8 @@ watch(() => route.fullPath, closeMobile);
 <template>
   <aside class="platform-sidebar" :class="{ collapsed, open: mobileOpen }" aria-label="平台导航">
     <div class="sidebar-brand-row">
-      <NuxtLink to="/" class="sidebar-brand" aria-label="tabtv 首页">
-        <img class="brand-mark" src="/brand/logo-mark.png" alt="" draggable="false"><strong><img class="brand-word" src="/brand/logo-word.png" alt="tabtv" draggable="false"></strong>
+      <NuxtLink to="/" class="sidebar-brand" aria-label="xtv 首页">
+        <img class="brand-mark" src="/brand/logo-mark.png" alt="" draggable="false"><strong><img class="brand-word" src="/brand/logo-word.png" alt="xtv" draggable="false"></strong>
       </NuxtLink>
       <!--
         收起 / 展开放在右上角（对标小云雀）。收起后它叠在 logo 上、悬停时才出现 ——

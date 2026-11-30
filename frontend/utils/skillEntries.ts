@@ -8,7 +8,7 @@
  *    MK-4 / MKT-AC-23）；营销页传进来的是 `GET /agent/skills?scene=marketing` 的结果。
  * ⚠️ 不改入参数组（`sort` 是原地排序，直接排会把 store 里缓存的技能列表顺序也改掉）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 
 /** 技能快捷入口最多几个（设计 02 §5、MKT-F-20）。 */
 export const MAX_SKILL_ENTRIES = 6;

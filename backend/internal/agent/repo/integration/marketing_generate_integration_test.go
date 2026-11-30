@@ -17,14 +17,14 @@ import (
 	"testing"
 	"time"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
-	agenttools "github.com/li904338203/tabtv/backend/internal/agent/tools"
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	"github.com/li904338203/tabtv/backend/internal/wiring"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
+	agenttools "github.com/li904338203/xtv/backend/internal/agent/tools"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	"github.com/li904338203/xtv/backend/internal/wiring"
 )
 
 // declaredProbe 是受理侧的输入解析：记下受理收到的声明输入，原样作为解析结果（进 inputs_snapshot）。

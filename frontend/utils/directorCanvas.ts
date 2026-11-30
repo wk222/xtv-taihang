@@ -5,7 +5,7 @@
  * ⚠️ 场景正文不进 canvasData（DRK-9）：节点 params 里只有 `sceneId` 与截图时镜像过来的几个字段
  *    （`outputMediaId` / `cover` / `captures`，dev/03 §7.1），这里只读这些。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import type { CanvasEdge, CanvasNode, JsonObject } from "~/types/canvas";
 import { canvasMediaRole, canvasRoleCharacters, orderedTargetEdges, outputMediaIdOf, referenceResource, referenceResources, type UploadedReference } from "~/utils/canvas";
 

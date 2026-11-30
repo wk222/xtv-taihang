@@ -7,9 +7,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
 )
 
 // quote（dev/01 §5.3）：包 QuoteWithFacts，返回金额、单位与不可用原因。

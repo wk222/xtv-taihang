@@ -11,7 +11,7 @@ import (
 
 func TestSanitizeName(t *testing.T) {
 	for in, want := range map[string]string{
-		"a.png": "a.png", "../../etc/passwd": "passwd", `..\..\x.mp4`: "x.mp4", "": "tabtv-download",
+		"a.png": "a.png", "../../etc/passwd": "passwd", `..\..\x.mp4`: "x.mp4", "": "xtv-download",
 	} {
 		if got := sanitizeName(in); got != want {
 			t.Errorf("%q → %q，期望 %q", in, got, want)

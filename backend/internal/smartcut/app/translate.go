@@ -8,11 +8,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/smartcut/domain"
-	"github.com/li904338203/tabtv/backend/internal/smartcut/repo"
-	timelinedomain "github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/smartcut/domain"
+	"github.com/li904338203/xtv/backend/internal/smartcut/repo"
+	timelinedomain "github.com/li904338203/xtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 字幕翻译（docs/agent/smartcut SCT-36，SC-F-125 / 126，POST .../translate）。

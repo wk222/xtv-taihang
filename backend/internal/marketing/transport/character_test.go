@@ -11,8 +11,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/marketing/app"
-	"github.com/li904338203/tabtv/backend/internal/marketing/repo"
+	"github.com/li904338203/xtv/backend/internal/marketing/app"
+	"github.com/li904338203/xtv/backend/internal/marketing/repo"
 )
 
 // 角色库路由层：挂没挂对、公开的营销角色不漏媒体 ID、停用即 404。

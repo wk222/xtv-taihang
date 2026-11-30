@@ -8,15 +8,15 @@ import (
 	"strings"
 	"testing"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	catalogrepo "github.com/li904338203/tabtv/backend/internal/catalog/repo"
-	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
-	providerapp "github.com/li904338203/tabtv/backend/internal/provider/app"
-	smartcutapp "github.com/li904338203/tabtv/backend/internal/smartcut/app"
-	timelineapp "github.com/li904338203/tabtv/backend/internal/timeline/app"
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/wiring"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	catalogrepo "github.com/li904338203/xtv/backend/internal/catalog/repo"
+	genrepo "github.com/li904338203/xtv/backend/internal/generation/repo"
+	providerapp "github.com/li904338203/xtv/backend/internal/provider/app"
+	smartcutapp "github.com/li904338203/xtv/backend/internal/smartcut/app"
+	timelineapp "github.com/li904338203/xtv/backend/internal/timeline/app"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/wiring"
 )
 
 // setupAudioGen 在 setupClip 之上加三个模型：火山豆包音乐（30~60 秒，1 积分/秒）、ElevenLabs（3~300 秒，2 积分/秒）、

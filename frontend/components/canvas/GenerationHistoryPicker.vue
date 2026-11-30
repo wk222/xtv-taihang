@@ -8,7 +8,7 @@
  * - 多选，确认后一次建成「已有产出」节点（useCanvasResourceNodes，一次撤销撤掉整批），选中与对焦由画布做。
  */
 import { AudioLines, Check, LoaderCircle, Video, X } from "@lucide/vue";
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { historyNodeTitle, historyOutputs, type HistoryOutput, type ResourceMediaType } from "~/utils/canvasResources";
 
 type Generation = components["schemas"]["Generation"];

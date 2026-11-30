@@ -10,7 +10,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/catalog/repo"
+	"github.com/li904338203/xtv/backend/internal/catalog/repo"
 )
 
 func TestListUsableModels_下发hasNativeAudio(t *testing.T) {

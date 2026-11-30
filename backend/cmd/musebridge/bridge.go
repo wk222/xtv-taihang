@@ -15,10 +15,10 @@ import (
 	"time"
 )
 
-// bridge 把 muse2api（本机的免费视频通道，OpenAI 形状但词表不同）转成 tabtv 的 openai_video 协议。
+// bridge 把 muse2api（本机的免费视频通道，OpenAI 形状但词表不同）转成 xtv 的 openai_video 协议。
 //
-// 为什么要一层转接而不是给 tabtv 加一个协议：
-//   - tabtv 的 openai_video 发的是「OpenAI 信封 + metadata 里放规格与参考」，期望状态词是
+// 为什么要一层转接而不是给 xtv 加一个协议：
+//   - xtv 的 openai_video 发的是「OpenAI 信封 + metadata 里放规格与参考」，期望状态词是
 //     queued / in_progress / completed / failed，产物在 result_url；
 //   - muse2api 读的是 prompt / duration|seconds / size / image，状态词是 queued / running /
 //     succeeded / failed / cancelled，产物在 result.url，而且忽略 metadata；
@@ -127,7 +127,7 @@ func (in submitIn) check(maxSecs int) string {
 }
 
 // imageData 把参考图取成 data URI。自己取而不是把地址转给 muse2api：它自己取图会拦内网地址，
-// 而 tabtv 给的图常常就在本机。
+// 而 xtv 给的图常常就在本机。
 func (b *bridge) imageData(ctx context.Context, ref string) (string, error) {
 	if strings.HasPrefix(ref, "data:") {
 		return ref, nil
@@ -207,7 +207,7 @@ func (b *bridge) submit(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "%s", msg)
 		return
 	}
-	// 模型名固定：tabtv 里的型号码是我们自己起的名字，muse2api 只认 muse-video。
+	// 模型名固定：xtv 里的型号码是我们自己起的名字，muse2api 只认 muse-video。
 	body := map[string]any{"model": "muse-video", "prompt": in.Prompt, "duration": in.Seconds}
 	if size := museSize(in.Metadata.Ratio); size != "" {
 		body["size"] = size
@@ -289,12 +289,12 @@ func (b *bridge) query(w http.ResponseWriter, r *http.Request) {
 	switch st {
 	case "completed":
 		if t.Result == nil || t.Result.URL == "" {
-			// 不替上游编地址：让 tabtv 把它当失败，原文落进错误信息。
+			// 不替上游编地址：让 xtv 把它当失败，原文落进错误信息。
 			out["status"] = "failed"
 			out["error"] = map[string]any{"message": "muse2api 说完成了但没有给视频地址"}
 			break
 		}
-		// 相对路径：tabtv 的下载层按 Provider 地址补全，补全后同源。
+		// 相对路径：xtv 的下载层按 Provider 地址补全，补全后同源。
 		out["result_url"] = "/v1/videos/" + id + "/content"
 		out["requires_auth"] = false
 	case "failed":

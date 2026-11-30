@@ -1,5 +1,5 @@
 {
-  "name": "@tabtv/ui",
+  "name": "@xtv/ui",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -10,7 +10,7 @@
     "./tokens.css": "./src/tokens.css"
   },
   "scripts": {
-    "build": "echo '@tabtv/ui 以源码形式被消费，无需构建'",
+    "build": "echo '@xtv/ui 以源码形式被消费，无需构建'",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },

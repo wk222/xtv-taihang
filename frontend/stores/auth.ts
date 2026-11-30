@@ -1,7 +1,7 @@
 /**
  * 本机身份（TT-T-15，dev/03 修订块 R-1）。
  *
- * tabtv 没有登录：后端每次启动给本机用户签一张令牌，并在每个请求上自动补上（desktop/local.go 的 LocalAuth）。
+ * xtv 没有登录：后端每次启动给本机用户签一张令牌，并在每个请求上自动补上（desktop/local.go 的 LocalAuth）。
  * 这个 store 因此只是一个「永远已登录」的桩 —— 形状与来源系统一致（user / isAuthenticated / accessToken /
  * withTokenRefresh / loadProfile / setWatermarkOff …），29 个调用方一行不改。
  *
@@ -66,7 +66,7 @@ export const useAuthStore = defineStore("auth", () => {
 
   // 以下为被排除功能留下的空实现（登录 / 注册 / 找回密码 / 退出），入口已删除。
   const unsupported = async () => {
-    throw new Error("tabtv 没有账号体系");
+    throw new Error("xtv 没有账号体系");
   };
 
   return {

@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	timelinedomain "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	timelinedomain "github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // 语音识别的选材与缓存键（docs/agent/smartcut SCT-33，SC-F-120~124）。

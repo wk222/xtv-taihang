@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
 )
 
 // 04 文档第 5 节第一批修复（P-01 / P-02 / P-03 / P-09 / P-10 / P-11）的行为测试。

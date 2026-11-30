@@ -8,8 +8,8 @@ import (
 	"errors"
 	"testing"
 
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	"github.com/li904338203/tabtv/backend/internal/generation/repo"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	"github.com/li904338203/xtv/backend/internal/generation/repo"
 )
 
 // 作品自动登记：用户不再手动提交作品，成功的图片/视频/音频生成自动进作品库（落 pending）。

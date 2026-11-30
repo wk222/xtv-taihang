@@ -8,7 +8,7 @@
  * - 被限流（42901 / 42902）时记下「多少秒后可以再试」（`markLimited`）：面板与剪辑台的按钮都据此置灰并说出时间
  *   （SC-AC-35）。配置里只有本小时的次数，没有「几点可以再试」，这个数只有 429 的响应里有。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 
 export type SmartcutConfigValue = components["schemas"]["SmartcutConfig"];
 export type SmartcutConfigState = "idle" | "loading" | "ready" | "error";

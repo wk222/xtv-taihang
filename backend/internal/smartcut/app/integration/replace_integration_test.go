@@ -7,12 +7,12 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
-	smartcutapp "github.com/li904338203/tabtv/backend/internal/smartcut/app"
-	timelineapp "github.com/li904338203/tabtv/backend/internal/timeline/app"
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	timelinerepo "github.com/li904338203/tabtv/backend/internal/timeline/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
+	smartcutapp "github.com/li904338203/xtv/backend/internal/smartcut/app"
+	timelineapp "github.com/li904338203/xtv/backend/internal/timeline/app"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
+	timelinerepo "github.com/li904338203/xtv/backend/internal/timeline/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
 )
 
 func (e planEnv) summary(t *testing.T) smartcutapp.Summary {

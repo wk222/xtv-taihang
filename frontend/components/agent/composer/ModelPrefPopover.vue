@@ -11,10 +11,10 @@
  * - 推理模型页签只列 `agentCapable` 模型；它没有「智能匹配」（服务端没有默认推理模型）；
  * - 画幅 / 分辨率 / 时长的选项取自 `/canvas/config` 里视频节点的 `param_def`（与画布同源，不写死），
  *   另加「智能」= 不指定，由 Agent 按需求决定；
- * - 角标只显示目录里真有的（tabtv 没有会员门槛，目前没有角标），可用模型没有说明行（目录没有介绍字段），不编文案；
+ * - 角标只显示目录里真有的（xtv 没有会员门槛，目前没有角标），可用模型没有说明行（目录没有介绍字段），不编文案；
  * - 对标里的「生成模式 正常 / 自动」我们没有对应能力，不做假控件；
  * - 改动只影响**本会话**后续轮次（父组件走 `agent.patchSession`）；「设为默认」才写用户偏好（`agentPrefs`）。
- * - tabtv 不计价（TT-T-14）：不显示单价。
+ * - xtv 不计价（TT-T-14）：不显示单价。
  *
  * **直接生成（`direct`，创造页）复用同一个胶囊与浮层**：
  * - 只出现当前模式那一个页签（视频 / 图片 / 音频），不出现与当前模式无关的页签；
@@ -25,7 +25,7 @@
  * - 改动直接写回父组件的参数（`direct-update`），没有「设为默认」。
  */
 import { Box, ChevronDown, ChevronRight, Info, Mic2, Sparkles } from "@lucide/vue";
-import type { components as ApiComponents } from "@tabtv/api-client";
+import type { components as ApiComponents } from "@xtv/api-client";
 import DynamicControl from "~/components/canvas/DynamicControl.vue";
 import type { OptionKind } from "~/stores/agentPrefs";
 import type { JsonObject } from "~/types/canvas";

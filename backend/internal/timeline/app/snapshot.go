@@ -4,10 +4,10 @@ import (
 	"context"
 	"strconv"
 
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	"github.com/li904338203/tabtv/backend/internal/timeline/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/timeline/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 快照的列出与恢复（docs/agent/smartcut SCD-18、SC-F-144~146）。

@@ -6,8 +6,8 @@
  * ⚠️ 禁用理由给**最根本的那一条**（CLAUDE.md §5.17 / §5.18）：只读排在最前 —— 否则只读成员会去改描述、
  *    去等配额，而真正的原因从头到尾都是他没有权限。
  */
-import { ErrorCode } from "@tabtv/api-client";
-import type { components } from "@tabtv/api-client";
+import { ErrorCode } from "@xtv/api-client";
+import type { components } from "@xtv/api-client";
 import type { WorkspaceRole } from "./agentState";
 import { errorCode } from "./asyncState";
 import type { DirectorUpstreamImage } from "./directorCanvas";

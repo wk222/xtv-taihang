@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/smartcut/domain"
+	"github.com/li904338203/xtv/backend/internal/smartcut/domain"
 )
 
 // 给模型的 user 消息（SCD-25）：要求、规格、素材卡片、镜头 / 句子、拼图说明都放在这里；

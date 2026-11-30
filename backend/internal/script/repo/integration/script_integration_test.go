@@ -17,12 +17,12 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/id"
-	"github.com/li904338203/tabtv/backend/internal/platform/testsupport"
-	scriptapp "github.com/li904338203/tabtv/backend/internal/script/app"
-	"github.com/li904338203/tabtv/backend/internal/script/domain"
-	"github.com/li904338203/tabtv/backend/internal/script/repo"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/id"
+	"github.com/li904338203/xtv/backend/internal/platform/testsupport"
+	scriptapp "github.com/li904338203/xtv/backend/internal/script/app"
+	"github.com/li904338203/xtv/backend/internal/script/domain"
+	"github.com/li904338203/xtv/backend/internal/script/repo"
 )
 
 const (

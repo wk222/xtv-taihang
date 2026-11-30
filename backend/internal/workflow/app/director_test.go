@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/workflow/domain"
-	"github.com/li904338203/tabtv/backend/internal/workflow/repo"
+	"github.com/li904338203/xtv/backend/internal/workflow/domain"
+	"github.com/li904338203/xtv/backend/internal/workflow/repo"
 )
 
 // 整图里的 3D 导演台（DRT-06）：解析出静态素材、按媒体算下游指纹、派发时改写成 reference 输入。

@@ -4,10 +4,10 @@ import (
 	"context"
 	"strconv"
 
-	"github.com/li904338203/tabtv/backend/internal/smartcut/domain"
-	timelinedomain "github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/smartcut/domain"
+	timelinedomain "github.com/li904338203/xtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 素材过期与原位替换（docs/agent/smartcut SCT-30，SC-F-150~153）：上游重新生成之后，只把同一来源节点的新产物

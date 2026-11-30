@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// 设了 TABTV_DUMP_EXT_TOOLS=<文件> 就把清单写出去：给 AgentGo 那边的校验、或手工放进它的数据目录用。
+// 设了 XTV_DUMP_EXT_TOOLS=<文件> 就把清单写出去：给 AgentGo 那边的校验、或手工放进它的数据目录用。
 // 没设时只检查清单能序列化、工具名唯一。
 func TestExtManifest_可序列化且名字唯一(t *testing.T) {
 	g := newExtGateway(nil, 1, 1)
@@ -22,7 +22,7 @@ func TestExtManifest_可序列化且名字唯一(t *testing.T) {
 		}
 		names[tool.Name] = true
 	}
-	if out := os.Getenv("TABTV_DUMP_EXT_TOOLS"); out != "" {
+	if out := os.Getenv("XTV_DUMP_EXT_TOOLS"); out != "" {
 		if err := os.WriteFile(out, append(raw, '\n'), 0o644); err != nil {
 			t.Fatal(err)
 		}

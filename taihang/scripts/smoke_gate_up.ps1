@@ -18,9 +18,9 @@
   pwsh -File taihang\scripts\smoke_gate_up.ps1 -Nuxt
 #>
 param(
-  [string]$Root = $(if ($env:SMOKE_ROOT) { $env:SMOKE_ROOT } else { 'D:\tabtv\tmp\smoke' }),   # fast_env.ps1 会把它指到 F:
-  [string]$Bin = 'D:\tabtv\tmp\bin',
-  [string]$PgHome = 'D:\tabtv\pg',
+  [string]$Root = $(if ($env:SMOKE_ROOT) { $env:SMOKE_ROOT } else { 'D:\xtv\tmp\smoke' }),   # fast_env.ps1 会把它指到 F:
+  [string]$Bin = 'D:\xtv\tmp\bin',
+  [string]$PgHome = 'D:\xtv\pg',
   [int]$FakePort = 18090,
   [int]$ApiPort = 8180,
   [int]$WebPort = 3000,
@@ -57,9 +57,9 @@ if (-not $NoBuild) {
 if ($FreshData -and (Test-Path (Join-Path $Root 'data'))) { Remove-Item -Recurse -Force (Join-Path $Root 'data') }
 New-Item -ItemType Directory -Force (Join-Path $Root 'data') | Out-Null
 
-if (-not $env:TEMP -or $env:TEMP -like 'C:*') { $env:TEMP = 'D:\tabtv\tmp'; $env:TMP = 'D:\tabtv\tmp' }   # 不放 C 盘；已被 fast_env.ps1 指到 F: 就不动
-$env:TABTV_DATA_DIR = Join-Path $Root 'data'
-$env:TABTV_PG_HOME = $PgHome
+if (-not $env:TEMP -or $env:TEMP -like 'C:*') { $env:TEMP = 'D:\xtv\tmp'; $env:TMP = 'D:\xtv\tmp' }   # 不放 C 盘；已被 fast_env.ps1 指到 F: 就不动
+$env:XTV_DATA_DIR = Join-Path $Root 'data'
+$env:XTV_PG_HOME = $PgHome
 $env:SEEAITV_DEV_ALLOW_PRIVATE_NETWORK = 'true'   # 假上游在回环地址
 $env:NUXT_TELEMETRY_DISABLED = '1'
 

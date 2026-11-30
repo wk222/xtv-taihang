@@ -7,14 +7,14 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	"github.com/li904338203/tabtv/backend/internal/catalog/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/catalog/domain"
+	"github.com/li904338203/xtv/backend/internal/catalog/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 图片预设的写接口（TT-T-20，TT-F-31）。来源系统的预设只能由 seed 写、后台只读；
-// tabtv 的使用者要能自己调配方、加玩法、停用不用的。
+// xtv 的使用者要能自己调配方、加玩法、停用不用的。
 //
 // ⚠️ 停用不删行：历史节点 params 里存着 presetCode，删了它们的配方就查不到了。
 // ⚠️ 改完 bump 画布配置版本：前端按 revision 缓存配置，不 bump 的话选择器里看不到新预设。

@@ -5,10 +5,10 @@ import (
 	"errors"
 	"strconv"
 
-	"github.com/li904338203/tabtv/backend/internal/smartcut/domain"
-	timelinedomain "github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/smartcut/domain"
+	timelinedomain "github.com/li904338203/xtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // Agent / MCP 的智能剪辑（docs/agent/smartcut SCT-41，SC-F-160~166）：只读详情、免费的 AI 剪辑直接写入、把脚本时间线绑到节点。

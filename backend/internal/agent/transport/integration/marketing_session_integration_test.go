@@ -14,17 +14,17 @@ import (
 	"strings"
 	"testing"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
-	marketingapp "github.com/li904338203/tabtv/backend/internal/marketing/app"
-	mktdomain "github.com/li904338203/tabtv/backend/internal/marketing/domain"
-	marketingrepo "github.com/li904338203/tabtv/backend/internal/marketing/repo"
-	mediaapp "github.com/li904338203/tabtv/backend/internal/media/app"
-	mediarepo "github.com/li904338203/tabtv/backend/internal/media/repo"
-	scriptapp "github.com/li904338203/tabtv/backend/internal/script/app"
-	scriptrepo "github.com/li904338203/tabtv/backend/internal/script/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/wiring"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
+	marketingapp "github.com/li904338203/xtv/backend/internal/marketing/app"
+	mktdomain "github.com/li904338203/xtv/backend/internal/marketing/domain"
+	marketingrepo "github.com/li904338203/xtv/backend/internal/marketing/repo"
+	mediaapp "github.com/li904338203/xtv/backend/internal/media/app"
+	mediarepo "github.com/li904338203/xtv/backend/internal/media/repo"
+	scriptapp "github.com/li904338203/xtv/backend/internal/script/app"
+	scriptrepo "github.com/li904338203/xtv/backend/internal/script/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/wiring"
 )
 
 type mktEnv struct {

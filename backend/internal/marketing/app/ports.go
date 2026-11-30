@@ -8,7 +8,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/audit"
+	"github.com/li904338203/xtv/backend/internal/platform/audit"
 )
 
 // ModelFacts 是推荐模型校验要的事实（目录域提供）。

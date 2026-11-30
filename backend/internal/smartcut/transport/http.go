@@ -12,12 +12,12 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	collabdomain "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	collabtransport "github.com/li904338203/tabtv/backend/internal/collaboration/transport"
-	smartcutapp "github.com/li904338203/tabtv/backend/internal/smartcut/app"
-	smartcutdomain "github.com/li904338203/tabtv/backend/internal/smartcut/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	collabdomain "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	collabtransport "github.com/li904338203/xtv/backend/internal/collaboration/transport"
+	smartcutapp "github.com/li904338203/xtv/backend/internal/smartcut/app"
+	smartcutdomain "github.com/li904338203/xtv/backend/internal/smartcut/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // Handler 智能剪辑的路由。

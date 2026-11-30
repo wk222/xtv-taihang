@@ -3,13 +3,13 @@ package wiring
 import (
 	"context"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	smartcutapp "github.com/li904338203/tabtv/backend/internal/smartcut/app"
-	timelineapp "github.com/li904338203/tabtv/backend/internal/timeline/app"
-	timelinedomain "github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	timelinerepo "github.com/li904338203/tabtv/backend/internal/timeline/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	smartcutapp "github.com/li904338203/xtv/backend/internal/smartcut/app"
+	timelineapp "github.com/li904338203/xtv/backend/internal/timeline/app"
+	timelinedomain "github.com/li904338203/xtv/backend/internal/timeline/domain"
+	timelinerepo "github.com/li904338203/xtv/backend/internal/timeline/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // Agent / MCP 的智能剪辑端口（docs/agent/smartcut SCT-41）：只做类型转换，规则在 smartcut/app 与 internal/canvasgen。

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/testsupport"
-	"github.com/li904338203/tabtv/backend/migrations"
+	"github.com/li904338203/xtv/backend/internal/platform/testsupport"
+	"github.com/li904338203/xtv/backend/migrations"
 )
 
 // 迁移 00066（DRT-29）在已有数据上的行为：仍是旧版原文的「节点与连线」改成新文本，运营改过的不动，

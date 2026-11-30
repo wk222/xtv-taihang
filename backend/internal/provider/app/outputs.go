@@ -9,9 +9,9 @@ import (
 	"net/url"
 	"strings"
 
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	"github.com/li904338203/tabtv/backend/internal/provider/protocol"
-	"github.com/li904338203/tabtv/backend/internal/provider/transport"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	"github.com/li904338203/xtv/backend/internal/provider/protocol"
+	"github.com/li904338203/xtv/backend/internal/provider/transport"
 )
 
 // materialize 把协议解析出的产物变成可归档的形态。

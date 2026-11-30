@@ -14,7 +14,7 @@
  */
 import { provide } from "vue";
 import { ElMessage } from "element-plus";
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { useSmartcutPreviewAssets } from "~/composables/useSmartcutPreviewAssets";
 import type { SmartcutEditResult } from "~/utils/smartcutContent";
 import {

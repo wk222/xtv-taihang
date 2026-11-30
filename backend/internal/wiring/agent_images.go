@@ -8,13 +8,13 @@ import (
 	"fmt"
 	"io"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	agentrepo "github.com/li904338203/tabtv/backend/internal/agent/repo"
-	agenttools "github.com/li904338203/tabtv/backend/internal/agent/tools"
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	catalogdomain "github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	mediaapp "github.com/li904338203/tabtv/backend/internal/media/app"
-	providerapp "github.com/li904338203/tabtv/backend/internal/provider/app"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	agentrepo "github.com/li904338203/xtv/backend/internal/agent/repo"
+	agenttools "github.com/li904338203/xtv/backend/internal/agent/tools"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	catalogdomain "github.com/li904338203/xtv/backend/internal/catalog/domain"
+	mediaapp "github.com/li904338203/xtv/backend/internal/media/app"
+	providerapp "github.com/li904338203/xtv/backend/internal/provider/app"
 )
 
 // maxReasoningImageBytes 单张内联图的上限：640 档的 PNG / JPEG 缩完只有几十到几百 KB；

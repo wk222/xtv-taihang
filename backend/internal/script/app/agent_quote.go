@@ -5,10 +5,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/li904338203/tabtv/backend/internal/script/domain"
-	"github.com/li904338203/tabtv/backend/internal/script/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/script/domain"
+	"github.com/li904338203/xtv/backend/internal/script/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 画布 Agent（AGT-50）在付费步骤之前要先报价：资产批量出图、分镜图组（建组即提交）、组执行

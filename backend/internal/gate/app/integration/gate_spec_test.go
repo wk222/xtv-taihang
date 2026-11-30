@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	gaterepo "github.com/li904338203/tabtv/backend/internal/gate/repo"
+	gaterepo "github.com/li904338203/xtv/backend/internal/gate/repo"
 )
 
 // 受理时规格落库：时长、条数、计价数量与单价、用户参数里的画幅 / 清晰度 / 音频，

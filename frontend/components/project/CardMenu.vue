@@ -8,7 +8,7 @@
  *
  * 样式沿用全部项目页的 `.library-actions*` —— 三处看起来一样，是因为它们**就是**同一套。
  */
-import type { components as ApiComponents } from "@tabtv/api-client";
+import type { components as ApiComponents } from "@xtv/api-client";
 import { ChevronRight, Copy, Download, FolderClosed, Inbox, LayoutDashboard, MoreHorizontal, Pencil, SquareArrowOutUpRight, Trash2 } from "@lucide/vue";
 import type { ProjectCardRef } from "~/composables/useProjectActions";
 import { folderMenuMode } from "~/utils/projectMenu";

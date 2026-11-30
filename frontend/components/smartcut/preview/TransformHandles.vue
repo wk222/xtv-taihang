@@ -6,7 +6,7 @@
  * 拖动中只发 `preview`（外壳拿它刷新预览），松手发一次 `commit`（一步撤销）；Esc / 指针被取消时发 `cancel`。
  * 每次 pointermove 都从**拖动开始时**的变换算，不累加（累加会把舍入误差越拖越大）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import {
   smartcutTransformHandles,
   smartcutTransformMove,

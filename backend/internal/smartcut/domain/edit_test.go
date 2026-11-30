@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	tl "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	tl "github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // editBase 四段：c1 用户改过的、c2~c4 是 AI 剪的；c3 上跟着一条铺满的字幕，c4 上跟着一条半段的字幕；一个文字层。

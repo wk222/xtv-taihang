@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { components } from '~/types/legacy';
-import type { components as ApiComponents } from "@tabtv/api-client";
+import type { components as ApiComponents } from "@xtv/api-client";
 import { ArrowUp, Image as ImageIcon, LoaderCircle, Save, X } from "@lucide/vue";
 import { ElMessage } from "element-plus";
 import DynamicControl from "./DynamicControl.vue";

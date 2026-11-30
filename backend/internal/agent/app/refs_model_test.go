@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
 )
 
 // 会话 107398945801502720：首条消息的引用原样附给模型，模型把商品库商品的 id 当成 referenceId

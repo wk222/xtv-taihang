@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
 
 	"github.com/go-text/typesetting/font"
 	"github.com/go-text/typesetting/shaping"

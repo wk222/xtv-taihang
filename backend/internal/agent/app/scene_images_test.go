@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
 )
 
 // fakeImages 是 SceneImages 的假实现：mediaId → data: 地址；记录取了哪些。

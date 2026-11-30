@@ -8,7 +8,7 @@
  *   - `media`：id 就是媒体 ID。只显示图片（`mediaKind=image`；旧数据没写类型的也试一下，取不到就是占位）。
  * 画布节点、资产、源视频这些仍然只是胶囊。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 
 type SceneInput = components["schemas"]["AgentSceneInput"];
 

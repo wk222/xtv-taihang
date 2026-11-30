@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/timeline/repo"
+	"github.com/li904338203/xtv/backend/internal/timeline/repo"
 )
 
 // timeline.updated 的载荷逐字段对 schema（api/events/timeline-updated.schema.json）：

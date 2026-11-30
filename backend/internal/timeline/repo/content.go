@@ -8,7 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // 整份保存（docs/agent/smartcut SCT-05、SCD-15）：一个事务把整条时间线写成给定的样子。

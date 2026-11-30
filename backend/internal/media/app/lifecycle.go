@@ -8,10 +8,10 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/media/domain"
-	"github.com/li904338203/tabtv/backend/internal/media/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/media/domain"
+	"github.com/li904338203/xtv/backend/internal/media/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 媒体生命周期：受保护读取、缩略图、活动引用保护、孤儿回收。

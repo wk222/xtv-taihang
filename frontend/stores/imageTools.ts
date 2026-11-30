@@ -3,7 +3,7 @@ import type { ImageToolInfo, ImageToolRequest } from "~/utils/imageTools";
 
 /**
  * 一次编辑器的能力校验（`POST /generations/estimate`，IMG-UX-02：校验中显示加载，失败显示原因并禁用发送）。
- * tabtv 不计价（TT-T-14）：只关心能不能发，不显示积分。
+ * xtv 不计价（TT-T-14）：只关心能不能发，不显示积分。
  */
 export type ImageToolQuote = {
   loading: boolean;

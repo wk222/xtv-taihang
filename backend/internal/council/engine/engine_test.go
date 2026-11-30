@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/council/domain"
-	"github.com/li904338203/tabtv/backend/internal/council/engine"
+	"github.com/li904338203/xtv/backend/internal/council/domain"
+	"github.com/li904338203/xtv/backend/internal/council/engine"
 )
 
 const (

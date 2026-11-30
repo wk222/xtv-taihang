@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/pgembed/testcluster"
+	"github.com/li904338203/xtv/backend/internal/platform/pgembed/testcluster"
 )
 
 func main() {

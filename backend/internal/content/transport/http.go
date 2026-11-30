@@ -10,12 +10,12 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	collabtransport "github.com/li904338203/tabtv/backend/internal/collaboration/transport"
-	"github.com/li904338203/tabtv/backend/internal/content/app"
-	"github.com/li904338203/tabtv/backend/internal/content/domain"
-	"github.com/li904338203/tabtv/backend/internal/content/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	collabtransport "github.com/li904338203/xtv/backend/internal/collaboration/transport"
+	"github.com/li904338203/xtv/backend/internal/content/app"
+	"github.com/li904338203/xtv/backend/internal/content/domain"
+	"github.com/li904338203/xtv/backend/internal/content/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // MediaServer 由媒体域实现：把一份媒体按 ID 吐给客户端。

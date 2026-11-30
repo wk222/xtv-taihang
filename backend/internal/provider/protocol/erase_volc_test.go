@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
 )
 
 // docs/agent/smartcut SCT-38：火山 MediaKit 去字幕。

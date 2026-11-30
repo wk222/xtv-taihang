@@ -10,9 +10,9 @@ import (
 	"context"
 	"testing"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	catalogdomain "github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	catalogdomain "github.com/li904338203/xtv/backend/internal/catalog/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
 )
 
 func TestInputLimit_与报价能力矩阵同一份(t *testing.T) {

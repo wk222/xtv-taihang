@@ -141,6 +141,6 @@ jobs:
           tag="third-party-ffmpeg-${{ inputs.version }}"
           gh release view "$tag" -R "${{ github.repository }}" >/dev/null 2>&1 \
             || gh release create "$tag" -R "${{ github.repository }}" --title "随包 ffmpeg ${{ inputs.version }}" \
-                 --notes "tabtv 随包的 LGPL ffmpeg / ffprobe 与对应源码。macOS 为 LGPL-2.1 自编，Windows / Linux 为 BtbN lgpl-shared 重打包（LGPL-3.0）。各包内 SOURCES.txt 列出组成与源码地址。" \
+                 --notes "xtv 随包的 LGPL ffmpeg / ffprobe 与对应源码。macOS 为 LGPL-2.1 自编，Windows / Linux 为 BtbN lgpl-shared 重打包（LGPL-3.0）。各包内 SOURCES.txt 列出组成与源码地址。" \
                  --prerelease
           gh release upload "$tag" -R "${{ github.repository }}" --clobber dist/*

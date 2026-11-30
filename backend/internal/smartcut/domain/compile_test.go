@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	tl "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	tl "github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // ---------------------------------------------------------------- 测试助手

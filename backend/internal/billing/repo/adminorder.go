@@ -8,7 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/billing/domain"
+	"github.com/li904338203/xtv/backend/internal/billing/domain"
 )
 
 // 后台订单检索与人工调账（AD-06、GAP-07、P11-04）。

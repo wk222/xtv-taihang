@@ -12,8 +12,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	"github.com/li904338203/tabtv/backend/internal/timeline/repo"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/timeline/repo"
 )
 
 func sameJSON(t *testing.T, got, want json.RawMessage) bool {

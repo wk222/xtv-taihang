@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/collaboration/domain"
+	"github.com/li904338203/xtv/backend/internal/collaboration/domain"
 )
 
 // withRole 造一个已经装好工作区上下文的请求（模拟 RequireWorkspace 跑过）。

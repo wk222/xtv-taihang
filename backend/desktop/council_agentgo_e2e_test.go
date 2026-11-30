@@ -11,14 +11,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
 )
 
 // AgentGo 发言人端到端（太行二开 M3 混合方案第二步，设计见 docs/太行tabtv二开_系统设计_2026-11-29.md §17）。
 //
 // 真实启动整个运行时，发言人换成一个假的 AgentGo 网关（照 AgentGo internal/gateway/openai.go 的行为做：
 // 只读 role=user 的消息、会话号取请求体的 user 字段、令牌走 Authorization: Bearer）。
-// 关键点：**tabtv 里一个文本厂商、一个文本模型都不建**，只把发言模型设成 agentgo，评审会照样开完。
+// 关键点：**xtv 里一个文本厂商、一个文本模型都不建**，只把发言模型设成 agentgo，评审会照样开完。
 //
 // 覆盖：设置里 AgentGo 的令牌读回只给掩码 → 评审会开完（评审提意见、修改员改稿、第二轮通过）→
 // 假网关上每位角色固定在自己的会话里（评审各 2 次、修改员 1 次）、令牌每次都带对、没有发过 system 消息 →
@@ -131,7 +131,7 @@ func TestCouncilE2E_AgentGo发言(t *testing.T) {
 		}
 	}
 
-	// ① 只配发言模型与 AgentGo 的地址、令牌。tabtv 里不建任何文本厂商与文本模型。
+	// ① 只配发言模型与 AgentGo 的地址、令牌。xtv 里不建任何文本厂商与文本模型。
 	code, out := call(http.MethodPut, "/api/v1/settings", map[string]any{
 		"council.model": "agentgo", "council.agentgo_url": ag.URL, "council.agentgo_token": agentGoE2EToken,
 		"council.rounds": 3,

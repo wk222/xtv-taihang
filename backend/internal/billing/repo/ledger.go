@@ -18,8 +18,8 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/li904338203/tabtv/backend/internal/billing/domain"
-	"github.com/li904338203/tabtv/backend/internal/platform/pgtext"
+	"github.com/li904338203/xtv/backend/internal/billing/domain"
+	"github.com/li904338203/xtv/backend/internal/platform/pgtext"
 )
 
 var (

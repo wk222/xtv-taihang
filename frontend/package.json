@@ -1,5 +1,5 @@
 {
-  "name": "@tabtv/web",
+  "name": "@xtv/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -18,7 +18,7 @@
     "@lucide/vue": "^1.24.0",
     "@mediapipe/tasks-vision": "1.1.1",
     "@pinia/nuxt": "0.11.3",
-    "@tabtv/api-client": "workspace:*",
+    "@xtv/api-client": "workspace:*",
     "@sparkjsdev/spark": "2.4.0",
     "@tanstack/vue-query": "5.101.2",
     "@tiptap/extensions": "3.32.1",

@@ -3,8 +3,8 @@ package app
 import (
 	"context"
 
-	"github.com/li904338203/tabtv/backend/internal/canvas/repo"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
+	"github.com/li904338203/xtv/backend/internal/canvas/repo"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
 )
 
 // DirectorSceneForBuild 取一个要被 AI 搭景的场景（docs/agent/director，DRT-19）：

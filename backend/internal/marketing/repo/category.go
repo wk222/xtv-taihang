@@ -6,7 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/marketing/domain"
+	"github.com/li904338203/xtv/backend/internal/marketing/domain"
 )
 
 // Category 是 marketing_category 的一行。

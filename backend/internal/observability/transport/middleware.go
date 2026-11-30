@@ -10,11 +10,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/observability/app"
-	"github.com/li904338203/tabtv/backend/internal/observability/domain"
-	"github.com/li904338203/tabtv/backend/internal/observability/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/logredact"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/observability/app"
+	"github.com/li904338203/xtv/backend/internal/observability/domain"
+	"github.com/li904338203/xtv/backend/internal/observability/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/logredact"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // SubjectIDs 由身份域提供：从上下文取当前用户/管理员/工作区。

@@ -152,7 +152,7 @@ func (openAIImages) BuildSubmit(job Job) (Request, error) {
 		// ⚠️ 多张参考图**每张一个 `image` 字段**（CD-80）：分镜图要同时参照这一镜的角色、场景、道具。
 		// 此前只发第一张、第二张当成蒙版 —— 带着五六张资产图的分镜图会把第二个角色的设定图当成「要重绘的区域」。
 		// 老系统对同一个上游（gpt-image-2 @ relay.example.com）就是这样发的，实测 6~7 张图返回 200。
-		// ⚠️ 官方多图字段名是 `image[]`（单张是 `image`）—— tabtv 核实官方文档后改（docs/research/厂商官方端点核实.md §1）。
+		// ⚠️ 官方多图字段名是 `image[]`（单张是 `image`）—— xtv 核实官方文档后改（docs/research/厂商官方端点核实.md §1）。
 		field := "image"
 		if len(refs) > 1 {
 			field = "image[]"

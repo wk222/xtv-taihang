@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/pkg/h264"
+	"github.com/li904338203/xtv/backend/pkg/h264"
 )
 
 // 本机 H.264 编码器的探测结果缓存（TT-T-27）。选择规则与参数映射在 pkg/h264。

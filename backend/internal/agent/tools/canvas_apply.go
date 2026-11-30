@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
 )
 
 // canvas_apply（AGT-24，dev/01 §5.3 / §6）：按操作写画布。

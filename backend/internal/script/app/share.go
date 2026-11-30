@@ -5,11 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/app"
-	collabdomain "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	"github.com/li904338203/tabtv/backend/internal/script/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/app"
+	collabdomain "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	"github.com/li904338203/xtv/backend/internal/script/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // MediaCopier 由媒体域实现：把一份媒体复制进另一个工作区。

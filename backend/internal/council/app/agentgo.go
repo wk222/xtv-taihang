@@ -14,11 +14,11 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/li904338203/tabtv/backend/internal/council/domain"
-	"github.com/li904338203/tabtv/backend/internal/council/engine"
-	"github.com/li904338203/tabtv/backend/internal/platform/settings"
-	"github.com/li904338203/tabtv/backend/internal/platform/usererr"
-	"github.com/li904338203/tabtv/backend/internal/provider/transport"
+	"github.com/li904338203/xtv/backend/internal/council/domain"
+	"github.com/li904338203/xtv/backend/internal/council/engine"
+	"github.com/li904338203/xtv/backend/internal/platform/settings"
+	"github.com/li904338203/xtv/backend/internal/platform/usererr"
+	"github.com/li904338203/xtv/backend/internal/provider/transport"
 )
 
 // 【太行二开】AgentGo 发言人（混合方案的第二步，设计见 docs/太行tabtv二开_系统设计_2026-11-29.md §17）。
@@ -291,7 +291,7 @@ func clipRunes(s string, n int) string {
 	return string([]rune(s)[:n]) + "…"
 }
 
-// Router 按这场会记下的发言模型分派：agentgo 走 AgentGo 会话，其余走 tabtv 的文本模型。
+// Router 按这场会记下的发言模型分派：agentgo 走 AgentGo 会话，其余走 xtv 的文本模型。
 // 认记录里的值（不是设置现在的值），所以一场会从头到尾是同一个发言人：中途改设置、
 // 或失败后重试，都不会半路换人。
 type Router struct {

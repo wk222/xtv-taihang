@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
 )
 
 // 扫描循环里挂着非生成对象的那条路径（AGT-50）：组 / 整图运行 / 渲染 / 一批资产图 / 同步文本调用。

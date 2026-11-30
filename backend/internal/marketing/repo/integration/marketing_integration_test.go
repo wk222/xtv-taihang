@@ -15,10 +15,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/marketing/domain"
-	"github.com/li904338203/tabtv/backend/internal/marketing/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/id"
-	"github.com/li904338203/tabtv/backend/internal/platform/testsupport"
+	"github.com/li904338203/xtv/backend/internal/marketing/domain"
+	"github.com/li904338203/xtv/backend/internal/marketing/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/id"
+	"github.com/li904338203/xtv/backend/internal/platform/testsupport"
 )
 
 func setup(t *testing.T) (*repo.Repo, func() int64) {

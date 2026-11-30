@@ -19,17 +19,17 @@ import (
 	xdraw "golang.org/x/image/draw"
 	_ "golang.org/x/image/webp" // 素材图片可能是 WebP
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
-	mediaapp "github.com/li904338203/tabtv/backend/internal/media/app"
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
-	providerapp "github.com/li904338203/tabtv/backend/internal/provider/app"
-	smartcutapp "github.com/li904338203/tabtv/backend/internal/smartcut/app"
-	smartcutdomain "github.com/li904338203/tabtv/backend/internal/smartcut/domain"
-	smartcutrepo "github.com/li904338203/tabtv/backend/internal/smartcut/repo"
-	timelineapp "github.com/li904338203/tabtv/backend/internal/timeline/app"
-	timelinedomain "github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	timelinerepo "github.com/li904338203/tabtv/backend/internal/timeline/repo"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	genrepo "github.com/li904338203/xtv/backend/internal/generation/repo"
+	mediaapp "github.com/li904338203/xtv/backend/internal/media/app"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
+	providerapp "github.com/li904338203/xtv/backend/internal/provider/app"
+	smartcutapp "github.com/li904338203/xtv/backend/internal/smartcut/app"
+	smartcutdomain "github.com/li904338203/xtv/backend/internal/smartcut/domain"
+	smartcutrepo "github.com/li904338203/xtv/backend/internal/smartcut/repo"
+	timelineapp "github.com/li904338203/xtv/backend/internal/timeline/app"
+	timelinedomain "github.com/li904338203/xtv/backend/internal/timeline/domain"
+	timelinerepo "github.com/li904338203/xtv/backend/internal/timeline/repo"
 )
 
 // AI 剪辑的端口适配（docs/agent/smartcut SCT-27）：目录、Provider、时间线、生成与媒体都接成 smartcut/app 的端口。

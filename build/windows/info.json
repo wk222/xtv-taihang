@@ -5,10 +5,10 @@
 	"info": {
 		"0000": {
 			"ProductVersion": "0.1.0",
-			"CompanyName": "tabtv contributors",
-			"FileDescription": "tabtv",
+			"CompanyName": "xtv contributors",
+			"FileDescription": "xtv",
 			"LegalCopyright": "Apache-2.0",
-			"ProductName": "tabtv",
+			"ProductName": "xtv",
 			"Comments": "太行二开版（Wails v3）"
 		}
 	}

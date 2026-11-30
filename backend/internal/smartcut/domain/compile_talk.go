@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode"
 
-	tl "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	tl "github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // 口播精剪（SC-F-98~100，dev/01 §4.3 第 2 条）：

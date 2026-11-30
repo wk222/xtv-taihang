@@ -6,8 +6,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/catalog/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/catalog/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // MountPresetAdmin 挂载图片预设的管理端（TT-T-20）：列表（含已停用）、新建、更新、启停、恢复内置版本。

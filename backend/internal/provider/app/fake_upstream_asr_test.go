@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
 )
 
 // SC-AC-52（联调）：在**真的跑着的假上游**（scripts/fake-upstream）下，三条识别路径都拿到字级或词级结果，单位是毫秒；

@@ -10,7 +10,7 @@
  *    对着新后端列表恒空、选了也不生效。
  * ⚠️ 提示词不在这里：拼接在服务端（列表本来就不下发 prompt）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { Image as ImageIcon, LoaderCircle, Search, Sparkles, Star, X } from "@lucide/vue";
 import { ElMessage } from "element-plus";
 import CameraMovePreview from "./CameraMovePreview.vue";

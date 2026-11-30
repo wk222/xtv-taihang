@@ -6,7 +6,7 @@
  * 拖动与键盘导航交给 TimelineView（它持有拖动状态与指针捕获）。
  */
 import { Eye, EyeOff, Volume2, VolumeX } from "@lucide/vue";
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import type { SmartcutTrackPatch } from "~/utils/smartcutEdit";
 import ClipBlock from "./ClipBlock.vue";
 import type { SmartcutLaneItem } from "./context";

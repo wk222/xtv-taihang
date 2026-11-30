@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/catalog/domain"
+	"github.com/li904338203/xtv/backend/internal/catalog/domain"
 )
 
 // 兜底是「库里一条都没有」时真正发给模型的内容：它本身也必须过用途契约，

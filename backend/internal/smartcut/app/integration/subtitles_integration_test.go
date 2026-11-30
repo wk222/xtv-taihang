@@ -10,13 +10,13 @@ import (
 	"sync/atomic"
 	"testing"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	catalogrepo "github.com/li904338203/tabtv/backend/internal/catalog/repo"
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	smartcutapp "github.com/li904338203/tabtv/backend/internal/smartcut/app"
-	timelineapp "github.com/li904338203/tabtv/backend/internal/timeline/app"
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	"github.com/li904338203/tabtv/backend/internal/wiring"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	catalogrepo "github.com/li904338203/xtv/backend/internal/catalog/repo"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	smartcutapp "github.com/li904338203/xtv/backend/internal/smartcut/app"
+	timelineapp "github.com/li904338203/xtv/backend/internal/timeline/app"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/wiring"
 )
 
 // twoLines 识别结果：「大家好」100~900、「今天讲剪辑」1500~2500（字级）。

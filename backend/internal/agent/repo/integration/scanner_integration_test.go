@@ -20,12 +20,12 @@ import (
 	"testing"
 	"time"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
-	"github.com/li904338203/tabtv/backend/internal/wiring"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	genrepo "github.com/li904338203/xtv/backend/internal/generation/repo"
+	"github.com/li904338203/xtv/backend/internal/wiring"
 )
 
 func (e *runnerEnv) scanner(cfg agentapp.ScannerConfig, ledger agentapp.Ledger) *agentapp.Scanner {

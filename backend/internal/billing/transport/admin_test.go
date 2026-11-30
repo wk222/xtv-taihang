@@ -3,7 +3,7 @@ package transport
 import (
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/billing/repo"
+	"github.com/li904338203/xtv/backend/internal/billing/repo"
 )
 
 // 后台订单检索此前收 cursor 却从不回下一页的游标：更早的订单在后台根本翻不到。

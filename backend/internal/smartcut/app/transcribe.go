@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/smartcut/domain"
-	timelinedomain "github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/smartcut/domain"
+	timelinedomain "github.com/li904338203/xtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 语音识别（docs/agent/smartcut SCT-33，SC-F-120~124，SCD-32）。

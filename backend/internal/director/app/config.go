@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // BuildConfig 是 `GET /director/build-config` 的结果：前端据此置灰并说明（DR-F-108）。

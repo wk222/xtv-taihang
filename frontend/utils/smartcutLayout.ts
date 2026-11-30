@@ -18,7 +18,7 @@
  *    （规则全文见 `api/fixtures/smartcut/README.md`「成片时间」一节），改规则时 fixture、Go、这里一起改。
  * ⚠️ 前端算的只用于显示与播放，保存后以服务端返回的时间线为准（dev/03 §11）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 
 type Transition = components["schemas"]["Transition"];
 

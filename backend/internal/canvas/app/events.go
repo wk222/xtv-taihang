@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/canvas/domain"
-	"github.com/li904338203/tabtv/backend/internal/canvas/repo"
+	"github.com/li904338203/xtv/backend/internal/canvas/domain"
+	"github.com/li904338203/xtv/backend/internal/canvas/repo"
 )
 
 // EventPublisher 把一条事件发到实时总线（platform/eventbus.Publisher 满足它）。

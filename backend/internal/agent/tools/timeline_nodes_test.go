@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/app"
 )
 
 // 实测营销会话：三段视频用 generate 分别出好之后要出成片，原先 timeline_assemble 只认脚本，

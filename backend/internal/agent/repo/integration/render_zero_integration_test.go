@@ -9,9 +9,9 @@ import (
 	"encoding/json"
 	"testing"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	agenttools "github.com/li904338203/tabtv/backend/internal/agent/tools"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	agenttools "github.com/li904338203/xtv/backend/internal/agent/tools"
 )
 
 // zeroRenderTimelines 是只够 render 用的时间线端口：预检通过、报价 0。

@@ -25,7 +25,7 @@
  * 都与创造页 Agent 模式同一套；直接生成的加载、创造页草稿一律不跑（营销草稿由输入框自己管，键分开）。
  */
 import type { components } from "~/types/legacy";
-import type { components as ApiComponents } from "@tabtv/api-client";
+import type { components as ApiComponents } from "@xtv/api-client";
 import { ArrowUp, LoaderCircle, Plus } from "@lucide/vue";
 import { ElMessage } from "element-plus";
 import VoicePicker from "~/components/canvas/VoicePicker.vue";

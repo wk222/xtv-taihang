@@ -1,5 +1,5 @@
-import type { components } from "@tabtv/api-client";
-import { tokenSubject } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
+import { tokenSubject } from "@xtv/api-client";
 import { watch as watchSource } from "vue";
 import {
   isAwaitingUser,

@@ -6,7 +6,7 @@
  *   1. 静态依赖里不得出现 three（导演台只能经 defineAsyncComponent 懒加载）；
  *   2. 静态 chunk 的 gzip 总和相对基线增长不得超过 20 KB。
  *
- * 用法：先 `pnpm --filter @tabtv/web build`，再
+ * 用法：先 `pnpm --filter @xtv/web build`，再
  *   node scripts/director-bundle-check.mjs            # 比对基线
  *   node scripts/director-bundle-check.mjs --record   # 写基线（只在引入导演台依赖之前跑一次）
  *
@@ -45,7 +45,7 @@ function fail(code, message) {
 
 async function loadManifest() {
   if (!existsSync(manifestPath)) {
-    fail(2, `找不到生产构建清单 ${manifestPath}，请先 pnpm --filter @tabtv/web build`);
+    fail(2, `找不到生产构建清单 ${manifestPath}，请先 pnpm --filter @xtv/web build`);
   }
   const mod = await import(pathToFileURL(manifestPath).href);
   const data = mod.default;

@@ -13,13 +13,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/ffbin"
-	"github.com/li904338203/tabtv/backend/pkg/h264"
+	"github.com/li904338203/xtv/backend/internal/platform/ffbin"
+	"github.com/li904338203/xtv/backend/pkg/h264"
 
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
 
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	"github.com/li904338203/tabtv/backend/internal/platform/ffsem"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	"github.com/li904338203/xtv/backend/internal/platform/ffsem"
 )
 
 // 输入区间截取（docs/agent/smartcut SCD-34）。

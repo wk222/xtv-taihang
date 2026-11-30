@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/li904338203/tabtv/backend/internal/generation/domain"
+	"github.com/li904338203/xtv/backend/internal/generation/domain"
 )
 
 // DevProvider 是开发用的假适配器。

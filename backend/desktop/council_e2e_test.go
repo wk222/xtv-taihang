@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
 )
 
 // 评审会端到端（太行二开 M3 验收，设计见 docs/太行tabtv二开_系统设计_2026-11-29.md §6、§15）。

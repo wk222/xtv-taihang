@@ -7,16 +7,16 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	agentrepo "github.com/li904338203/tabtv/backend/internal/agent/repo"
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	marketingapp "github.com/li904338203/tabtv/backend/internal/marketing/app"
-	marketingdomain "github.com/li904338203/tabtv/backend/internal/marketing/domain"
-	marketingrepo "github.com/li904338203/tabtv/backend/internal/marketing/repo"
-	mediaapp "github.com/li904338203/tabtv/backend/internal/media/app"
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	agentrepo "github.com/li904338203/xtv/backend/internal/agent/repo"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	marketingapp "github.com/li904338203/xtv/backend/internal/marketing/app"
+	marketingdomain "github.com/li904338203/xtv/backend/internal/marketing/domain"
+	marketingrepo "github.com/li904338203/xtv/backend/internal/marketing/repo"
+	mediaapp "github.com/li904338203/xtv/backend/internal/media/app"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 营销域的端口适配（MKT-T-03；dev/01 §2.2「谁要用谁定义端口」）。

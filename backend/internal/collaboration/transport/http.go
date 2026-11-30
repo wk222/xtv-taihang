@@ -9,11 +9,11 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/collaboration/app"
-	"github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	"github.com/li904338203/tabtv/backend/internal/collaboration/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/collaboration/app"
+	"github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	"github.com/li904338203/xtv/backend/internal/collaboration/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // HeaderWorkspaceID 是工作区作用域请求头（CD-04）。

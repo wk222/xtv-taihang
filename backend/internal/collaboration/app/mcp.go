@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	"github.com/li904338203/tabtv/backend/internal/collaboration/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/collaboration/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // MCPDisabled 读工作区级 MCP 开关（MCPT-14）。只做读取：权限判定（manage）在调用方的路由闸，

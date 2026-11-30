@@ -5,8 +5,8 @@ import (
 	"errors"
 	"strconv"
 
-	"github.com/li904338203/tabtv/backend/internal/identity/token"
-	"github.com/li904338203/tabtv/backend/internal/transport/ws"
+	"github.com/li904338203/xtv/backend/internal/identity/token"
+	"github.com/li904338203/xtv/backend/internal/transport/ws"
 )
 
 // WSAuth 实现 ws.Authenticator 与 ws.TopicAuthorizer。

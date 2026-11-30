@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"strings"
 
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	"github.com/li904338203/tabtv/backend/internal/platform/usererr"
-	"github.com/li904338203/tabtv/backend/internal/provider/protocol"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	"github.com/li904338203/xtv/backend/internal/platform/usererr"
+	"github.com/li904338203/xtv/backend/internal/provider/protocol"
 )
 
 // TextInput 是一次同步文本调用。

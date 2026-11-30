@@ -5,11 +5,11 @@ import (
 	"errors"
 	"log/slog"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	marketingapp "github.com/li904338203/tabtv/backend/internal/marketing/app"
-	mktdomain "github.com/li904338203/tabtv/backend/internal/marketing/domain"
-	marketingrepo "github.com/li904338203/tabtv/backend/internal/marketing/repo"
-	mediaapp "github.com/li904338203/tabtv/backend/internal/media/app"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	marketingapp "github.com/li904338203/xtv/backend/internal/marketing/app"
+	mktdomain "github.com/li904338203/xtv/backend/internal/marketing/domain"
+	marketingrepo "github.com/li904338203/xtv/backend/internal/marketing/repo"
+	mediaapp "github.com/li904338203/xtv/backend/internal/media/app"
 )
 
 // 营销商品库 / 角色库的端口适配（MKT-T-33；dev/05 §4.1）。

@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
 )
 
 // VideoModelInfo 是系统提示词「当前视频模型」一节的事实来源（模型目录，AGT-05）。

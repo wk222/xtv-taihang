@@ -7,13 +7,13 @@ import (
 	"errors"
 	"log/slog"
 
-	"github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	"github.com/li904338203/tabtv/backend/internal/catalog/repo"
-	imagetooldomain "github.com/li904338203/tabtv/backend/internal/imagetool/domain"
-	"github.com/li904338203/tabtv/backend/internal/platform/audit"
-	"github.com/li904338203/tabtv/backend/internal/platform/secret"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/catalog/domain"
+	"github.com/li904338203/xtv/backend/internal/catalog/repo"
+	imagetooldomain "github.com/li904338203/xtv/backend/internal/imagetool/domain"
+	"github.com/li904338203/xtv/backend/internal/platform/audit"
+	"github.com/li904338203/xtv/backend/internal/platform/secret"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // ScopeCanvas 是画布配置的版本作用域。

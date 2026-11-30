@@ -11,7 +11,7 @@
  * ⚠️ 发布节点的 `generation` **没有 `id`**：有 `id` 的话下游会按 `generationId` 取输入，而那个 ID 不存在
  *    （与复制项目时的 GAP-16 同类）—— 下游一律按 `mediaId` 声明「参考」。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import type { GenerationView, JsonObject } from "~/types/canvas";
 import type { DirectorScene } from "./directorScene";
 

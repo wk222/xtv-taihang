@@ -8,8 +8,8 @@ package tools
 import (
 	"fmt"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
 )
 
 // 类型别名：工具实现与 Runner 用的是同一组类型。

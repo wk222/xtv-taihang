@@ -10,7 +10,7 @@
  */
 
 /** 绑定的 Go 类型的全限定名前缀（`app.App` 的包路径 + 类型名）。 */
-export const HOST_SERVICE = "github.com/li904338203/tabtv/app.App";
+export const HOST_SERVICE = "github.com/li904338203/xtv/app.App";
 
 /** 前端会调用的宿主方法（与 `utils/desktopBridge.ts` 的 HostApp 一致）。 */
 export const HOST_METHODS = [

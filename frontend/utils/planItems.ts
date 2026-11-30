@@ -16,7 +16,7 @@
  * - 通用会话的卡片没有这些字段 —— `marketingPlanItem` 对它返回 undefined，卡片渲染与改动前一致。
  * - ⚠️ 导出名不与 Vue / Nuxt 自动导入撞名（Nuxt 自动导入 `utils/` 的全部导出）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 
 export type AgentPlanItem = components["schemas"]["AgentPlanItem"];
 export type AgentPlanItemOverride = components["schemas"]["AgentPlanItemOverride"];
@@ -186,7 +186,7 @@ export type PlanVariantGroup = {
 /**
  * 确认卡按变体分组：**至少两个不同变体**时才分组（一个变体分组只是多一层标题），否则返回空数组、卡片照旧平铺。
  * 组的顺序 = 变体序号升序（与画布上从左到右的排列一致），0 组放最后；组内保持服务端顺序。
- * tabtv 不计价（TT-T-14）：不算小计。
+ * xtv 不计价（TT-T-14）：不算小计。
  */
 export function planVariantGroups(items: readonly unknown[]): PlanVariantGroup[] {
   const groups = new Map<number, PlanVariantGroup>();
@@ -263,7 +263,7 @@ function progressItemTitle(item: AgentPlanItemProgress): string {
 }
 
 /**
- * 失败原因：被停掉、生成失败（上游）分开说。tabtv 全部 0 价，来源系统的「余额不足 / 因余额不足停止」不会再出现（TT-T-14）。
+ * 失败原因：被停掉、生成失败（上游）分开说。xtv 全部 0 价，来源系统的「余额不足 / 因余额不足停止」不会再出现（TT-T-14）。
  */
 function progressReason(item: AgentPlanItemProgress): string {
   if (item.state === "stopped") return "本项已停止，没有提交";

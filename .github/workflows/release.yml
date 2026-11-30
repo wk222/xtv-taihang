@@ -83,7 +83,7 @@ jobs:
           [ "$RUNNER_OS" = "Windows" ] && export PATH="$PATH:/c/Program Files (x86)/NSIS"
           go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
           pnpm install --frozen-lockfile
-          bi=github.com/li904338203/tabtv/backend/internal/platform/buildinfo
+          bi=github.com/li904338203/xtv/backend/internal/platform/buildinfo
           ld="-X $bi.Version=${{ steps.ver.outputs.version }} -X $bi.Commit=${{ steps.ver.outputs.commit }} -X $bi.BuildTime=${{ steps.ver.outputs.time }}"
           tags=""
           [ "$RUNNER_OS" = "Linux" ] && tags="-tags webkit2_40"
@@ -115,6 +115,6 @@ jobs:
           bash ../build/check-size.sh .
       - name: 上传为 Release 草稿
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* --draft --title "tabtv $GITHUB_REF_NAME" \
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --title "xtv $GITHUB_REF_NAME" \
             --notes "安装说明见 README。未签名：macOS 首次打开请右键 → 打开；Windows 出现 SmartScreen 时点「更多信息 → 仍要运行」。" \
             $( [[ "$GITHUB_REF_NAME" == *-* ]] && echo --prerelease )

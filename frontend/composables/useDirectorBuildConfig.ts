@@ -7,7 +7,7 @@
  * - 取失败**不是定论**：面板照常显示、只说「暂时读不到」，不当成「不可用」把按钮永久置灰。
  * 只读、不占额度：「能不能用」与搭景时是同一个服务端判断（`SceneBuildChoice`）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 
 export type DirectorBuildConfig = components["schemas"]["DirectorBuildConfig"];
 export type DirectorBuildConfigState = "idle" | "loading" | "ready" | "error";

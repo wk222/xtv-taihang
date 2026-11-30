@@ -21,12 +21,12 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	"github.com/li904338203/tabtv/backend/internal/wiring"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	"github.com/li904338203/xtv/backend/internal/wiring"
 )
 
 type itChat struct {

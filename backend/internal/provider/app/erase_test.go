@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
 )
 
 // SC-AC-56（上游往返，docs/agent/smartcut SCT-38）：60 秒素材取 [2000, 5000] 去字幕 ——

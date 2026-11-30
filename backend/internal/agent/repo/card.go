@@ -8,7 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
 )
 
 // Card 是 agent_card 的一行。SubmittedBy 为 0 表示未提交。

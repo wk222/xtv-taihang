@@ -41,7 +41,7 @@ onMounted(() => { void run(); });
 <template>
   <div class="settings-panel">
     <div class="section-head">
-      <div><h2>环境自检</h2><p>tabtv {{ version || "—" }}</p></div>
+      <div><h2>环境自检</h2><p>xtv {{ version || "—" }}</p></div>
       <div class="diag-actions">
         <ElButton size="small" @click="hostApp()?.OpenLogDir?.()">打开日志目录</ElButton>
         <ElButton size="small" :loading="loading" @click="run">重新检查</ElButton>

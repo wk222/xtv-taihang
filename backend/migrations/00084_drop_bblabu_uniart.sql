@@ -1,4 +1,4 @@
--- 去掉 bblabu_video（中转视频）与 uniart_video（UniArt 视频）两个协议（tabtv，2026-11-03）。
+-- 去掉 bblabu_video（中转视频）与 uniart_video（UniArt 视频）两个协议（xtv，2026-11-03）。
 -- 起因：开源版不再提供这两个协议，适配器代码一并删除（用户要求）。启动时的协议同步只会把它们
 --   标成 is_registered=false、不会删行；设置页下拉读的是代码里的注册表，本来就不会再出现。
 --   这里把留在库里的两行也清掉。

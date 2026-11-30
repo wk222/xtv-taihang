@@ -5,7 +5,7 @@
  * ⚠️ 置灰的按钮要说清为什么（title + aria-label），只读成员「点不动并知道为什么」（SC-AC-66）；
  *    禁用理由给最根本的那一条：只读排在「没有选中片段」之前 —— 否则他会去选片段，选完发现还是点不动。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import type { SmartcutReadonlyReason, SmartcutSaveState } from "~/stores/smartcut";
 
 type TimelineTrack = components["schemas"]["TimelineTrack"];

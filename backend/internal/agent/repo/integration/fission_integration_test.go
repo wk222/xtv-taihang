@@ -15,14 +15,14 @@ import (
 	"strings"
 	"testing"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
-	agenttools "github.com/li904338203/tabtv/backend/internal/agent/tools"
-	billingapp "github.com/li904338203/tabtv/backend/internal/billing/app"
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	catalogrepo "github.com/li904338203/tabtv/backend/internal/catalog/repo"
-	"github.com/li904338203/tabtv/backend/internal/wiring"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
+	agenttools "github.com/li904338203/xtv/backend/internal/agent/tools"
+	billingapp "github.com/li904338203/xtv/backend/internal/billing/app"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	catalogrepo "github.com/li904338203/xtv/backend/internal/catalog/repo"
+	"github.com/li904338203/xtv/backend/internal/wiring"
 )
 
 const fissionSource = "880101"

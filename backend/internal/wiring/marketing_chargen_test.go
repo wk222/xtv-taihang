@@ -4,11 +4,11 @@ import (
 	"encoding/json"
 	"testing"
 
-	catalogdomain "github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
-	marketingapp "github.com/li904338203/tabtv/backend/internal/marketing/app"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	catalogdomain "github.com/li904338203/xtv/backend/internal/catalog/domain"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
+	marketingapp "github.com/li904338203/xtv/backend/internal/marketing/app"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 付费主体、会员等级、操作者原样来自 actor —— 那是 transport 按 `POST /generations` 同一套解析得到的

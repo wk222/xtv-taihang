@@ -18,8 +18,8 @@ $ErrorActionPreference = 'Continue'
 
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)   # taihang\scripts -> taihang -> 仓库根
 if (-not $NoFast) { . (Join-Path $PSScriptRoot 'fast_env.ps1') }
-if (-not $env:TABTV_PG_HOME) { $env:TABTV_PG_HOME = 'D:\tabtv\pg' }
-if (-not $env:TEMP -or $env:TEMP -like 'C:*') { $env:TEMP = 'D:\tabtv\tmp'; $env:TMP = 'D:\tabtv\tmp' }
+if (-not $env:XTV_PG_HOME) { $env:XTV_PG_HOME = 'D:\xtv\pg' }
+if (-not $env:TEMP -or $env:TEMP -like 'C:*') { $env:TEMP = 'D:\xtv\tmp'; $env:TMP = 'D:\xtv\tmp' }
 New-Item -ItemType Directory -Force -Path $env:TEMP | Out-Null
 Set-Location (Join-Path $root 'backend')
 

@@ -15,12 +15,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/bootstrapadmin"
-	"github.com/li904338203/tabtv/backend/internal/platform/id"
-	"github.com/li904338203/tabtv/backend/internal/platform/migrate"
-	"github.com/li904338203/tabtv/backend/internal/platform/pgembed/testcluster"
-	"github.com/li904338203/tabtv/backend/internal/platform/seed"
-	"github.com/li904338203/tabtv/backend/migrations"
+	"github.com/li904338203/xtv/backend/internal/platform/bootstrapadmin"
+	"github.com/li904338203/xtv/backend/internal/platform/id"
+	"github.com/li904338203/xtv/backend/internal/platform/migrate"
+	"github.com/li904338203/xtv/backend/internal/platform/pgembed/testcluster"
+	"github.com/li904338203/xtv/backend/internal/platform/seed"
+	"github.com/li904338203/xtv/backend/migrations"
 )
 
 func startPG(t *testing.T) string {

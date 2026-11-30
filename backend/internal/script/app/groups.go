@@ -8,10 +8,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/script/domain"
-	"github.com/li904338203/tabtv/backend/internal/script/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/script/domain"
+	"github.com/li904338203/xtv/backend/internal/script/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 组节点：资产组 / 分镜图组 / 视频组（AV-21~AV-26，P07-04）。

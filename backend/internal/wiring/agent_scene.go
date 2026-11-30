@@ -5,11 +5,11 @@ import (
 	"log/slog"
 	"strconv"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	marketingapp "github.com/li904338203/tabtv/backend/internal/marketing/app"
-	mktdomain "github.com/li904338203/tabtv/backend/internal/marketing/domain"
-	scriptapp "github.com/li904338203/tabtv/backend/internal/script/app"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	marketingapp "github.com/li904338203/xtv/backend/internal/marketing/app"
+	mktdomain "github.com/li904338203/xtv/backend/internal/marketing/domain"
+	scriptapp "github.com/li904338203/xtv/backend/internal/script/app"
 )
 
 // 营销会话的 Agent 上下文与只读工具（MKT-T-18）：agent 定义 SceneContext / MarketingOptionLister，

@@ -7,7 +7,7 @@
  * - 「发送」**不在这里发请求**：校验通过后打开编辑器并自动搭景一次（`pendingAction: build`）——
  *   提案要在 3D 视口里预览、确认之后才落进场景（DR-F-102）；
  * - 「本小时已用 N / M 次」来自 build-config（DRK-4），置灰理由与编辑器里的 AI 条用同一个函数。
- *   tabtv 不计价（TT-T-14）：原「免费」价格角标删除，次数说明留在原位置。
+ *   xtv 不计价（TT-T-14）：原「免费」价格角标删除，次数说明留在原位置。
  */
 import { ArrowUp, AtSign, Sparkles } from "@lucide/vue";
 import { ElMessage } from "element-plus";

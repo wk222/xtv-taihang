@@ -8,19 +8,19 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	canvasapp "github.com/li904338203/tabtv/backend/internal/canvas/app"
-	"github.com/li904338203/tabtv/backend/internal/canvas/repo"
-	"github.com/li904338203/tabtv/backend/internal/canvasgen"
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	directorapp "github.com/li904338203/tabtv/backend/internal/director/app"
-	directorrepo "github.com/li904338203/tabtv/backend/internal/director/repo"
-	mediaapp "github.com/li904338203/tabtv/backend/internal/media/app"
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
-	providerapp "github.com/li904338203/tabtv/backend/internal/provider/app"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	canvasapp "github.com/li904338203/xtv/backend/internal/canvas/app"
+	"github.com/li904338203/xtv/backend/internal/canvas/repo"
+	"github.com/li904338203/xtv/backend/internal/canvasgen"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	directorapp "github.com/li904338203/xtv/backend/internal/director/app"
+	directorrepo "github.com/li904338203/xtv/backend/internal/director/repo"
+	mediaapp "github.com/li904338203/xtv/backend/internal/media/app"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
+	providerapp "github.com/li904338203/xtv/backend/internal/provider/app"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 3D 导演台 AI 搭景的端口适配（docs/agent/director，DRT-19）。

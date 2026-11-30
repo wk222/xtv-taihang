@@ -7,7 +7,7 @@
 //   - 执行器把这个模型的任务交给 Provider（见 provider.go），由它开会，开完把定稿当作文本产物交回；
 //   - 会的全过程落在 council_run（每一轮、每位评审、修改员的新稿），界面与闸门都读它。
 //
-// 谁来发言是 engine.Speaker 的事：默认用 tabtv 自己的文本模型（speaker.go），发言模型填 agentgo 时
+// 谁来发言是 engine.Speaker 的事：默认用 xtv 自己的文本模型（speaker.go），发言模型填 agentgo 时
 // 换成 AgentGo 的持续会话（agentgo.go）；由 Router 按这场会记下的发言模型分派。
 package app
 
@@ -20,12 +20,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/council/domain"
-	"github.com/li904338203/tabtv/backend/internal/council/engine"
-	"github.com/li904338203/tabtv/backend/internal/council/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/settings"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/council/domain"
+	"github.com/li904338203/xtv/backend/internal/council/engine"
+	"github.com/li904338203/xtv/backend/internal/council/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/settings"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // Store 是评审记录的存取（*repo.Repo 满足）。
@@ -149,7 +149,7 @@ func (s *Service) baseConfig(d domain.Directive) domain.Config {
 func (s *Service) config(ctx context.Context, d domain.Directive) (domain.Config, error) {
 	cfg := s.baseConfig(d)
 	if strings.EqualFold(strings.TrimSpace(cfg.Model), domain.AgentGoModel) {
-		// 让 AgentGo 发言：它用自己配好的模型，不查 tabtv 的文本模型目录（目录里一个文本模型都没有也能开会）。
+		// 让 AgentGo 发言：它用自己配好的模型，不查 xtv 的文本模型目录（目录里一个文本模型都没有也能开会）。
 		// 地址、令牌对不对在这里不查：留到第一次发言时发现 —— 失败原因同样会写进评审记录，
 		// 并且被判成「配置问题、不重试」（见 settle）。
 		cfg.Model = domain.AgentGoModel

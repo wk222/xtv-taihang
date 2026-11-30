@@ -19,9 +19,9 @@ function installHost() {
   };
   return {
     emit(topic: string, payload: unknown) {
-      for (const cb of listeners.get("tabtv:event") ?? []) cb({ topic, payload });
+      for (const cb of listeners.get("xtv:event") ?? []) cb({ topic, payload });
     },
-    count: () => listeners.get("tabtv:event")?.size ?? 0
+    count: () => listeners.get("xtv:event")?.size ?? 0
   };
 }
 

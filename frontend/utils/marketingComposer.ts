@@ -15,7 +15,7 @@
  * - **自动带入（MK-20）不替换手选、删过不补回、绝不弹确认**：自动带入是「顺手帮一把」，
  *   它若要清掉用户已传的内容就放弃带入（`autoSkill: "skipped_conflict"`），而不是拿一个确认框打断他。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { prefModel, withPrefFields, type AgentPrefsValue, type PrefKind } from "./agentPrefs";
 import { chipText, orderChips, type ComposerChip, type ComposerChipDim } from "./composerKeys";
 import type { SendGate } from "./composerPrice";

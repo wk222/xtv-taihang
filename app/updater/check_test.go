@@ -22,7 +22,7 @@ func fakeReleases(t *testing.T, status int, files map[string][]byte, sums string
 	var srv *httptest.Server
 	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		hits++
-		if !strings.HasPrefix(r.Header.Get("User-Agent"), "tabtv/") {
+		if !strings.HasPrefix(r.Header.Get("User-Agent"), "xtv/") {
 			t.Errorf("User-Agent 应只带版本号：%q", r.Header.Get("User-Agent"))
 		}
 		switch {
@@ -51,7 +51,7 @@ func fakeReleases(t *testing.T, status int, files map[string][]byte, sums string
 
 func sumOf(b []byte) string { s := sha256.Sum256(b); return hex.EncodeToString(s[:]) }
 
-const asset = "tabtv-0.2.0-linux-amd64.AppImage"
+const asset = "xtv-0.2.0-linux-amd64.AppImage"
 
 func TestLatest_有新版与私有仓库(t *testing.T) {
 	srv, _ := fakeReleases(t, http.StatusOK, map[string][]byte{asset: []byte("x")}, "")

@@ -15,7 +15,7 @@
  * ⚠️ 打开只发 GET。工作区角色的图是受保护媒体（`useAuthenticatedMedia`，关闭即 revoke）；营销角色的图走公开端点 ——
  *    两种别混用（MKT-UX-16）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { Check, LoaderCircle, Pencil, Plus, Search, Trash2, UserRound, X } from "@lucide/vue";
 import CharacterEditorDialog from "./CharacterEditorDialog.vue";

@@ -9,7 +9,7 @@
  * - 受理之后不在前端替换片段：等服务端回填推 `timeline.updated`（SCR-13）。
  */
 import { ElMessage } from "element-plus";
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { SmartcutFlushError, type SmartcutClipRequest, type SmartcutStoreGeneration } from "~/stores/smartcut";
 import { smartcutClipQuoteText, smartcutClipToolKey, smartcutClipToolLabels } from "~/utils/smartcutClipGen";
 

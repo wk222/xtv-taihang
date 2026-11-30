@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode"
 
-	tl "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	tl "github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // 分镜成片（SC-F-95、96）：镜头顺序与取用区间**以装配为准**（SCT-28 按镜号装配、只补缺口），

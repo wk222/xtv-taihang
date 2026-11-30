@@ -8,10 +8,10 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	billingapp "github.com/li904338203/tabtv/backend/internal/billing/app"
-	collabtransport "github.com/li904338203/tabtv/backend/internal/collaboration/transport"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	billingapp "github.com/li904338203/xtv/backend/internal/billing/app"
+	collabtransport "github.com/li904338203/xtv/backend/internal/collaboration/transport"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 type Handler struct {

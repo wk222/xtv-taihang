@@ -22,14 +22,14 @@ import (
 	"testing"
 	"time"
 
-	mediaapp "github.com/li904338203/tabtv/backend/internal/media/app"
-	"github.com/li904338203/tabtv/backend/internal/media/domain"
-	mediarepo "github.com/li904338203/tabtv/backend/internal/media/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/ffsem"
-	"github.com/li904338203/tabtv/backend/internal/platform/id"
-	"github.com/li904338203/tabtv/backend/internal/platform/testsupport"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	mediaapp "github.com/li904338203/xtv/backend/internal/media/app"
+	"github.com/li904338203/xtv/backend/internal/media/domain"
+	mediarepo "github.com/li904338203/xtv/backend/internal/media/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/ffsem"
+	"github.com/li904338203/xtv/backend/internal/platform/id"
+	"github.com/li904338203/xtv/backend/internal/platform/testsupport"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 const ws = int64(7)

@@ -6,7 +6,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/billing/repo"
+	"github.com/li904338203/xtv/backend/internal/billing/repo"
 )
 
 // TransactionsByRefs（AGT-26：Agent 每轮对账）只读、按引用精确命中、且只认本付费主体。

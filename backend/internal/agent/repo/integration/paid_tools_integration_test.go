@@ -22,17 +22,17 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
-	agenttools "github.com/li904338203/tabtv/backend/internal/agent/tools"
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	canvasapp "github.com/li904338203/tabtv/backend/internal/canvas/app"
-	canvasrepo "github.com/li904338203/tabtv/backend/internal/canvas/repo"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
-	"github.com/li904338203/tabtv/backend/internal/wiring"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
+	agenttools "github.com/li904338203/xtv/backend/internal/agent/tools"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	canvasapp "github.com/li904338203/xtv/backend/internal/canvas/app"
+	canvasrepo "github.com/li904338203/xtv/backend/internal/canvas/repo"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	genrepo "github.com/li904338203/xtv/backend/internal/generation/repo"
+	"github.com/li904338203/xtv/backend/internal/wiring"
 )
 
 const (

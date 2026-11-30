@@ -15,7 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/pgtext"
+	"github.com/li904338203/xtv/backend/internal/platform/pgtext"
 )
 
 // Repo 是 smartcut_llm_call 的仓储。

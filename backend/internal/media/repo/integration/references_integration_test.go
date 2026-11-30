@@ -15,12 +15,12 @@ import (
 	"context"
 	"testing"
 
-	canvasrepo "github.com/li904338203/tabtv/backend/internal/canvas/repo"
-	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/id"
-	"github.com/li904338203/tabtv/backend/internal/platform/testsupport"
-	scriptrepo "github.com/li904338203/tabtv/backend/internal/script/repo"
-	timelinerepo "github.com/li904338203/tabtv/backend/internal/timeline/repo"
+	canvasrepo "github.com/li904338203/xtv/backend/internal/canvas/repo"
+	genrepo "github.com/li904338203/xtv/backend/internal/generation/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/id"
+	"github.com/li904338203/xtv/backend/internal/platform/testsupport"
+	scriptrepo "github.com/li904338203/xtv/backend/internal/script/repo"
+	timelinerepo "github.com/li904338203/xtv/backend/internal/timeline/repo"
 )
 
 // 四个来源都要能当场查出引用 —— 而这四处此前**没有一处**会往 media_usage 登记

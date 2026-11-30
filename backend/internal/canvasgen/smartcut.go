@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	smartcut "github.com/li904338203/tabtv/backend/internal/smartcut/domain"
+	smartcut "github.com/li904338203/xtv/backend/internal/smartcut/domain"
 )
 
 // 智能剪辑节点（docs/agent/smartcut SCT-07，SCT-41 的 Agent / MCP 工具用）：照导演台的形状 ——

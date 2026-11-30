@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 
-	"github.com/li904338203/tabtv/backend/internal/council/domain"
-	"github.com/li904338203/tabtv/backend/internal/council/repo"
-	gateapp "github.com/li904338203/tabtv/backend/internal/gate/app"
-	"github.com/li904338203/tabtv/backend/internal/platform/settings"
+	"github.com/li904338203/xtv/backend/internal/council/domain"
+	"github.com/li904338203/xtv/backend/internal/council/repo"
+	gateapp "github.com/li904338203/xtv/backend/internal/gate/app"
+	"github.com/li904338203/xtv/backend/internal/platform/settings"
 )
 
 // 评审会给付费闸门提供两样东西：

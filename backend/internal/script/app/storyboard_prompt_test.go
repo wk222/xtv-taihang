@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/script/repo"
+	"github.com/li904338203/xtv/backend/internal/script/repo"
 )
 
 type fixedPrompt string

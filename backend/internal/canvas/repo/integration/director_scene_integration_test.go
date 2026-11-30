@@ -17,12 +17,12 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	canvasapp "github.com/li904338203/tabtv/backend/internal/canvas/app"
-	"github.com/li904338203/tabtv/backend/internal/canvas/repo"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	director "github.com/li904338203/tabtv/backend/internal/director/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	canvasapp "github.com/li904338203/xtv/backend/internal/canvas/app"
+	"github.com/li904338203/xtv/backend/internal/canvas/repo"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	director "github.com/li904338203/xtv/backend/internal/director/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // wsMedia 是只认本工作区文件的假媒体查询：ID → 所属工作区与类型。

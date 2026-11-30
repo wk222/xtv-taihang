@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	canvasapp "github.com/li904338203/tabtv/backend/internal/canvas/app"
+	canvasapp "github.com/li904338203/xtv/backend/internal/canvas/app"
 )
 
 // 画布域的解析结果要**逐字段**抄进生成域：漏抄没有编译错误，DirectorKinds 漏了的话导演台约束段悄悄不出现（DRD-18）。

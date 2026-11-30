@@ -19,13 +19,13 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/ffbin"
+	"github.com/li904338203/xtv/backend/internal/platform/ffbin"
 
-	"github.com/li904338203/tabtv/backend/internal/media/domain"
-	"github.com/li904338203/tabtv/backend/internal/media/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/ffsem"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/media/domain"
+	"github.com/li904338203/xtv/backend/internal/media/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/ffsem"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 剪辑台的预览素材与分析（docs/agent/smartcut SCT-16，SCD-30）。

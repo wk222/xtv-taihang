@@ -9,7 +9,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
 )
 
 // 视频出片技能：首次启动装上并启用；用户改过 / 停用之后重启不会被覆盖；正文钉住那几条不能丢的规则。
@@ -17,7 +17,7 @@ func TestBoot_视频出片技能装上且不覆盖用户的改动(t *testing.T) 
 	if _, err := resources.Postgres(); err != nil {
 		t.Skipf("没有 PG 二进制：%v", err)
 	}
-	t.Setenv("TABTV_DATA_DIR", t.TempDir())
+	t.Setenv("XTV_DATA_DIR", t.TempDir())
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	ctx := context.Background()
 

@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/pkg/h264"
+	"github.com/li904338203/xtv/backend/pkg/h264"
 )
 
 // 真实 ffmpeg：本机选出来的编码器按每一档都真的编得出来（没有 ffmpeg 的机器跳过）。

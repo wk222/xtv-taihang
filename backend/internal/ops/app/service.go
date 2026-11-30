@@ -15,11 +15,11 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/ops/domain"
-	"github.com/li904338203/tabtv/backend/internal/ops/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/audit"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/ops/domain"
+	"github.com/li904338203/xtv/backend/internal/ops/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/audit"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // TaskFacts 是补偿判定所需的最小事实，由各域给出。

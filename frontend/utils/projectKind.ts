@@ -1,4 +1,4 @@
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { agentCanvasViewPath, agentChatPath } from "./agentChat";
 import { sessionRunning, sessionWaitingUser } from "./agentMessages";
 

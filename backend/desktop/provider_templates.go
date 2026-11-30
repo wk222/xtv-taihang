@@ -10,10 +10,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	catalogdomain "github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	catalogrepo "github.com/li904338203/tabtv/backend/internal/catalog/repo"
-	seeddata "github.com/li904338203/tabtv/backend/internal/platform/seed/data"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	catalogdomain "github.com/li904338203/xtv/backend/internal/catalog/domain"
+	catalogrepo "github.com/li904338203/xtv/backend/internal/catalog/repo"
+	seeddata "github.com/li904338203/xtv/backend/internal/platform/seed/data"
 )
 
 // 厂商模板（TT-T-23）。

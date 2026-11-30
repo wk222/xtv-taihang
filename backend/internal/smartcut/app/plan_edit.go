@@ -6,11 +6,11 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/li904338203/tabtv/backend/internal/smartcut/domain"
-	"github.com/li904338203/tabtv/backend/internal/smartcut/repo"
-	timelinedomain "github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/smartcut/domain"
+	"github.com/li904338203/xtv/backend/internal/smartcut/repo"
+	timelinedomain "github.com/li904338203/xtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 追加指令（docs/agent/smartcut SCT-29，SC-F-110 / 111）：在已剪好的时间线上接着提要求。

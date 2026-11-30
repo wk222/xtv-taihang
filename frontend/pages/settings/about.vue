@@ -42,7 +42,7 @@ async function install() {
 
 <template>
   <div class="settings-panel">
-    <div class="section-head"><div><h2>关于 tabtv</h2><p>开源的 AI 画布与视频创作工具 · Apache-2.0</p></div></div>
+    <div class="section-head"><div><h2>关于 xtv</h2><p>开源的 AI 画布与视频创作工具 · Apache-2.0</p></div></div>
     <dl class="about-list">
       <dt>版本</dt>
       <dd>

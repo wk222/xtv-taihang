@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ErrorCode } from "@tabtv/api-client";
+import { ErrorCode } from "@xtv/api-client";
 import { gateHandleAcceptError } from "~/utils/gateAccept";
 
 // 闸门 store 是动态引入的（不进画布首屏包）：替换模块本身。

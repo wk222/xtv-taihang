@@ -11,14 +11,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
 )
 
 type testCaller func(method, path string, body any) (int, []byte)
 
 func bootForTest(t *testing.T) (*Runtime, testCaller) {
 	t.Helper()
-	t.Setenv("TABTV_DATA_DIR", t.TempDir())
+	t.Setenv("XTV_DATA_DIR", t.TempDir())
 	rt, err := Boot(context.Background(), slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {
 		t.Fatalf("启动失败：%v", err)
@@ -117,7 +117,7 @@ func TestModelConfig_导出导入往返一致(t *testing.T) {
 
 	// 形状不对：整次拒绝，什么都不写。
 	bad := mustOK(t, "错误文件", func() (int, []byte) {
-		return b(http.MethodPost, "/api/v1/admin/model-config/import", map[string]any{"format": "tabtv.settings", "kind": "skills", "version": 1})
+		return b(http.MethodPost, "/api/v1/admin/model-config/import", map[string]any{"format": "xtv.settings", "kind": "skills", "version": 1})
 	})
 	if p, _ := bad["problems"].([]any); len(p) == 0 {
 		t.Fatalf("错误的 kind 应报问题：%v", bad)

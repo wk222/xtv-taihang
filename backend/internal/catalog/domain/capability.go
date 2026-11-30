@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/provider/protocol"
+	"github.com/li904338203/xtv/backend/internal/provider/protocol"
 )
 
 // InputRole 是能力矩阵里的输入角色。

@@ -20,8 +20,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
-	"github.com/li904338203/tabtv/backend/internal/platform/migrate"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
+	"github.com/li904338203/xtv/backend/internal/platform/migrate"
 )
 
 // Level 是一条检查结果的级别。

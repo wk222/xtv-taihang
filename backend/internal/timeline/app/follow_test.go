@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	"github.com/li904338203/tabtv/backend/internal/timeline/repo"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/timeline/repo"
 )
 
 // docs/agent/smartcut SCT-39（SC-F-56）：跟随片段的音效在读的时候按锚点现算；被裁掉的不进成片。

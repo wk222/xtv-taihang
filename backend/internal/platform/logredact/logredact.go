@@ -17,7 +17,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/pgtext"
+	"github.com/li904338203/xtv/backend/internal/platform/pgtext"
 )
 
 // MaxBodyChars 请求/响应体入库的截断长度。

@@ -7,11 +7,11 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/identity/app"
-	"github.com/li904338203/tabtv/backend/internal/identity/domain"
-	"github.com/li904338203/tabtv/backend/internal/platform/audit"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/identity/app"
+	"github.com/li904338203/xtv/backend/internal/identity/domain"
+	"github.com/li904338203/xtv/backend/internal/platform/audit"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 func (h *Handler) listAdmins(w http.ResponseWriter, r *http.Request) {

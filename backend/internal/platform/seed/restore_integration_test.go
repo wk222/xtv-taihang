@@ -10,9 +10,9 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 
-	agentrepo "github.com/li904338203/tabtv/backend/internal/agent/repo"
-	catalogrepo "github.com/li904338203/tabtv/backend/internal/catalog/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/testsupport"
+	agentrepo "github.com/li904338203/xtv/backend/internal/agent/repo"
+	catalogrepo "github.com/li904338203/xtv/backend/internal/catalog/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/testsupport"
 )
 
 // 「恢复内置版本」（TT-T-19/20）取的内置内容与哈希必须与 seed 写库时逐字一致：

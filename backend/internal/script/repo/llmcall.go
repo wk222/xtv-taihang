@@ -9,7 +9,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/li904338203/tabtv/backend/internal/script/domain"
+	"github.com/li904338203/xtv/backend/internal/script/domain"
 )
 
 // ErrCallDuplicate 同一个幂等键已经有一次调用了。

@@ -20,7 +20,7 @@ function embedded(): boolean {
 /**
  * 宿主事件改由父窗口转发。Wails 把实时事件推给**顶层页面**，iframe 里的 `window.runtime.EventsOn` 永远收不到
  * （画布页在 iframe 里就不会实时长出智能体写的节点）。工作台页订阅宿主事件后用 postMessage 转进来，
- * 这里把 `EventsOn(tabtv:event)` 接到这条通道上；realtime store 的分发逻辑原样不动。
+ * 这里把 `EventsOn(xtv:event)` 接到这条通道上；realtime store 的分发逻辑原样不动。
  * 只信同源且来自父窗口的消息。
  */
 function bridgeHostEvents() {

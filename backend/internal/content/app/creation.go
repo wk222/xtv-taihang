@@ -3,9 +3,9 @@ package app
 import (
 	"context"
 
-	"github.com/li904338203/tabtv/backend/internal/content/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/content/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // ---------------------------------------------------------------- 我的作品（成功产出）

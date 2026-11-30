@@ -6,14 +6,14 @@ import (
 	"testing"
 )
 
-// 外部版技能：只提到存在的 tabtv_* 工具，并且和站内版共享同一组「不能丢的规矩」。
+// 外部版技能：只提到存在的 xtv_* 工具，并且和站内版共享同一组「不能丢的规矩」。
 func TestExtSkills_规矩与站内版一致(t *testing.T) {
 	g := newExtGateway(nil, 1, 1)
 	known := map[string]bool{}
 	for _, tool := range g.tools {
 		known[extToolPrefix+tool.Name] = true
 	}
-	rule := regexp.MustCompile(`tabtv_[a-z_]+`)
+	rule := regexp.MustCompile(`xtv_[a-z_]+`)
 	for _, s := range extSkills() {
 		for _, name := range rule.FindAllString(s.Body, -1) {
 			if !known[name] {

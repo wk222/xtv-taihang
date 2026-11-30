@@ -6,10 +6,10 @@ import (
 	"errors"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/media/domain"
-	"github.com/li904338203/tabtv/backend/internal/media/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/media/domain"
+	"github.com/li904338203/xtv/backend/internal/media/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 识别结果的分析行（docs/agent/smartcut SCT-33）：智能剪辑经这几个方法排、挂、回写识别；规则见 media/repo/asr.go。

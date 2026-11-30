@@ -6,8 +6,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
 )
 
 // 批量变体的执行进度（MKT-T-27、dev/01 §3.6）：会话详情的 planProgress，按步骤现算。

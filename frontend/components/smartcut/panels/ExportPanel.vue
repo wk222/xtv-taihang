@@ -12,7 +12,7 @@
  */
 import { ElMessage } from "element-plus";
 import { ChevronDown, Download, LoaderCircle, Send, Share2, Square } from "@lucide/vue";
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { SmartcutFlushError } from "~/stores/smartcut";
 import {
   smartcutDownloadable,

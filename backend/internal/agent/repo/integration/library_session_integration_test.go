@@ -16,10 +16,10 @@ import (
 	"strings"
 	"testing"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
-	agenttools "github.com/li904338203/tabtv/backend/internal/agent/tools"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
+	agenttools "github.com/li904338203/xtv/backend/internal/agent/tools"
 )
 
 // seedSceneSession 建一个执行态的营销会话（scene_input 原样写库）。

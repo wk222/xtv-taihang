@@ -15,7 +15,7 @@
  *   挡住选择的话用户得先传图才能挑创意，顺序被倒过来了。
  * - 片段（prompt）**不在任何类型里**：契约里的 `MarketingOption` 本来就没有这个字段（MKT-AC-06）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 
 export type MarketingOption = components["schemas"]["MarketingOption"];
 export type MarketingKind = components["schemas"]["MarketingKind"];

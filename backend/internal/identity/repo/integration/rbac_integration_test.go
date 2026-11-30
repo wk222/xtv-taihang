@@ -17,11 +17,11 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/crypto/bcrypt"
 
-	identityapp "github.com/li904338203/tabtv/backend/internal/identity/app"
-	"github.com/li904338203/tabtv/backend/internal/identity/repo"
-	"github.com/li904338203/tabtv/backend/internal/identity/token"
-	"github.com/li904338203/tabtv/backend/internal/platform/id"
-	"github.com/li904338203/tabtv/backend/internal/platform/testsupport"
+	identityapp "github.com/li904338203/xtv/backend/internal/identity/app"
+	"github.com/li904338203/xtv/backend/internal/identity/repo"
+	"github.com/li904338203/xtv/backend/internal/identity/token"
+	"github.com/li904338203/xtv/backend/internal/platform/id"
+	"github.com/li904338203/xtv/backend/internal/platform/testsupport"
 )
 
 // seedRBAC 两个角色：super_admin（含 rbac:write）与 ops（只有 order:read）；三个管理员。

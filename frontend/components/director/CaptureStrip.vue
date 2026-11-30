@@ -7,7 +7,7 @@
  */
 import { ElMessage } from "element-plus";
 import { ChevronDown, ChevronUp, Eye, EyeOff, Maximize2, Upload } from "@lucide/vue";
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import PreviewDialog from "~/components/media/PreviewDialog.vue";
 
 type MediaRecord = components["schemas"]["DirectorMediaRecord"];

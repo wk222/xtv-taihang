@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	mediarepo "github.com/li904338203/tabtv/backend/internal/media/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/id"
-	"github.com/li904338203/tabtv/backend/internal/platform/testsupport"
+	mediarepo "github.com/li904338203/xtv/backend/internal/media/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/id"
+	"github.com/li904338203/xtv/backend/internal/platform/testsupport"
 )
 
 func TestDerivedPreview_不进素材列表_随源软删与回收(t *testing.T) {

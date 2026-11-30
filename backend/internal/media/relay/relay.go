@@ -17,7 +17,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/media/repo"
+	"github.com/li904338203/xtv/backend/internal/media/repo"
 )
 
 // Source 是主存储一侧：按媒体 ID 取元数据与字节（媒体域 app.Service 实现）。

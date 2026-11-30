@@ -25,7 +25,7 @@ async function retry() {
 
 <template>
   <main class="startup-error">
-    <h1>tabtv 没能启动</h1>
+    <h1>xtv 没能启动</h1>
     <template v-if="failure">
       <p class="reason">{{ failure.reason }}</p>
       <pre class="detail" data-testid="startup-detail">{{ failure.detail }}</pre>

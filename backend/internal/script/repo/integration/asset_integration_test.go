@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	scriptapp "github.com/li904338203/tabtv/backend/internal/script/app"
-	"github.com/li904338203/tabtv/backend/internal/script/repo"
+	scriptapp "github.com/li904338203/xtv/backend/internal/script/app"
+	"github.com/li904338203/xtv/backend/internal/script/repo"
 )
 
 // fakeAssetGen 记下每次受理（供断言"每项独立任务"），并照受理入口的幂等语义：**同一把键回同一次任务**（连同它当时的状态，Replayed=true）。

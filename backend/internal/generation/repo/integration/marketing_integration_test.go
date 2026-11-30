@@ -20,17 +20,17 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	catalogrepo "github.com/li904338203/tabtv/backend/internal/catalog/repo"
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
-	"github.com/li904338203/tabtv/backend/internal/generation/repo"
-	marketingapp "github.com/li904338203/tabtv/backend/internal/marketing/app"
-	mkdomain "github.com/li904338203/tabtv/backend/internal/marketing/domain"
-	marketingrepo "github.com/li904338203/tabtv/backend/internal/marketing/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/id"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	catalogrepo "github.com/li904338203/xtv/backend/internal/catalog/repo"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
+	"github.com/li904338203/xtv/backend/internal/generation/repo"
+	marketingapp "github.com/li904338203/xtv/backend/internal/marketing/app"
+	mkdomain "github.com/li904338203/xtv/backend/internal/marketing/domain"
+	marketingrepo "github.com/li904338203/xtv/backend/internal/marketing/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/id"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // marketingSource 与 wiring.marketingAppendixAdapter 同形（那个是未导出的）。

@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
-	smartcutapp "github.com/li904338203/tabtv/backend/internal/smartcut/app"
-	smartcutdomain "github.com/li904338203/tabtv/backend/internal/smartcut/domain"
-	timelineapp "github.com/li904338203/tabtv/backend/internal/timeline/app"
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
+	smartcutapp "github.com/li904338203/xtv/backend/internal/smartcut/app"
+	smartcutdomain "github.com/li904338203/xtv/backend/internal/smartcut/domain"
+	timelineapp "github.com/li904338203/xtv/backend/internal/timeline/app"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // narrScript 解说稿（与 volc_narr_voice.json 念的是同一份：那里「节目」识别成了「节木」、漏了「的」）。

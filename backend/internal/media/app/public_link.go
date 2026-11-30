@@ -11,10 +11,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/media/domain"
-	"github.com/li904338203/tabtv/backend/internal/media/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/media/domain"
+	"github.com/li904338203/xtv/backend/internal/media/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 公开图片直连对象存储（2026-11-02，对象存储迁到火山 TOS 之后）。

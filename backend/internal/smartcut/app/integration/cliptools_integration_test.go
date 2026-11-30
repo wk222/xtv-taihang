@@ -12,13 +12,13 @@ import (
 	"sync"
 	"testing"
 
-	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
-	smartcutapp "github.com/li904338203/tabtv/backend/internal/smartcut/app"
-	timelineapp "github.com/li904338203/tabtv/backend/internal/timeline/app"
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
-	"github.com/li904338203/tabtv/backend/internal/wiring"
+	genrepo "github.com/li904338203/xtv/backend/internal/generation/repo"
+	smartcutapp "github.com/li904338203/xtv/backend/internal/smartcut/app"
+	timelineapp "github.com/li904338203/xtv/backend/internal/timeline/app"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/wiring"
 )
 
 type clipEnv struct {

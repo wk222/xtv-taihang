@@ -10,11 +10,11 @@ import (
 	"time"
 	"unicode/utf8"
 
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	"github.com/li904338203/tabtv/backend/internal/director/domain"
-	"github.com/li904338203/tabtv/backend/internal/director/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	"github.com/li904338203/xtv/backend/internal/director/domain"
+	"github.com/li904338203/xtv/backend/internal/director/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 口径（DR-PARAM-07 / 13 / 14，设计建议值；可配置的经 Config 注入）。

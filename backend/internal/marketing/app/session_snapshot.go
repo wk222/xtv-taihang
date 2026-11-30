@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/li904338203/tabtv/backend/internal/marketing/domain"
-	"github.com/li904338203/tabtv/backend/internal/marketing/repo"
+	"github.com/li904338203/xtv/backend/internal/marketing/domain"
+	"github.com/li904338203/xtv/backend/internal/marketing/repo"
 )
 
 // 建营销会话时的商品 / 角色快照（MKT-T-37；dev/05 MKD-25）。

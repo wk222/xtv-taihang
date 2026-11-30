@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/payment/domain"
+	"github.com/li904338203/xtv/backend/internal/payment/domain"
 )
 
 // 微信支付 APIv3 适配器。

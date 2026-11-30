@@ -8,15 +8,15 @@ import (
 	"strings"
 	"time"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	catalogdomain "github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
-	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
-	mediaapp "github.com/li904338203/tabtv/backend/internal/media/app"
-	smartcutapp "github.com/li904338203/tabtv/backend/internal/smartcut/app"
-	timelineapp "github.com/li904338203/tabtv/backend/internal/timeline/app"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	catalogdomain "github.com/li904338203/xtv/backend/internal/catalog/domain"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
+	genrepo "github.com/li904338203/xtv/backend/internal/generation/repo"
+	mediaapp "github.com/li904338203/xtv/backend/internal/media/app"
+	smartcutapp "github.com/li904338203/xtv/backend/internal/smartcut/app"
+	timelineapp "github.com/li904338203/xtv/backend/internal/timeline/app"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 智能剪辑的片段级生成（docs/agent/smartcut SCT-37~39）：生成域、时间线域、媒体域的适配。

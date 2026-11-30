@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
 )
 
 // 会话 107419662995685376（2026-10-24）：画幅 / 清晰度 / 时长都是「智能」，Agent 一项没问就自己定了

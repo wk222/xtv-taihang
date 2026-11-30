@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
 )
 
 // MKT-T-22：步骤的计划项键与错误码由 Runner 落库 —— 停后续 / 部分成功按码判（MKT-T-27），不按文案。

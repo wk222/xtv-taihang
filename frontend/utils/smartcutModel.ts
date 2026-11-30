@@ -12,7 +12,7 @@
  *    界面要立刻看到「拖完之后后面的段跟着移」，而保存回来之前服务端的落点还是旧的。
  *    这只是显示与播放用的近似，保存成功后以服务端返回的时间线为准（dev/03 §11）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { smartcutLayout } from "./smartcutLayout";
 
 type Timeline = components["schemas"]["Timeline"];

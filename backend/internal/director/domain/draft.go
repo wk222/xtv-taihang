@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/lenientjson"
+	"github.com/li904338203/xtv/backend/internal/platform/lenientjson"
 )
 
 // AI 搭景的草案：模型按输出契约（contract.go）写的 JSON，解析与白名单过滤在这里（dev/01 §4.3）。

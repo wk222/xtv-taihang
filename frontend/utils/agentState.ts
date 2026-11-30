@@ -12,7 +12,7 @@
  *  2. 禁用理由给**最根本的那一条**（§5.17/§5.18：运行、渲染、共享三处都踩过）：
  *     只读成员不该被引导去充值。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 
 export type AgentSessionState = components["schemas"]["AgentSessionState"];
 export type AgentSession = components["schemas"]["AgentSession"];
@@ -188,7 +188,7 @@ export type ComposerAvailability = {
 
 /**
  * 输入框能不能发（设计 03 §2.3 / §8）。理由的优先级：
- * **权限（只读 / 非发起人）> 会话已取消 > 卡片待处理（只提示不禁用）**。tabtv 不计价，没有余额条件（TT-T-14）。
+ * **权限（只读 / 非发起人）> 会话已取消 > 卡片待处理（只提示不禁用）**。xtv 不计价，没有余额条件（TT-T-14）。
  *
  * ⚠️ 卡片待处理时**照样能发**：直接发文字视为对卡片的补充说明，由 Agent 决定怎么处理（设计 03 §2.3）。
  * ⚠️ 断网不禁用：发送走 HTTP，与实时连接无关；连接状态由状态条说。

@@ -1,6 +1,6 @@
 import { reactive, ref } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ErrorCode } from "@tabtv/api-client";
+import { ErrorCode } from "@xtv/api-client";
 
 /**
  * 付费闸门 store 的钉子（太行二开 M2）：待批准列表的刷新与轮询、批准 / 驳回的落定、同内容进行中的处置。

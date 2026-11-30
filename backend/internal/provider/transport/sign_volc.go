@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/provider/runcfg"
+	"github.com/li904338203/xtv/backend/internal/provider/runcfg"
 )
 
 // 火山引擎 OpenAPI 的 V4 签名（docs/agent/smartcut SCD-38：豆包音乐要 AK/SK 签名，不收 API key）。

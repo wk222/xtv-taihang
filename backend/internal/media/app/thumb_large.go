@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/ffbin"
+	"github.com/li904338203/xtv/backend/internal/platform/ffbin"
 
-	"github.com/li904338203/tabtv/backend/internal/media/repo"
+	"github.com/li904338203/xtv/backend/internal/media/repo"
 )
 
 // 大图缩略图（docs/agent/imagetools IMGB-1）。

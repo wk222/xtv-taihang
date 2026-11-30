@@ -1,4 +1,4 @@
-// @tabtv/api-client —— 由 api/ 契约生成的类型与客户端。
+// @xtv/api-client —— 由 api/ 契约生成的类型与客户端。
 //
 // ⚠️ P01-04 接入 `make gen` 后，本目录的 generated/ 内容**禁止手改**；
 // 契约漂移由 CI 的 `make gen-check` 拦截。

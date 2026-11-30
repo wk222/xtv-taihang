@@ -11,8 +11,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/li904338203/tabtv/backend/internal/content/domain"
-	"github.com/li904338203/tabtv/backend/internal/content/repo"
+	"github.com/li904338203/xtv/backend/internal/content/domain"
+	"github.com/li904338203/xtv/backend/internal/content/repo"
 )
 
 const taskWS = int64(880001)

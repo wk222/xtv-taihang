@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/media/repo"
+	"github.com/li904338203/xtv/backend/internal/media/repo"
 )
 
 func TestIDList_读写(t *testing.T) {

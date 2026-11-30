@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/marketing/domain"
+	"github.com/li904338203/xtv/backend/internal/marketing/domain"
 )
 
 // 用户端「只返回在投」的查询（MKT-T-04）。

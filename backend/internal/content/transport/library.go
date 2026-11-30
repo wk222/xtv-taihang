@@ -9,11 +9,11 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	collabtransport "github.com/li904338203/tabtv/backend/internal/collaboration/transport"
-	"github.com/li904338203/tabtv/backend/internal/content/app"
-	"github.com/li904338203/tabtv/backend/internal/content/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	collabtransport "github.com/li904338203/xtv/backend/internal/collaboration/transport"
+	"github.com/li904338203/xtv/backend/internal/content/app"
+	"github.com/li904338203/xtv/backend/internal/content/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // mountLibrary 我的资产（迁移 00074）。挂在带默认闸的组里：GET 要查看权限，写操作（保存 / 改 / 删 / 打分）要编辑权限。

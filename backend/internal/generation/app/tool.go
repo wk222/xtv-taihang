@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"errors"
 
-	imagetooldomain "github.com/li904338203/tabtv/backend/internal/imagetool/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	imagetooldomain "github.com/li904338203/xtv/backend/internal/imagetool/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 图片节点工具条在受理侧的一步（docs/agent/imagetools IMGD-2/3/11，R-5）。

@@ -3,8 +3,8 @@ package wiring
 import (
 	"context"
 
-	mediaapp "github.com/li904338203/tabtv/backend/internal/media/app"
-	scriptapp "github.com/li904338203/tabtv/backend/internal/script/app"
+	mediaapp "github.com/li904338203/xtv/backend/internal/media/app"
+	scriptapp "github.com/li904338203/xtv/backend/internal/script/app"
 )
 
 // scriptBoardShot 是脚本域给出的一镜（scriptapp.BoardShotView 的别名：适配器与测试替身共用一个形状）。

@@ -15,9 +15,9 @@
   pwsh -File taihang\scripts\real_up.ps1 -FreshData
 #>
 param(
-  [string]$Root = $(if ($env:REAL_ROOT) { $env:REAL_ROOT } else { 'F:\tabtv_fast\real' }),
-  [string]$Bin = 'D:\tabtv\tmp\bin',
-  [string]$PgHome = 'D:\tabtv\pg',
+  [string]$Root = $(if ($env:REAL_ROOT) { $env:REAL_ROOT } else { 'F:\xtv_fast\real' }),
+  [string]$Bin = 'D:\xtv\tmp\bin',
+  [string]$PgHome = 'D:\xtv\pg',
   [int]$ApiPort = 8180,   # nuxt dev 的 /api 代理写死指向 8180（nuxt.config.ts），要看界面就别改
   [int]$BridgePort = 18611,
   [int]$MusePort = 18610,
@@ -25,7 +25,7 @@ param(
   [string]$SecretaryExe = 'D:\云电脑穿透\secretary-api\secretary-api.exe',
   [string]$TextModel = 'qwen/qwen3.7-max',
   [int]$WebPort = 3000,
-  [string]$AgentGoInfo = 'F:\tabtv_fast\agentgo_data\agentgo-serve.json',   # AgentGo --serve 写的连接信息（含令牌），数据目录见 real_deps.ps1
+  [string]$AgentGoInfo = 'F:\xtv_fast\agentgo_data\agentgo-serve.json',   # AgentGo --serve 写的连接信息（含令牌），数据目录见 real_deps.ps1
   [switch]$Nuxt,
   [switch]$FreshData,
   [switch]$NoBuild
@@ -64,9 +64,9 @@ if (-not $NoBuild) {
 
 if ($FreshData -and (Test-Path (Join-Path $Root 'data'))) { Remove-Item -Recurse -Force (Join-Path $Root 'data') }
 New-Item -ItemType Directory -Force (Join-Path $Root 'data') | Out-Null
-if (-not $env:TEMP -or $env:TEMP -like 'C:*') { $env:TEMP = 'D:\tabtv\tmp'; $env:TMP = 'D:\tabtv\tmp' }
-$env:TABTV_DATA_DIR = Join-Path $Root 'data'
-$env:TABTV_PG_HOME = $PgHome
+if (-not $env:TEMP -or $env:TEMP -like 'C:*') { $env:TEMP = 'D:\xtv\tmp'; $env:TMP = 'D:\xtv\tmp' }
+$env:XTV_DATA_DIR = Join-Path $Root 'data'
+$env:XTV_PG_HOME = $PgHome
 $env:SEEAITV_DEV_ALLOW_PRIVATE_NETWORK = 'true'   # muse2api、secretary-api、musebridge 都在回环地址
 $env:NUXT_TELEMETRY_DISABLED = '1'
 

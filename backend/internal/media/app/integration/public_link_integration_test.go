@@ -18,10 +18,10 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 
-	mediaapp "github.com/li904338203/tabtv/backend/internal/media/app"
-	mediarepo "github.com/li904338203/tabtv/backend/internal/media/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/id"
-	"github.com/li904338203/tabtv/backend/internal/platform/testsupport"
+	mediaapp "github.com/li904338203/xtv/backend/internal/media/app"
+	mediarepo "github.com/li904338203/xtv/backend/internal/media/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/id"
+	"github.com/li904338203/xtv/backend/internal/platform/testsupport"
 )
 
 // 公开图片直连对象存储（2026-11-02）：钉住的都是「错了也能出图、只是又慢又费」的：

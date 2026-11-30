@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="frontend/public/brand/logo-mark.png" alt="tabtv" width="96">
+  <img src="frontend/public/brand/logo-mark.png" alt="xtv" width="96">
 </p>
 
-<h1 align="center">tabtv</h1>
+<h1 align="center">xtv</h1>
 
 <p align="center">
   开源的 AI 视频创作桌面应用 · 节点画布一站式完成剧本 → 分镜 → 角色/场景图 → 视频 → 剪辑成片
@@ -19,10 +19,10 @@
   <b>中文</b> · <a href="README.en.md">English</a>
 </p>
 
-tabtv 在节点画布上把文本、图片、视频、音频串起来，调用你自己配置的模型完成从剧本到成片的整条流程。
+xtv 在节点画布上把文本、图片、视频、音频串起来，调用你自己配置的模型完成从剧本到成片的整条流程。
 
 <p align="center">
-  <img src="assets/screenshots/canvas.jpg" alt="tabtv 节点画布：创意描述、角色与场景图连到全能参考视频节点" width="100%">
+  <img src="assets/screenshots/canvas.jpg" alt="xtv 节点画布：创意描述、角色与场景图连到全能参考视频节点" width="100%">
 </p>
 
 - **单机、离线可用**：一个窗口、一个进程，数据库与素材都在本机。只在调用模型和检查更新时联网。
@@ -55,9 +55,9 @@ tabtv 在节点画布上把文本、图片、视频、音频串起来，调用�
 
 | 平台 | 下载 |
 | --- | --- |
-| macOS · Apple 芯片 | [tabtv-0.1.3-darwin-arm64.dmg](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-darwin-arm64.dmg) |
-| macOS · Intel | [tabtv-0.1.3-darwin-amd64.dmg](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-darwin-amd64.dmg) |
-| Windows 10/11 · 64 位 | [tabtv-0.1.3-windows-amd64-setup.exe](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-windows-amd64-setup.exe) |
+| macOS · Apple 芯片 | [xtv-0.1.3-darwin-arm64.dmg](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-darwin-arm64.dmg) |
+| macOS · Intel | [xtv-0.1.3-darwin-amd64.dmg](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-darwin-amd64.dmg) |
+| Windows 10/11 · 64 位 | [xtv-0.1.3-windows-amd64-setup.exe](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-windows-amd64-setup.exe) |
 | Linux · x86_64 | [AppImage](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-linux-amd64.AppImage) · [deb](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv_0.1.3_amd64.deb) |
 
 校验文件：[SHA256SUMS](https://github.com/li904338203/tabtv/releases/download/v0.1.3/SHA256SUMS)。安装包约 110–135 MB，已包含数据库、ffmpeg 与字体，不需要另装任何东西。
@@ -66,12 +66,12 @@ tabtv 在节点画布上把文本、图片、视频、音频串起来，调用�
 
 ### macOS（12 及以上）
 
-把 `tabtv.app` 拖进「应用程序」，然后**右键点击 → 打开 → 打开**。
+把 `xtv.app` 拖进「应用程序」，然后**右键点击 → 打开 → 打开**。
 
 如果提示「已损坏，无法打开」，在终端执行：
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/tabtv.app
+xattr -dr com.apple.quarantine /Applications/xtv.app
 ```
 
 ### Windows（10 / 11，64 位）
@@ -83,8 +83,8 @@ xattr -dr com.apple.quarantine /Applications/tabtv.app
 ### Linux（x86_64，glibc 2.31+）
 
 ```bash
-chmod +x tabtv-*.AppImage
-./tabtv-*.AppImage
+chmod +x xtv-*.AppImage
+./xtv-*.AppImage
 ```
 
 界面依赖系统的 WebKitGTK 4.0。**播放生成的 H.264 视频还需要 GStreamer 的 `gst-libav` 插件**，缺少时视频区域是黑的（产物本身没有问题）：
@@ -122,11 +122,11 @@ chmod +x tabtv-*.AppImage
 
 | 平台 | 默认位置 |
 | --- | --- |
-| macOS | `~/Library/Application Support/tabtv` |
-| Windows | `%APPDATA%\tabtv` |
-| Linux | `$XDG_DATA_HOME/tabtv`（未设置时为 `~/.local/share/tabtv`） |
+| macOS | `~/Library/Application Support/xtv` |
+| Windows | `%APPDATA%\xtv` |
+| Linux | `$XDG_DATA_HOME/xtv`（未设置时为 `~/.local/share/xtv`） |
 
-目录里有 `pg/`（数据库）、`media/`（素材与产物）、`logs/`（日志）、`backups/`（升级迁移前的数据库备份）。设置 → 常规里可以直接打开这个目录；也可以用环境变量 `TABTV_DATA_DIR` 指定别的位置。
+目录里有 `pg/`（数据库）、`media/`（素材与产物）、`logs/`（日志）、`backups/`（升级迁移前的数据库备份）。设置 → 常规里可以直接打开这个目录；也可以用环境变量 `XTV_DATA_DIR` 指定别的位置。
 
 ⚠️ 数据库里**明文保存**你填写的 API Key。把数据目录发给别人之前，请先在设置里清掉 Key。
 
@@ -161,6 +161,6 @@ make help      # 全部命令
 
 ## 许可证
 
-tabtv 以 [Apache License 2.0](LICENSE) 发布。
+xtv 以 [Apache License 2.0](LICENSE) 发布。
 
 随包分发的第三方组件（PostgreSQL、FFmpeg、字体、导演台 3D 素模与 MediaPipe 等）及其许可证见 [NOTICE](NOTICE)；依赖库的许可清单由 `build/gen-licenses.sh` 生成（出现 GPL / AGPL 依赖即失败）。

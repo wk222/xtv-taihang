@@ -3,10 +3,10 @@ package wiring
 import (
 	"context"
 
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	canvasapp "github.com/li904338203/tabtv/backend/internal/canvas/app"
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	canvasapp "github.com/li904338203/xtv/backend/internal/canvas/app"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
 )
 
 // quickAccepter 把目录域报价、账本余额、生成受理接成画布域「直接生成」的端口（AGT-42）。

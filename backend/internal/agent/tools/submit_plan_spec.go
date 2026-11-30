@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
 )
 
 // 规划视频的两条硬约束（design/01 修订块 R-1；会话 107419662995685376，2026-10-24 用户要求，营销与通用会话都适用）：

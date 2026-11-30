@@ -67,7 +67,7 @@ func FissionNote(it PlanItem) string {
 	default:
 		return ""
 	}
-	// tabtv 全部 0 价（TT-T-09）：不再写「本项 ✦N」，只在不可用时说明。
+	// xtv 全部 0 价（TT-T-09）：不再写「本项 ✦N」，只在不可用时说明。
 	if !it.Available() {
 		b.WriteString("，本项暂不可用")
 	}

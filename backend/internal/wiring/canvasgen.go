@@ -13,16 +13,16 @@ import (
 	"errors"
 	"fmt"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	canvasapp "github.com/li904338203/tabtv/backend/internal/canvas/app"
-	canvasdomain "github.com/li904338203/tabtv/backend/internal/canvas/domain"
-	"github.com/li904338203/tabtv/backend/internal/canvasgen"
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	canvasapp "github.com/li904338203/xtv/backend/internal/canvas/app"
+	canvasdomain "github.com/li904338203/xtv/backend/internal/canvas/domain"
+	"github.com/li904338203/xtv/backend/internal/canvasgen"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // CanvasGenInput 是 NewCanvasGen 的入参。

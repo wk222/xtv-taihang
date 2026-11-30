@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/catalog/app"
-	"github.com/li904338203/tabtv/backend/internal/catalog/repo"
+	"github.com/li904338203/xtv/backend/internal/catalog/app"
+	"github.com/li904338203/xtv/backend/internal/catalog/repo"
 )
 
 func TestModelParams_按模型下发第三层覆盖(t *testing.T) {

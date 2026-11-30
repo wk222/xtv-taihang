@@ -32,22 +32,22 @@ import (
 const Major = "17"
 
 const (
-	user     = "tabtv"
-	database = "tabtv"
+	user     = "xtv"
+	database = "xtv"
 )
 
 // Options 描述一个内嵌集群。
 type Options struct {
 	Home    string // PG 二进制根目录（其下 bin/ lib/ share/）
 	Data    string // 集群目录
-	State   string // tabtv.json：端口、密码、集群版本
+	State   string // xtv.json：端口、密码、集群版本
 	LogFile string // postgres 日志
 	// MaxConnections 是 PG 的 max_connections；0 = 40（单用户桌面应用够用）。
 	// 共享测试集群要设得大：多个测试包同时跑，每个包一个连接池。
 	MaxConnections int
 }
 
-// State 落在数据目录的 tabtv.json 里。
+// State 落在数据目录的 xtv.json 里。
 type State struct {
 	Port     int    `json:"port"`
 	Password string `json:"password"`
@@ -78,7 +78,7 @@ func (o Options) bin(name string) string {
 	return filepath.Join(o.Home, "bin", name)
 }
 
-// Start 初始化（必要时）并启动集群，确保库 tabtv 存在。
+// Start 初始化（必要时）并启动集群，确保库 xtv 存在。
 func Start(ctx context.Context, o Options) (*Server, error) {
 	if _, err := os.Stat(o.bin("pg_ctl")); err != nil {
 		return nil, fmt.Errorf("找不到 PostgreSQL 程序 %s：%w", o.bin("pg_ctl"), err)
@@ -104,7 +104,7 @@ func Start(ctx context.Context, o Options) (*Server, error) {
 		}
 		st.Major = Major
 	} else if st.Password == "" {
-		return nil, fmt.Errorf("集群 %s 已存在但 %s 里没有它的密码；数据未被改动，请从备份恢复 tabtv.json", o.Data, o.State)
+		return nil, fmt.Errorf("集群 %s 已存在但 %s 里没有它的密码；数据未被改动，请从备份恢复 xtv.json", o.Data, o.State)
 	}
 	if err := checkMajor(o.Data); err != nil {
 		return nil, err
@@ -166,7 +166,7 @@ func checkMajor(data string) error {
 		return fmt.Errorf("读取 PG_VERSION 失败：%w", err)
 	}
 	if got := strings.TrimSpace(string(b)); got != Major {
-		return fmt.Errorf("数据库集群版本是 PostgreSQL %s，本版 tabtv 只支持 %s；数据未被改动", got, Major)
+		return fmt.Errorf("数据库集群版本是 PostgreSQL %s，本版 xtv 只支持 %s；数据未被改动", got, Major)
 	}
 	return nil
 }
@@ -200,7 +200,7 @@ func (o Options) forPG() (Options, error) {
 		for _, p := range []string{o.Home, o.Data, o.LogFile} {
 			if !isASCII(p) {
 				return o, fmt.Errorf("数据库路径含非英文字符且系统未提供短路径，内嵌数据库无法使用：%s。"+
-					"请把环境变量 TABTV_DATA_DIR 设为一个只含英文与数字的目录（例如 C:\\tabtv-data）后重新打开", p)
+					"请把环境变量 XTV_DATA_DIR 设为一个只含英文与数字的目录（例如 C:\\xtv-data）后重新打开", p)
 			}
 		}
 	}
@@ -219,7 +219,7 @@ func isASCII(s string) bool {
 func initdb(ctx context.Context, o Options, password string) error {
 	// 密码文件放在数据目录的上一级（与数据目录同为 forPG 处理过的路径）：系统临时目录在用户目录下，
 	// 用户名是中文时 initdb 一样读不了它。数据目录本身必须为空，不能放进去。
-	pw, err := os.CreateTemp(filepath.Dir(o.Data), "tabtv-pw-*")
+	pw, err := os.CreateTemp(filepath.Dir(o.Data), "xtv-pw-*")
 	if err != nil {
 		return err
 	}
@@ -238,14 +238,14 @@ func initdb(ctx context.Context, o Options, password string) error {
 	return nil
 }
 
-// writeConf 每次启动重写 tabtv.conf 并确保被 postgresql.conf 引入（TTD-22）。
+// writeConf 每次启动重写 xtv.conf 并确保被 postgresql.conf 引入（TTD-22）。
 // 写成文件而不是 pg_ctl -o 参数：-o 在 Windows 上经 cmd 解释，空字符串引号不会被剥掉。
 func writeConf(data string, maxConns int) error {
 	if maxConns <= 0 {
 		maxConns = 40
 	}
 	conf := strings.Join([]string{
-		"# 由 tabtv 每次启动重写，请勿手改",
+		"# 由 xtv 每次启动重写，请勿手改",
 		"listen_addresses = '127.0.0.1'",
 		"unix_socket_directories = ''",
 		"max_connections = " + strconv.Itoa(maxConns),
@@ -255,7 +255,7 @@ func writeConf(data string, maxConns int) error {
 		"log_timezone = 'UTC'",
 		"",
 	}, "\n")
-	if err := os.WriteFile(filepath.Join(data, "tabtv.conf"), []byte(conf), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(data, "xtv.conf"), []byte(conf), 0o600); err != nil {
 		return err
 	}
 	main := filepath.Join(data, "postgresql.conf")
@@ -263,7 +263,7 @@ func writeConf(data string, maxConns int) error {
 	if err != nil {
 		return err
 	}
-	if strings.Contains(string(b), "include_if_exists = 'tabtv.conf'") {
+	if strings.Contains(string(b), "include_if_exists = 'xtv.conf'") {
 		return nil
 	}
 	f, err := os.OpenFile(main, os.O_APPEND|os.O_WRONLY, 0o600)
@@ -271,7 +271,7 @@ func writeConf(data string, maxConns int) error {
 		return err
 	}
 	defer f.Close()
-	_, err = f.WriteString("\ninclude_if_exists = 'tabtv.conf'\n")
+	_, err = f.WriteString("\ninclude_if_exists = 'xtv.conf'\n")
 	return err
 }
 
@@ -333,7 +333,7 @@ func (s *Server) ensureDatabase(ctx context.Context) error {
 	return err
 }
 
-// choosePort 优先沿用上次的端口；被占了就换一个空闲端口（端口写回 tabtv.json）。
+// choosePort 优先沿用上次的端口；被占了就换一个空闲端口（端口写回 xtv.json）。
 func choosePort(prev int) int {
 	if prev > 0 && portFree(prev) {
 		return prev

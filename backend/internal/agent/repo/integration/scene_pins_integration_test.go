@@ -10,8 +10,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
 )
 
 func TestAppendScenePins_同code只认第一次(t *testing.T) {

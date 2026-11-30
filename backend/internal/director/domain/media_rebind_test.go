@@ -113,13 +113,13 @@ func TestDomain_不依赖数据库与网络(t *testing.T) {
 		t.Skipf("go list 不可用：%v", err)
 	}
 	allowed := map[string]bool{
-		"github.com/li904338203/tabtv/backend/internal/director/domain":      true,
-		"github.com/li904338203/tabtv/backend/internal/platform/lenientjson": true,
+		"github.com/li904338203/xtv/backend/internal/director/domain":      true,
+		"github.com/li904338203/xtv/backend/internal/platform/lenientjson": true,
 	}
 	for _, dep := range strings.Fields(string(out)) {
 		switch {
 		case dep == "database/sql", dep == "net/http", strings.Contains(dep, "jackc/pgx"),
-			strings.HasPrefix(dep, "github.com/li904338203/tabtv/backend/internal/") && !allowed[dep]:
+			strings.HasPrefix(dep, "github.com/li904338203/xtv/backend/internal/") && !allowed[dep]:
 			t.Errorf("domain 包依赖了 %s", dep)
 		}
 	}

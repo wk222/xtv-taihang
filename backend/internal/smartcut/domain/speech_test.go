@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	tl "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	tl "github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // chars 一串字，每个字 dur 毫秒，从 at 起首尾相接。

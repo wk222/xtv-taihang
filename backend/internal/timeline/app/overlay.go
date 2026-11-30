@@ -13,8 +13,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	"github.com/li904338203/tabtv/backend/internal/timeline/typeset"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/timeline/typeset"
 )
 
 // 文字与字幕叠加流（docs/agent/smartcut SCT-14，SCD-28）：把成片时间切成「可见集合不变」的区间，

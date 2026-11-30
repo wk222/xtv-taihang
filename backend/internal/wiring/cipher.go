@@ -1,8 +1,8 @@
 package wiring
 
 import (
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
-	"github.com/li904338203/tabtv/backend/internal/platform/secret"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
+	"github.com/li904338203/xtv/backend/internal/platform/secret"
 )
 
 // NewCipher 构造两个进程共用的密钥解密器（AGT-01：只收口构造，不改行为）。

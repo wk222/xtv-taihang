@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { components as ApiComponents } from "@tabtv/api-client";
+import type { components as ApiComponents } from "@xtv/api-client";
 import { projectCoverUrl } from "~/utils/authorizedMedia";
 import { PROJECT_KIND_OPTIONS, projectBadgeVariant, projectCanvasPath, projectKindEmptyText, projectOpenPath, readProjectKind, writeProjectKind, type ProjectKind } from "~/utils/projectKind";
 import { ChevronLeft, FolderClosed, FolderPlus, MoreHorizontal, Pencil, Plus, Search, SquareArrowOutUpRight, Trash2, Upload, Video } from "@lucide/vue";

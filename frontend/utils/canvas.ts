@@ -1,5 +1,5 @@
 import type { CanvasEdge, CanvasNode, GenerationView, JsonObject } from "~/types/canvas";
-import type { components as ApiComponents } from "@tabtv/api-client";
+import type { components as ApiComponents } from "@xtv/api-client";
 import type { ScriptEntryMode, ScriptInputReference } from "~/types/script";
 import type { ControlOption } from "~/utils/controlOptions";
 import { optionValue, restrictionFixes } from "~/utils/controlOptions";

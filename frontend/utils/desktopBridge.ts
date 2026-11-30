@@ -45,7 +45,7 @@ export function hostApp(): HostApp | null {
 export const STARTUP_ERROR_PATH = "/startup-error";
 
 /** 宿主推来的实时事件名（与 Go 侧 app.EventName 一致）。 */
-export const HOST_EVENT = "tabtv:event";
+export const HOST_EVENT = "xtv:event";
 
 interface HostRuntime {
   EventsOn(name: string, cb: (...data: unknown[]) => void): () => void;
@@ -66,7 +66,7 @@ export function onHostEvent(cb: (topic: string, payload: unknown) => void): (() 
 }
 
 /** 宿主推来的「发现新版本」事件名（与 Go 侧 app.UpdateEventName 一致）。 */
-export const HOST_UPDATE_EVENT = "tabtv:update";
+export const HOST_UPDATE_EVENT = "xtv:update";
 
 /** 订阅「发现新版本」。没有宿主时返回 null。 */
 export function onHostUpdate(cb: (info: HostUpdateInfo) => void): (() => void) | null {

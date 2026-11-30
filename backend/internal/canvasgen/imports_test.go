@@ -14,7 +14,7 @@ import (
 // agent 域拖进来；import 了 mcp 则反过来成环。任何域的 repo / transport 也不许碰 —— 本包只编排，
 // 落库与 HTTP 都在端口的另一侧。这条绊线读本包全部非测试文件的 import。
 func TestCanvasgen_不依赖agent与mcp(t *testing.T) {
-	const prefix = "github.com/li904338203/tabtv/backend/internal/"
+	const prefix = "github.com/li904338203/xtv/backend/internal/"
 	forbidden := func(path string) string {
 		if !strings.HasPrefix(path, prefix) {
 			return ""

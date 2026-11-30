@@ -17,15 +17,15 @@ import (
 	"testing"
 	"time"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
-	agenttools "github.com/li904338203/tabtv/backend/internal/agent/tools"
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
-	timelinerepo "github.com/li904338203/tabtv/backend/internal/timeline/repo"
-	"github.com/li904338203/tabtv/backend/internal/wiring"
-	workflowrepo "github.com/li904338203/tabtv/backend/internal/workflow/repo"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
+	agenttools "github.com/li904338203/xtv/backend/internal/agent/tools"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	genrepo "github.com/li904338203/xtv/backend/internal/generation/repo"
+	timelinerepo "github.com/li904338203/xtv/backend/internal/timeline/repo"
+	"github.com/li904338203/xtv/backend/internal/wiring"
+	workflowrepo "github.com/li904338203/xtv/backend/internal/workflow/repo"
 )
 
 // refScanner 是接上了「按业务引用查终态」的扫描循环（与 Worker 同一个 wiring.AgentRefStatuses）。

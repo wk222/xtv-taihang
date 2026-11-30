@@ -10,13 +10,13 @@ import (
 	"testing"
 	"time"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	agenttools "github.com/li904338203/tabtv/backend/internal/agent/tools"
-	catalogdomain "github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	marketingapp "github.com/li904338203/tabtv/backend/internal/marketing/app"
-	mktdomain "github.com/li904338203/tabtv/backend/internal/marketing/domain"
-	marketingrepo "github.com/li904338203/tabtv/backend/internal/marketing/repo"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	agenttools "github.com/li904338203/xtv/backend/internal/agent/tools"
+	catalogdomain "github.com/li904338203/xtv/backend/internal/catalog/domain"
+	marketingapp "github.com/li904338203/xtv/backend/internal/marketing/app"
+	mktdomain "github.com/li904338203/xtv/backend/internal/marketing/domain"
+	marketingrepo "github.com/li904338203/xtv/backend/internal/marketing/repo"
 )
 
 // sceneStore 是营销用户端仓储的内存版（可见性走 domain.Visible，与 repo 的同义谓词一致）。

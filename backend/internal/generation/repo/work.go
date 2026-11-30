@@ -3,7 +3,7 @@ package repo
 import (
 	"context"
 
-	"github.com/li904338203/tabtv/backend/internal/generation/domain"
+	"github.com/li904338203/xtv/backend/internal/generation/domain"
 )
 
 // RegisterWork 把一次成功的媒体生成登记成一件**待审**作品。

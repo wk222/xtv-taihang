@@ -20,13 +20,13 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/crypto/bcrypt"
 
-	identityapp "github.com/li904338203/tabtv/backend/internal/identity/app"
-	"github.com/li904338203/tabtv/backend/internal/identity/repo"
-	"github.com/li904338203/tabtv/backend/internal/identity/token"
-	"github.com/li904338203/tabtv/backend/internal/platform/id"
-	"github.com/li904338203/tabtv/backend/internal/platform/testsupport"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	identityapp "github.com/li904338203/xtv/backend/internal/identity/app"
+	"github.com/li904338203/xtv/backend/internal/identity/repo"
+	"github.com/li904338203/xtv/backend/internal/identity/token"
+	"github.com/li904338203/xtv/backend/internal/platform/id"
+	"github.com/li904338203/xtv/backend/internal/platform/testsupport"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 func sessionSvc(t *testing.T) (*identityapp.Service, *token.Service) {

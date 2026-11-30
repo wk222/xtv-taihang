@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
 )
 
 // 付费闸门端到端（太行二开 M1 验收，设计见 docs/太行tabtv二开_系统设计_2026-11-29.md §5、§9）。
@@ -93,7 +93,7 @@ type gateCaller func(method, path string, body any, header ...string) (int, map[
 // gateBootAt 在固定的数据目录里启动运行时（重启用例要两次指向同一个目录）。
 func gateBootAt(t *testing.T, dir string) (*Runtime, gateCaller) {
 	t.Helper()
-	t.Setenv("TABTV_DATA_DIR", dir)
+	t.Setenv("XTV_DATA_DIR", dir)
 	rt, err := Boot(context.Background(), slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {
 		t.Fatalf("启动失败：%v", err)

@@ -8,11 +8,11 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/canvas/app"
-	collabdomain "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	collabtransport "github.com/li904338203/tabtv/backend/internal/collaboration/transport"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/canvas/app"
+	collabdomain "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	collabtransport "github.com/li904338203/xtv/backend/internal/collaboration/transport"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // QuickHandler 暴露创造页「直接生成」（AGT-42）：`POST /quick-generations`。

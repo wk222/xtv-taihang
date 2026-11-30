@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"time"
 
-	collabtransport "github.com/li904338203/tabtv/backend/internal/collaboration/transport"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	collabtransport "github.com/li904338203/xtv/backend/internal/collaboration/transport"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // creations 「我的作品」：工作区里成功的生成（老系统「作品」的语义）。

@@ -15,8 +15,8 @@ import (
 	"testing/iotest"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/ffbin"
-	"github.com/li904338203/tabtv/backend/pkg/h264"
+	"github.com/li904338203/xtv/backend/internal/platform/ffbin"
+	"github.com/li904338203/xtv/backend/pkg/h264"
 )
 
 func TestAnalysisEngine_扫描种类各有版本(t *testing.T) {

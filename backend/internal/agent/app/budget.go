@@ -8,8 +8,8 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
 )
 
 // 付费工具的统一外壳（AGT-24，dev/01 §5.2）。

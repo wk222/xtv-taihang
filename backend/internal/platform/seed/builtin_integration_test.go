@@ -9,7 +9,7 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/testsupport"
+	"github.com/li904338203/xtv/backend/internal/platform/testsupport"
 )
 
 // 内置版本规则（TT-T-24）：没被用户改过的内置条目随内置内容更新；改过的不动。

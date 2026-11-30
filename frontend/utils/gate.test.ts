@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ErrorCode } from "@tabtv/api-client";
+import { ErrorCode } from "@xtv/api-client";
 import { isTerminalStatus } from "~/utils/asyncState";
 import {
   GATE_AWAITING,

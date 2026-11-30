@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/media/domain"
+	"github.com/li904338203/xtv/backend/internal/media/domain"
 )
 
 // makeVideo 用 ffmpeg 自带的测试图源造一段 2 秒的视频；fadeOut 为真时最后 0.6 秒淡出到黑场。

@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/generation/domain"
-	"github.com/li904338203/tabtv/backend/internal/generation/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/eventbus"
+	"github.com/li904338203/xtv/backend/internal/generation/domain"
+	"github.com/li904338203/xtv/backend/internal/generation/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/eventbus"
 )
 
 // 状态事件要与 api/events/generation-update.schema.json 对得上。

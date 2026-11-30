@@ -6,13 +6,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/li904338203/tabtv/app/updater"
+	"github.com/li904338203/xtv/app/updater"
 )
 
 // 自动更新（TT-T-31）。检查与下载在宿主里做，不经后端路由：更新替换的是宿主程序本身。
 
 // UpdateEventName 是「发现新版本」推给前端的事件名。
-const UpdateEventName = "tabtv:update"
+const UpdateEventName = "xtv:update"
 
 // UpdateInfo 是一次检查的结果（前端「关于」页与提示条用）。
 type UpdateInfo struct {

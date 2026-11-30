@@ -38,7 +38,7 @@ import (
 
 // Format 与 SchemaVersion 是包格式（与 project.version 乐观锁无关，导入后 version 从 1 起）。
 const (
-	Format        = "tabtv.project"
+	Format        = "xtv.project"
 	SchemaVersion = 1
 )
 
@@ -73,13 +73,13 @@ type CatalogCodes struct {
 // 而它们的语义这一版根本不知道。
 func CheckManifest(m Manifest) error {
 	if m.Format != Format {
-		return errors.New("这不是 tabtv 的项目包（manifest.format 不对）")
+		return errors.New("这不是 xtv 的项目包（manifest.format 不对）")
 	}
 	if m.SchemaVersion < 1 {
 		return errors.New("项目包缺少格式版本（manifest.schemaVersion）")
 	}
 	if m.SchemaVersion > SchemaVersion {
-		return fmt.Errorf("这个项目包来自更新的 tabtv（包格式版本 %d，本机只认到 %d），请先升级应用", m.SchemaVersion, SchemaVersion)
+		return fmt.Errorf("这个项目包来自更新的 xtv（包格式版本 %d，本机只认到 %d），请先升级应用", m.SchemaVersion, SchemaVersion)
 	}
 	return nil
 }
@@ -236,7 +236,7 @@ func ImportName(name string, taken func(string) bool) string {
 	return base
 }
 
-// FileName 是导出包的文件名：<项目名>.tabtv.zip（项目名里的路径字符换掉）。
+// FileName 是导出包的文件名：<项目名>.xtv.zip（项目名里的路径字符换掉）。
 func FileName(project string) string {
 	r := strings.NewReplacer("/", "_", `\`, "_", ":", "_", "*", "_", "?", "_", `"`, "_", "<", "_", ">", "_", "|", "_")
 	name := strings.TrimSpace(r.Replace(project))
@@ -246,5 +246,5 @@ func FileName(project string) string {
 	if rs := []rune(name); len(rs) > 80 {
 		name = string(rs[:80])
 	}
-	return name + ".tabtv.zip"
+	return name + ".xtv.zip"
 }

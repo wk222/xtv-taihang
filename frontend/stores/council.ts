@@ -10,7 +10,7 @@
  * 评审会的进行没有 WS 事件，所以「盯」靠轮询：谁需要实时数据谁 `watchRun`，引用计数，
  * 最后一个退订才停；页面隐藏时不读。
  */
-import { ErrorCode } from "@tabtv/api-client";
+import { ErrorCode } from "@xtv/api-client";
 import { errorCode } from "~/utils/asyncState";
 import { councilErrorText } from "~/utils/council";
 import type { CouncilRun } from "~/utils/council";

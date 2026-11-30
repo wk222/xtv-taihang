@@ -13,7 +13,7 @@
  * - **格式只是预检**：服务端按上传时嗅探出的 content_type 再判（MKD-35），这里挡掉的是明显不收的（GIF / BMP）。
  * - ⚠️ 导出名一律 `marketing` 前缀：Nuxt 自动导入 `utils/` 的全部导出，撞名会悄悄顶替（CLAUDE.md §5.28）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { moveSlotItem, type SlotItem } from "./marketingSlots";
 
 export type MarketingProduct = components["schemas"]["MarketingProduct"];
@@ -651,7 +651,7 @@ export function marketingCharacterGenKey(input: MarketingCharacterGenInput, max:
 /**
  * 「生成角色」按钮（MKT-F-106、MKT-UX-17）：禁用理由给最根本的一条 ——
  * 只读 > 正在生成 > 缺描述 > 缺模型 > 描述超长 > 参考图上传中 > 校验中 / 校验失败 > 校验被拒。
- * tabtv 不计价（TT-T-14）：dryRun 只用来判这个组合能不能生成，按钮上不显示价格。
+ * xtv 不计价（TT-T-14）：dryRun 只用来判这个组合能不能生成，按钮上不显示价格。
  */
 export function marketingCharacterGenGate(input: {
   readOnly: boolean;

@@ -39,9 +39,9 @@ jobs:
       - name: 前端（探针构建）
         run: |
           pnpm install --frozen-lockfile
-          pnpm --filter @tabtv/web generate
+          pnpm --filter @xtv/web generate
         env:
-          TABTV_PROBE: "1"
+          XTV_PROBE: "1"
           NUXT_TELEMETRY_DISABLED: "1"
       - name: 构建探针应用
         shell: bash
@@ -51,18 +51,18 @@ jobs:
           wails build -tags "$tags" -s
       - name: 运行探针（Linux）
         if: runner.os == 'Linux'
-        run: timeout 240 xvfb-run -a ./build/bin/tabtv || true
+        run: timeout 240 xvfb-run -a ./build/bin/xtv || true
         env:
-          TABTV_PROBE_EXIT: "1"
-          TABTV_PROBE_OUT: ${{ github.workspace }}/probe-result.json
+          XTV_PROBE_EXIT: "1"
+          XTV_PROBE_OUT: ${{ github.workspace }}/probe-result.json
           WEBKIT_DISABLE_COMPOSITING_MODE: "1"
       - name: 运行探针（Windows）
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $env:TABTV_PROBE_EXIT = "1"
-          $env:TABTV_PROBE_OUT = "$env:GITHUB_WORKSPACE\probe-result.json"
-          $p = Start-Process -FilePath .\build\bin\tabtv.exe -PassThru
+          $env:XTV_PROBE_EXIT = "1"
+          $env:XTV_PROBE_OUT = "$env:GITHUB_WORKSPACE\probe-result.json"
+          $p = Start-Process -FilePath .\build\bin\xtv.exe -PassThru
           if (-not $p.WaitForExit(240000)) { $p.Kill() }
       - name: 结果
         if: always()

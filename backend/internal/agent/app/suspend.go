@@ -3,7 +3,7 @@ package app
 import (
 	"fmt"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
 )
 
 // 挂起（T-4）：等用户（卡片）与等任务（生成）都是「把会话状态写库后结束本次运行」。

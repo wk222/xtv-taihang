@@ -13,10 +13,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/smartcut/domain"
-	timelinedomain "github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/smartcut/domain"
+	timelinedomain "github.com/li904338203/xtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // talkMaterial 口播 / 解说用的素材事实：识别结果、「识别过却不能用」的原因与配音原稿由用例给，其余为空。

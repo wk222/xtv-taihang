@@ -8,7 +8,7 @@
  * ⚠️ 时间一律是**成片时间**（SCK-15）：片段的 `startMs` 由服务端按顺序与转场算好（画面轨扣掉了转场重叠），
  *    这里只按它换算，不自己累加。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 
 type TimelineClip = components["schemas"]["TimelineClip"];
 type TimelineSubtitle = components["schemas"]["TimelineSubtitle"];

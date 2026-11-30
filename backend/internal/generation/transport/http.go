@@ -9,13 +9,13 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	collabdomain "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	collabtransport "github.com/li904338203/tabtv/backend/internal/collaboration/transport"
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	"github.com/li904338203/tabtv/backend/internal/generation/domain"
-	"github.com/li904338203/tabtv/backend/internal/generation/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	collabdomain "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	collabtransport "github.com/li904338203/xtv/backend/internal/collaboration/transport"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	"github.com/li904338203/xtv/backend/internal/generation/domain"
+	"github.com/li904338203/xtv/backend/internal/generation/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // HeaderIdempotencyKey 幂等键请求头。

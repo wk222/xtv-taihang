@@ -34,7 +34,7 @@ var (
 type Cipher struct {
 	current int
 	aeads   map[int]cipher.AEAD
-	// plain 为 true 时不加密（tabtv：开源单机工具，Key 明文存库，dev/01 TTD-13）。
+	// plain 为 true 时不加密（xtv：开源单机工具，Key 明文存库，dev/01 TTD-13）。
 	plain bool
 }
 

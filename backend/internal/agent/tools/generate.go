@@ -9,12 +9,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/canvasgen"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/canvasgen"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // generate（AGT-24，dev/01 §5.3）：建 / 改占位节点 → **节点落盘之后**报价 → PaidCall(受理)。

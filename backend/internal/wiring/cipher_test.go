@@ -3,8 +3,8 @@ package wiring
 import (
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
-	"github.com/li904338203/tabtv/backend/internal/platform/secret"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
+	"github.com/li904338203/xtv/backend/internal/platform/secret"
 )
 
 // 回落值由调用方决定（AGT-01）：两个进程各自传原来的回落值，本函数不替它们统一。

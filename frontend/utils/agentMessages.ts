@@ -10,7 +10,7 @@
  *
  * ⚠️ 金额一律来自服务端（卡片 payload / 账本），这里只负责「怎么说」，不做任何推算。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 
 export type AgentMessage = components["schemas"]["AgentMessage"];
 export type AgentStep = components["schemas"]["AgentStep"];
@@ -125,7 +125,7 @@ export function stepTitle(step: Pick<AgentStep, "tool" | "status" | "display" | 
       title = { label: "查看商品图", detail: index === undefined ? "" : `第 ${index} 张` };
       break;
     }
-    // tabtv 不计价（TT-T-14）：报价工具只用来确认模型能不能用。
+    // xtv 不计价（TT-T-14）：报价工具只用来确认模型能不能用。
     case "quote":
       title = d.available === false
         ? { label: "检查模型可用性", detail: str(d.blockedReason) || "暂不可用" }
@@ -456,7 +456,7 @@ export type FooterView = {
   time: string;
   /** 页脚显示的完整日期时间「2026/10/25 18:22:38」（design/03 R-6）。 */
   dateTime: string;
-  /** 「本轮调用模型 2 次」（悬浮提示）；没有调用时为空串。tabtv 不计价，不显示金额（TT-T-14）。 */
+  /** 「本轮调用模型 2 次」（悬浮提示）；没有调用时为空串。xtv 不计价，不显示金额（TT-T-14）。 */
   calls: string;
 };
 
@@ -500,7 +500,7 @@ export type PlanCardView = {
 const UNIT_LABELS: Record<string, string> = { second: "秒", image: "张", time: "次" };
 
 /**
- * 规划确认卡（设计 03 §3.4 C）。tabtv 不计价（TT-T-14）：只列每一项用哪个模型、做多少，不显示金额与余额；
+ * 规划确认卡（设计 03 §3.4 C）。xtv 不计价（TT-T-14）：只列每一项用哪个模型、做多少，不显示金额与余额；
  * 能不能确认取服务端的 `canApprove`（它同时管不可用项）。
  */
 export function planCardView(payload: unknown): PlanCardView {
@@ -536,7 +536,7 @@ export function planCardView(payload: unknown): PlanCardView {
 export type BudgetCardView = { reason: string; approveText: string };
 
 /**
- * 追加额度卡（设计 03 §3.4 D）。tabtv 全部 0 价，后端不会再发这张卡（额度永远够）；
+ * 追加额度卡（设计 03 §3.4 D）。xtv 全部 0 价，后端不会再发这张卡（额度永远够）；
  * 保留解析是为了历史会话里已有的卡片还能显示，金额不再展示。
  */
 export function budgetCardView(payload: unknown): BudgetCardView {

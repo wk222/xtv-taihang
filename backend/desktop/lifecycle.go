@@ -4,8 +4,8 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/buildinfo"
-	"github.com/li904338203/tabtv/backend/internal/platform/settings"
+	"github.com/li904338203/xtv/backend/internal/platform/buildinfo"
+	"github.com/li904338203/xtv/backend/internal/platform/settings"
 )
 
 // ActiveWork 是还没结束的后台工作（TT-T-30）：关窗口前据此决定要不要询问。

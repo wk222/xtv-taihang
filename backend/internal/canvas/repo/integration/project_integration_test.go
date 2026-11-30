@@ -21,11 +21,11 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	canvasapp "github.com/li904338203/tabtv/backend/internal/canvas/app"
-	"github.com/li904338203/tabtv/backend/internal/canvas/repo"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	"github.com/li904338203/tabtv/backend/internal/platform/id"
-	"github.com/li904338203/tabtv/backend/internal/platform/testsupport"
+	canvasapp "github.com/li904338203/xtv/backend/internal/canvas/app"
+	"github.com/li904338203/xtv/backend/internal/canvas/repo"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	"github.com/li904338203/xtv/backend/internal/platform/id"
+	"github.com/li904338203/xtv/backend/internal/platform/testsupport"
 )
 
 const ws = int64(9001) // 本测试的工作区；另起一个用来验越权

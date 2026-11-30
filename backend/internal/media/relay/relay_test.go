@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/media/repo"
+	"github.com/li904338203/xtv/backend/internal/media/repo"
 )
 
 type fakeSource struct {

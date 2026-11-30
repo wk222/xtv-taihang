@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <!-- Wails v3 的 Windows 清单：声明 Common-Controls v6（TaskDialog 的自定义按钮靠它，关窗口询问用的就是）与高 DPI。 -->
 <assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1" xmlns:asmv3="urn:schemas-microsoft-com:asm.v3">
-    <assemblyIdentity type="win32" name="com.tabtv.app" version="0.1.0" processorArchitecture="*"/>
+    <assemblyIdentity type="win32" name="com.xtv.app" version="0.1.0" processorArchitecture="*"/>
     <dependency>
         <dependentAssembly>
             <assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0" processorArchitecture="*" publicKeyToken="6595b64144ccf1df" language="*"/>

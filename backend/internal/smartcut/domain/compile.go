@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	tl "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	tl "github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // 编译：AI 方案 → 时间线内容（docs/agent/smartcut SCD-26、dev/01 §4.3）。

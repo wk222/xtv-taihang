@@ -7,12 +7,12 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	collabdomain "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	collabtransport "github.com/li904338203/tabtv/backend/internal/collaboration/transport"
-	"github.com/li904338203/tabtv/backend/internal/content/domain"
-	"github.com/li904338203/tabtv/backend/internal/content/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	collabdomain "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	collabtransport "github.com/li904338203/xtv/backend/internal/collaboration/transport"
+	"github.com/li904338203/xtv/backend/internal/content/domain"
+	"github.com/li904338203/xtv/backend/internal/content/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // MountTasks 挂载任务中心与作品（P13-02；GAP-05、AD-09 的用户侧）。

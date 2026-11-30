@@ -14,7 +14,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/marketing/repo"
+	"github.com/li904338203/xtv/backend/internal/marketing/repo"
 )
 
 func newProduct(t *testing.T, r *repo.Repo, next func() int64, ws int64, name string, imgs ...int64) repo.Product {

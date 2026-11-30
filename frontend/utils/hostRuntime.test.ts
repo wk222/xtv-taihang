@@ -102,10 +102,10 @@ describe("hostRuntime：Wails v3 垫片", () => {
     const got: Array<[string, unknown]> = [];
     const off = onHostEvent((topic, payload) => got.push([topic, payload]));
     expect(off).not.toBeNull();
-    handlers.get("tabtv:event")!({ data: { topic: "project:1", payload: { a: 1 } } });
+    handlers.get("xtv:event")!({ data: { topic: "project:1", payload: { a: 1 } } });
     expect(got).toEqual([["project:1", { a: 1 }]]);
     off!();
-    expect(handlers.has("tabtv:event")).toBe(false);
+    expect(handlers.has("xtv:event")).toBe(false);
   });
 
   it("用系统浏览器打开地址走 Browser.OpenURL", async () => {

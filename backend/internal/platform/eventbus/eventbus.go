@@ -1,6 +1,6 @@
 // Package eventbus 是进程内的实时事件总线（TT-T-06，dev/01 TTD-3/TTD-8）。
 //
-// 来源系统里它是跨进程的 Redis 频道：Worker 发、API 订阅后转给 WebSocket hub。tabtv 是单进程，
+// 来源系统里它是跨进程的 Redis 频道：Worker 发、API 订阅后转给 WebSocket hub。xtv 是单进程，
 // 发布方直接把「topic + 事件 JSON」交给一个出口函数 —— 桌面应用里出口是 Wails 的 EventsEmit，
 // 前端按 topic 自己过滤（只有一个窗口，没有「投给谁」的问题）。
 //

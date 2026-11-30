@@ -14,14 +14,14 @@ import (
 	"sync"
 	"testing"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	canvasapp "github.com/li904338203/tabtv/backend/internal/canvas/app"
-	canvasrepo "github.com/li904338203/tabtv/backend/internal/canvas/repo"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	directorapp "github.com/li904338203/tabtv/backend/internal/director/app"
-	directorrepo "github.com/li904338203/tabtv/backend/internal/director/repo"
-	"github.com/li904338203/tabtv/backend/internal/wiring"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	canvasapp "github.com/li904338203/xtv/backend/internal/canvas/app"
+	canvasrepo "github.com/li904338203/xtv/backend/internal/canvas/repo"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	directorapp "github.com/li904338203/xtv/backend/internal/director/app"
+	directorrepo "github.com/li904338203/xtv/backend/internal/director/repo"
+	"github.com/li904338203/xtv/backend/internal/wiring"
 )
 
 // directorDraft 是模型给的搭景方案：两个人对峙、低机位（与 director/app 单测同一种形状）。

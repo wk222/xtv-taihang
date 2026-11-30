@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
 )
 
 // 启动冒烟（TT-T-04/07）：临时数据目录里完整跑一遍 Boot，再打几条真实接口。
@@ -21,7 +21,7 @@ func TestBoot_空目录启动并能调用接口(t *testing.T) {
 	if _, err := resources.Postgres(); err != nil {
 		t.Skipf("没有 PG 二进制：%v", err)
 	}
-	t.Setenv("TABTV_DATA_DIR", t.TempDir())
+	t.Setenv("XTV_DATA_DIR", t.TempDir())
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	if testing.Verbose() {
 		log = slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelWarn}))

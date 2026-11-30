@@ -9,7 +9,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/li904338203/tabtv/backend/internal/provider/runcfg"
+	"github.com/li904338203/xtv/backend/internal/provider/runcfg"
 )
 
 type Repo struct {

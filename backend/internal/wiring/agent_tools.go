@@ -8,17 +8,17 @@ import (
 	"log/slog"
 	"strconv"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	agentrepo "github.com/li904338203/tabtv/backend/internal/agent/repo"
-	agenttools "github.com/li904338203/tabtv/backend/internal/agent/tools"
-	billingapp "github.com/li904338203/tabtv/backend/internal/billing/app"
-	canvasapp "github.com/li904338203/tabtv/backend/internal/canvas/app"
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	catalogdomain "github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
-	marketingapp "github.com/li904338203/tabtv/backend/internal/marketing/app"
-	mediaapp "github.com/li904338203/tabtv/backend/internal/media/app"
-	scriptapp "github.com/li904338203/tabtv/backend/internal/script/app"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	agentrepo "github.com/li904338203/xtv/backend/internal/agent/repo"
+	agenttools "github.com/li904338203/xtv/backend/internal/agent/tools"
+	billingapp "github.com/li904338203/xtv/backend/internal/billing/app"
+	canvasapp "github.com/li904338203/xtv/backend/internal/canvas/app"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	catalogdomain "github.com/li904338203/xtv/backend/internal/catalog/domain"
+	genrepo "github.com/li904338203/xtv/backend/internal/generation/repo"
+	marketingapp "github.com/li904338203/xtv/backend/internal/marketing/app"
+	mediaapp "github.com/li904338203/xtv/backend/internal/media/app"
+	scriptapp "github.com/li904338203/xtv/backend/internal/script/app"
 )
 
 // AgentNodeGenerations 把 generation/repo.LatestByNode 接成 agentapp.NodeGenerations。

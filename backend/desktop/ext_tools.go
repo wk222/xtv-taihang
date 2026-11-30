@@ -15,19 +15,19 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	canvasapp "github.com/li904338203/tabtv/backend/internal/canvas/app"
-	canvasdomain "github.com/li904338203/tabtv/backend/internal/canvas/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	canvasapp "github.com/li904338203/xtv/backend/internal/canvas/app"
+	canvasdomain "github.com/li904338203/xtv/backend/internal/canvas/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 【太行二开】外部智能体工具网关（给 AgentGo 之类的外部智能体用）。
 //
-// 做什么：把「建项目 / 读画布 / 改画布 / 估价 / 提交生成 / 查进度」这几件事收成一组 `tabtv_*` 工具，
+// 做什么：把「建项目 / 读画布 / 改画布 / 估价 / 提交生成 / 查进度」这几件事收成一组 `xtv_*` 工具，
 // 一个接口 `POST /api/v1/ext/tools/{name}` 执行，一个接口 `GET /api/v1/ext/tools/manifest` 吐出
 // AgentGo 能直接读的 `tools.json`（HTTP 声明式工具）。工具表只有这一份：清单和执行都从它出，不会两边漂。
 //
-// 为什么不是把 tabtv 的智能体循环换成 AgentGo 的：tabtv 的循环绑着付费闸门、挂起恢复、计划卡这些界面语义，
+// 为什么不是把 xtv 的智能体循环换成 AgentGo 的：xtv 的循环绑着付费闸门、挂起恢复、计划卡这些界面语义，
 // AgentGo 当大脑时只需要「手」——这些手就是下面这些工具。
 //
 // 安全边界不变：
@@ -37,7 +37,7 @@ import (
 //   - AgentGo 声明工具的 URL 是写死的（模型只给参数），所以项目 ID 放在参数里，不放在路径里。
 
 const (
-	extToolPrefix = "tabtv_"
+	extToolPrefix = "xtv_"
 	// extGrantID 是本机外部客户端的固定授权号。canvas 域只把它当逻辑外键、不读 mcp_* 表（迁移 00052）。
 	extGrantID     = 1
 	extClientName  = "AgentGo"
@@ -78,7 +78,7 @@ func obj(props map[string]any, required ...string) map[string]any {
 func str(desc string) map[string]any { return map[string]any{"type": "string", "description": desc} }
 
 func extToolTable() []extTool {
-	pid := str("项目 ID（tabtv_list_projects 或 tabtv_create_project 返回的 id）")
+	pid := str("项目 ID（xtv_list_projects 或 xtv_create_project 返回的 id）")
 	return []extTool{
 		{Name: "list_projects", Risk: "low",
 			Description: "列出画布项目（最近的在前）。",
@@ -130,7 +130,7 @@ func extToolTable() []extTool {
 			}, "projectId", "ops"),
 			run: (*extGateway).canvasApply},
 		{Name: "estimate", Risk: "low",
-			Description: "给一次生成估价（不提交、不花钱）。参数同 tabtv_generate。",
+			Description: "给一次生成估价（不提交、不花钱）。参数同 xtv_generate。",
 			Params:      generateParams(pid),
 			run: func(g *extGateway, r *http.Request, a json.RawMessage) (any, error) {
 				return g.forward(r, http.MethodPost, "/generations/estimate", a)
@@ -139,14 +139,14 @@ func extToolTable() []extTool {
 			Description: "对画布上的一个节点提交生成。视频会停在「等待批准」（status=awaiting_approval），" +
 				"由用户在界面里核对并批准才会真正提交上游、产生费用：你没有批准的工具，不要重复提交同样的生成。" +
 				"视频必须同时给 durationSec 和 params.duration，两者是同一个数。" +
-				"提交后用 tabtv_generation_status 查进度，不要高频轮询。",
+				"提交后用 xtv_generation_status 查进度，不要高频轮询。",
 			Params: generateParams(pid),
 			run: func(g *extGateway, r *http.Request, a json.RawMessage) (any, error) {
 				return g.forward(r, http.MethodPost, "/generations", a)
 			}},
 		{Name: "generation_status", Risk: "low",
 			Description: "查一次生成的状态与产出（awaiting_approval / queued / running / succeeded / failed / canceled）。",
-			Params:      obj(map[string]any{"generationId": str("tabtv_generate 返回的 id")}, "generationId"),
+			Params:      obj(map[string]any{"generationId": str("xtv_generate 返回的 id")}, "generationId"),
 			run: func(g *extGateway, r *http.Request, a json.RawMessage) (any, error) {
 				var in struct {
 					GenerationID string `json:"generationId"`
@@ -162,7 +162,7 @@ func extToolTable() []extTool {
 func generateParams(pid map[string]any) map[string]any {
 	return obj(map[string]any{
 		"projectId":      pid,
-		"nodeId":         str("要生成的画布节点 id（先用 tabtv_canvas_apply 建好）"),
+		"nodeId":         str("要生成的画布节点 id（先用 xtv_canvas_apply 建好）"),
 		"operation":      str("操作码，例如 text2video / text2image / text2text"),
 		"modelCode":      str("模型代号"),
 		"durationSec":    map[string]any{"type": "integer", "description": "视频时长（秒）；与 params.duration 必须相同"},
@@ -378,7 +378,7 @@ func (g *extGateway) manifestFor(base string) map[string]any {
 				"url": base + "/api/v1/ext/tools/" + t.Name, "method": "POST",
 				"timeout_seconds": timeout, "max_response_bytes": extMaxBodySize / 4,
 			},
-			"note": "由 tabtv 生成（GET /api/v1/ext/tools/manifest），不要手改",
+			"note": "由 xtv 生成（GET /api/v1/ext/tools/manifest），不要手改",
 		})
 	}
 	return map[string]any{"version": 1, "tools": tools}

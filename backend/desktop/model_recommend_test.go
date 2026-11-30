@@ -10,7 +10,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
 )
 
 // 自建模型「推荐配置」（2026-11-03 用户反馈：新建模型直接打开启用被拒——至少需要绑定并启用一个操作）：
@@ -19,7 +19,7 @@ func TestRecommendBindings_自建文本模型推荐后可启用(t *testing.T) {
 	if _, err := resources.Postgres(); err != nil {
 		t.Skipf("没有 PG 二进制：%v", err)
 	}
-	t.Setenv("TABTV_DATA_DIR", t.TempDir())
+	t.Setenv("XTV_DATA_DIR", t.TempDir())
 	rt, err := Boot(context.Background(), slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {
 		t.Fatalf("启动失败：%v", err)

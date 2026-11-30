@@ -13,23 +13,23 @@ import (
 	"testing"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/pkg/h264"
+	"github.com/li904338203/xtv/backend/pkg/h264"
 )
 
 // 源素材一律用 ffmpeg 自带的 mpeg4 编码器造（TT-T-27）：随包的 LGPL 构建没有 libx264，
-// 造素材这一步不该决定测试能不能跑。被测的编码器由 TABTV_TEST_H264 选（见 planOf）。
+// 造素材这一步不该决定测试能不能跑。被测的编码器由 XTV_TEST_H264 选（见 planOf）。
 //
 // 用真的 ffmpeg 量产物（SCT-11）：argv 断言只能证明命令长这样，证明不了片子对 ——
 // 这一域的错几乎都是「渲染成功、片子不对」。本机没有 ffmpeg 时跳过。
 
 // realPlanOf 是真实 ffmpeg 测试用的 planOf：编码器与产品同一套选法（h264.Detect，TT-T-27）——
 // 随包的 LGPL ffmpeg 没有 libx264，照 argv 测试的缺省（libx264）去跑必然「Option not found」。
-// TABTV_TEST_H264=h264_videotoolbox / libopenh264 等可指定编码器再跑一遍：滤镜图与编码器无关，换编码器后量产物的断言必须照样成立。
+// XTV_TEST_H264=h264_videotoolbox / libopenh264 等可指定编码器再跑一遍：滤镜图与编码器无关，换编码器后量产物的断言必须照样成立。
 // ⚠️ 只给真实 ffmpeg 的测试用：argv 断言测试钉的是来源系统的 libx264 参数，不能跟着本机变。
 func realPlanOf(t *testing.T, snap RenderSnapshot, io RenderIO) RenderPlan {
 	t.Helper()
 	if io.Encoder.Name == "" {
-		io.Encoder.Name = os.Getenv("TABTV_TEST_H264")
+		io.Encoder.Name = os.Getenv("XTV_TEST_H264")
 	}
 	if io.Encoder.Name == "" {
 		io.Encoder = detectedEncoder(t)

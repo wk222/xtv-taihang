@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/lenientjson"
+	"github.com/li904338203/xtv/backend/internal/platform/lenientjson"
 )
 
 // 分镜生成的产出解析与清洗。

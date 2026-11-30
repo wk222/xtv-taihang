@@ -1,7 +1,7 @@
 // Package engine 是评审会的循环：每轮 = 机检 → 评审（并行）→ 有意见则修改 → 下一轮，
 // 直到全部通过（READY）或轮数用完（BLOCKED）。
 //
-// 引擎不认识数据库、不认识任何具体的模型 —— 谁来发言是 Speaker 的事（混合方案：先用 tabtv 自己的文本模型，
+// 引擎不认识数据库、不认识任何具体的模型 —— 谁来发言是 Speaker 的事（混合方案：先用 xtv 自己的文本模型，
 // 以后可以换成 AgentGo 的会话），记录怎么落库是 Save 的事。它只保证三件事：
 //
 //  1. 每一步（机检完、每位评审回话、修改完）先落记录再继续，崩了能从最后一个完整轮次续跑；
@@ -17,7 +17,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/council/domain"
+	"github.com/li904338203/xtv/backend/internal/council/domain"
 )
 
 // Kind 是一次发言的类别。
@@ -39,7 +39,7 @@ type SpeakRequest struct {
 	User   string
 }
 
-// Speaker 是「谁来发言」的适配器：默认用 tabtv 的文本模型，也可以接 AgentGo 之类的会话。
+// Speaker 是「谁来发言」的适配器：默认用 xtv 的文本模型，也可以接 AgentGo 之类的会话。
 // 返回的错误要能直接给用户看（文本模型适配器已经过 usererr.Wrap）。
 type Speaker interface {
 	Speak(ctx context.Context, req SpeakRequest) (string, error)

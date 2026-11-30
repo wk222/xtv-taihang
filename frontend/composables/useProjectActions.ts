@@ -1,4 +1,4 @@
-import type { components as ApiComponents } from "@tabtv/api-client";
+import type { components as ApiComponents } from "@xtv/api-client";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { saveBlob } from "~/utils/download";
 import { projectImportMessage, projectPackageFileName, type ProjectImportResult } from "~/utils/projectPackage";

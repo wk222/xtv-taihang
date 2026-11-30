@@ -13,10 +13,10 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/script/domain"
-	"github.com/li904338203/tabtv/backend/internal/script/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/script/domain"
+	"github.com/li904338203/xtv/backend/internal/script/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // TextModel 由 Provider 域实现：一次同步的文本模型调用。

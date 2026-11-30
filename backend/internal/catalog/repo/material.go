@@ -6,7 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/catalog/domain"
+	"github.com/li904338203/xtv/backend/internal/catalog/domain"
 )
 
 // MaterialRow 是素材的查询结果，含当前用户是否已收藏。

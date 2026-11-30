@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="frontend/public/brand/logo-mark.png" alt="tabtv" width="96">
+  <img src="frontend/public/brand/logo-mark.png" alt="xtv" width="96">
 </p>
 
-<h1 align="center">tabtv</h1>
+<h1 align="center">xtv</h1>
 
 <p align="center">
   An open-source AI video studio for your desktop · script → storyboard → character &amp; scene art → video → final cut, all on one node canvas
@@ -19,10 +19,10 @@
   <a href="README.md">中文</a> · <b>English</b>
 </p>
 
-tabtv connects text, image, video and audio nodes on a canvas and drives the models **you** configure, taking a story all the way from script to finished film.
+xtv connects text, image, video and audio nodes on a canvas and drives the models **you** configure, taking a story all the way from script to finished film.
 
 <p align="center">
-  <img src="assets/screenshots/canvas.jpg" alt="tabtv node canvas: a creative brief, character and scene images wired into a reference-to-video node" width="100%">
+  <img src="assets/screenshots/canvas.jpg" alt="xtv node canvas: a creative brief, character and scene images wired into a reference-to-video node" width="100%">
 </p>
 
 - **Local-first**: one window, one process; the database and all media live on your machine. It only goes online to call your models and check for updates.
@@ -57,18 +57,18 @@ Latest: **[v0.1.3](https://github.com/li904338203/tabtv/releases/tag/v0.1.3)** (
 
 | Platform | Download |
 | --- | --- |
-| macOS · Apple silicon | [tabtv-0.1.3-darwin-arm64.dmg](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-darwin-arm64.dmg) |
-| macOS · Intel | [tabtv-0.1.3-darwin-amd64.dmg](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-darwin-amd64.dmg) |
-| Windows 10/11 · 64-bit | [tabtv-0.1.3-windows-amd64-setup.exe](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-windows-amd64-setup.exe) |
+| macOS · Apple silicon | [xtv-0.1.3-darwin-arm64.dmg](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-darwin-arm64.dmg) |
+| macOS · Intel | [xtv-0.1.3-darwin-amd64.dmg](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-darwin-amd64.dmg) |
+| Windows 10/11 · 64-bit | [xtv-0.1.3-windows-amd64-setup.exe](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-windows-amd64-setup.exe) |
 | Linux · x86_64 | [AppImage](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv-0.1.3-linux-amd64.AppImage) · [deb](https://github.com/li904338203/tabtv/releases/download/v0.1.3/tabtv_0.1.3_amd64.deb) |
 
 Checksums: [SHA256SUMS](https://github.com/li904338203/tabtv/releases/download/v0.1.3/SHA256SUMS). Packages are about 110–135 MB and already include the database, ffmpeg and fonts — nothing else to install.
 
 The builds are **not code-signed**, so the OS will warn you the first time:
 
-- **macOS (12+)**: drag `tabtv.app` into Applications, then **right-click → Open → Open**. If it says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/tabtv.app`.
+- **macOS (12+)**: drag `xtv.app` into Applications, then **right-click → Open → Open**. If it says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/xtv.app`.
 - **Windows (10 / 11)**: on the SmartScreen prompt, click **More info → Run anyway**. WebView2 ships with Windows 11; on Windows 10 the installer guides you if it is missing.
-- **Linux (x86_64, glibc 2.31+)**: `chmod +x tabtv-*.AppImage && ./tabtv-*.AppImage`. The UI uses the system WebKitGTK 4.0. **Playing H.264 video also needs GStreamer's libav plugin** — without it video areas stay black (the files themselves are fine):
+- **Linux (x86_64, glibc 2.31+)**: `chmod +x xtv-*.AppImage && ./xtv-*.AppImage`. The UI uses the system WebKitGTK 4.0. **Playing H.264 video also needs GStreamer's libav plugin** — without it video areas stay black (the files themselves are fine):
 
 | Distro | Command |
 | --- | --- |
@@ -103,11 +103,11 @@ Settings also cover agent skills, prompts, image presets, marketing options and 
 
 | Platform | Default location |
 | --- | --- |
-| macOS | `~/Library/Application Support/tabtv` |
-| Windows | `%APPDATA%\tabtv` |
-| Linux | `$XDG_DATA_HOME/tabtv` (defaults to `~/.local/share/tabtv`) |
+| macOS | `~/Library/Application Support/xtv` |
+| Windows | `%APPDATA%\xtv` |
+| Linux | `$XDG_DATA_HOME/xtv` (defaults to `~/.local/share/xtv`) |
 
-It contains `pg/` (database), `media/` (assets and outputs), `logs/` and `backups/` (database backups taken before each upgrade). Open it from Settings → General, or point `TABTV_DATA_DIR` somewhere else.
+It contains `pg/` (database), `media/` (assets and outputs), `logs/` and `backups/` (database backups taken before each upgrade). Open it from Settings → General, or point `XTV_DATA_DIR` somewhere else.
 
 ⚠️ API keys are stored **in plain text** in the database. Clear them in Settings before sharing your data folder.
 
@@ -142,6 +142,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) before contributing (written in Chinese; 
 
 ## License
 
-tabtv is released under the [Apache License 2.0](LICENSE).
+xtv is released under the [Apache License 2.0](LICENSE).
 
 Bundled third-party components (PostgreSQL, FFmpeg, fonts, the director's 3D mannequins and MediaPipe, …) and their licenses are listed in [NOTICE](NOTICE). The dependency license list is generated by `build/gen-licenses.sh`, which fails on any GPL / AGPL dependency.

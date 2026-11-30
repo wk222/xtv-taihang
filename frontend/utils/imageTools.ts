@@ -13,7 +13,7 @@
  *    `IMAGE_TOOL_FALLBACK_CONFIG` 只在配置缺省（服务端还没下发 / 老服务端）时兜底，值与服务端
  *    `imagetool/domain` 同一份设计建议值（IMG-PARAM-*）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 
 export type ImageToolCode = "multi_angle" | "relight" | "expression_edit" | "upscale";
 export type ImageToolInfo = components["schemas"]["ImageTool"];
@@ -400,7 +400,7 @@ export function imageToolImageBoxToDisplay(box: ImageToolPixelBox, fit: ImageToo
 
 /**
  * 阻塞的种类，排序即优先级：权限 > 工具不可用 > 编辑器里还缺东西 > 能力校验失败。
- * tabtv 不计价（TT-T-14）：没有余额这一类。
+ * xtv 不计价（TT-T-14）：没有余额这一类。
  *
  * ⚠️ 权限必须排第一：真正的原因是没有权限时，先说别的只会让人去修不相干的问题。
  */

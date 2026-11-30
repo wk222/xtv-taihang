@@ -10,9 +10,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/canvasgen"
+	"github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/canvasgen"
 )
 
 // 多段工具（AGT-50）的公共部分：依赖、ID 解析、付费外壳的结果分流、把业务对象写回 Agent 建的节点。

@@ -3,7 +3,7 @@ package app
 import (
 	"context"
 
-	"github.com/li904338203/tabtv/backend/internal/provider/protocol"
+	"github.com/li904338203/xtv/backend/internal/provider/protocol"
 )
 
 // Presigner 签发对象的下载地址（objstore.Client 实现）。签名是本地计算，不发网络请求。

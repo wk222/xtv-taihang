@@ -1,6 +1,6 @@
 import { ElMessage, ElMessageBox } from "element-plus";
-import { ErrorCode } from "@tabtv/api-client";
-import type { components } from "@tabtv/api-client";
+import { ErrorCode } from "@xtv/api-client";
+import type { components } from "@xtv/api-client";
 import { SmartcutFlushError } from "~/stores/smartcut";
 import { errorCode } from "~/utils/asyncState";
 import { smartcutSendDisabledReason } from "~/utils/smartcutCanvas";

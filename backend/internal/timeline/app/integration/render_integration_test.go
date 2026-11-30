@@ -20,16 +20,16 @@ import (
 	"testing"
 	"time"
 
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	mediaapp "github.com/li904338203/tabtv/backend/internal/media/app"
-	mediarepo "github.com/li904338203/tabtv/backend/internal/media/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/testsupport"
-	timelineapp "github.com/li904338203/tabtv/backend/internal/timeline/app"
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	timelinerepo "github.com/li904338203/tabtv/backend/internal/timeline/repo"
-	"github.com/li904338203/tabtv/backend/internal/timeline/typeset"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	mediaapp "github.com/li904338203/xtv/backend/internal/media/app"
+	mediarepo "github.com/li904338203/xtv/backend/internal/media/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/testsupport"
+	timelineapp "github.com/li904338203/xtv/backend/internal/timeline/app"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
+	timelinerepo "github.com/li904338203/xtv/backend/internal/timeline/repo"
+	"github.com/li904338203/xtv/backend/internal/timeline/typeset"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 type zeroQuote struct{}

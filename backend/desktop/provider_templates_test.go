@@ -7,10 +7,10 @@ import (
 	"net/url"
 	"testing"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	catalogdomain "github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	catalogrepo "github.com/li904338203/tabtv/backend/internal/catalog/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	catalogdomain "github.com/li904338203/xtv/backend/internal/catalog/domain"
+	catalogrepo "github.com/li904338203/xtv/backend/internal/catalog/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
 )
 
 // 官方域名白名单（docs/research/厂商官方端点核实.md §9）。模板里出现别的域名（尤其是中转）即失败。
@@ -78,7 +78,7 @@ func TestProviderTemplates_首次启动写入且幂等(t *testing.T) {
 	if _, err := resources.Postgres(); err != nil {
 		t.Skipf("没有 PG 二进制：%v", err)
 	}
-	t.Setenv("TABTV_DATA_DIR", t.TempDir())
+	t.Setenv("XTV_DATA_DIR", t.TempDir())
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	ctx := context.Background()
 	f, err := loadProviderTemplates()

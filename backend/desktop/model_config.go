@@ -12,13 +12,13 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	catalogdomain "github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	catalogrepo "github.com/li904338203/tabtv/backend/internal/catalog/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/buildinfo"
-	"github.com/li904338203/tabtv/backend/internal/platform/settings"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	catalogdomain "github.com/li904338203/xtv/backend/internal/catalog/domain"
+	catalogrepo "github.com/li904338203/xtv/backend/internal/catalog/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/buildinfo"
+	"github.com/li904338203/xtv/backend/internal/platform/settings"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 模型配置的导出 / 导入（换电脑、重装时把「厂商 + 模型 + 操作绑定 + 能力矩阵 + 参数覆盖 + 公网中转存储」整体搬过去）。
@@ -33,7 +33,7 @@ import (
 //    （与模板启用同一条取舍：说清原因，修好后再导一次即可，导入是幂等的）。
 
 const (
-	modelConfigFormat  = "tabtv.settings"
+	modelConfigFormat  = "xtv.settings"
 	modelConfigKind    = "model-config"
 	modelConfigVersion = 1
 )
@@ -124,7 +124,7 @@ type modelConfig struct {
 	svc  *catalogapp.Service
 	repo *catalogrepo.Repo
 	st   *settings.Store
-	// decrypt 把库里的 Key 还原成明文（tabtv 是直通，见 secret.Plain）。
+	// decrypt 把库里的 Key 还原成明文（xtv 是直通，见 secret.Plain）。
 	decrypt func(string) (string, error)
 	who     func(*http.Request) int64
 }
@@ -274,10 +274,10 @@ func (mc modelConfig) importHandler(w http.ResponseWriter, r *http.Request) {
 func (mc modelConfig) validate(ctx context.Context, f modelConfigFile) ([]string, error) {
 	var problems []string
 	if f.Format != modelConfigFormat || f.Kind != modelConfigKind {
-		return []string{"这不是 tabtv 导出的模型配置文件（format / kind 对不上）"}, nil
+		return []string{"这不是 xtv 导出的模型配置文件（format / kind 对不上）"}, nil
 	}
 	if f.Version != modelConfigVersion {
-		return []string{fmt.Sprintf("文件版本 %d 不受支持（当前只认 %d），请升级 tabtv 后再导入", f.Version, modelConfigVersion)}, nil
+		return []string{fmt.Sprintf("文件版本 %d 不受支持（当前只认 %d），请升级 xtv 后再导入", f.Version, modelConfigVersion)}, nil
 	}
 	provInFile := map[string]bool{}
 	for _, p := range f.Providers {

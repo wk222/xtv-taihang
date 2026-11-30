@@ -13,11 +13,11 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	collabdomain "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	collabtransport "github.com/li904338203/tabtv/backend/internal/collaboration/transport"
-	gateapp "github.com/li904338203/tabtv/backend/internal/gate/app"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	collabdomain "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	collabtransport "github.com/li904338203/xtv/backend/internal/collaboration/transport"
+	gateapp "github.com/li904338203/xtv/backend/internal/gate/app"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 type Handler struct{ svc *gateapp.Service }

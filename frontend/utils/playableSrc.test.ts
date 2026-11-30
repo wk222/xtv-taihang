@@ -9,7 +9,7 @@ describe("needsBlobPlayback", () => {
   });
 
   it("已经是 blob / data 地址或为空时不动", () => {
-    expect(needsBlobPlayback(true, "blob:tabtv/123")).toBe(false);
+    expect(needsBlobPlayback(true, "blob:xtv/123")).toBe(false);
     expect(needsBlobPlayback(true, "data:video/mp4;base64,AAAA")).toBe(false);
     expect(needsBlobPlayback(true, "")).toBe(false);
     expect(needsBlobPlayback(true, undefined)).toBe(false);

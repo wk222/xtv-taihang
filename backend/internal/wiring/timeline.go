@@ -9,21 +9,21 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/ffbin"
+	"github.com/li904338203/xtv/backend/internal/platform/ffbin"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	canvasapp "github.com/li904338203/tabtv/backend/internal/canvas/app"
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	catalogdomain "github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	identityrepo "github.com/li904338203/tabtv/backend/internal/identity/repo"
-	mediaapp "github.com/li904338203/tabtv/backend/internal/media/app"
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
-	scriptapp "github.com/li904338203/tabtv/backend/internal/script/app"
-	timelineapp "github.com/li904338203/tabtv/backend/internal/timeline/app"
-	timelinedomain "github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	timelinerepo "github.com/li904338203/tabtv/backend/internal/timeline/repo"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	canvasapp "github.com/li904338203/xtv/backend/internal/canvas/app"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	catalogdomain "github.com/li904338203/xtv/backend/internal/catalog/domain"
+	identityrepo "github.com/li904338203/xtv/backend/internal/identity/repo"
+	mediaapp "github.com/li904338203/xtv/backend/internal/media/app"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
+	scriptapp "github.com/li904338203/xtv/backend/internal/script/app"
+	timelineapp "github.com/li904338203/xtv/backend/internal/timeline/app"
+	timelinedomain "github.com/li904338203/xtv/backend/internal/timeline/domain"
+	timelinerepo "github.com/li904338203/xtv/backend/internal/timeline/repo"
 )
 
 // TimelineInput 是 NewTimelineService 的入参。

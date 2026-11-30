@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	"github.com/li904338203/tabtv/backend/migrations"
+	"github.com/li904338203/xtv/backend/internal/catalog/domain"
+	"github.com/li904338203/xtv/backend/migrations"
 )
 
 // 代码里删掉的协议（bblabu_video、uniart_video，2026-11-03）可能还留在老用户的库里，甚至有模型在用。

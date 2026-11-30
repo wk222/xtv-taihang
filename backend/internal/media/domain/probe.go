@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/ffbin"
+	"github.com/li904338203/xtv/backend/internal/platform/ffbin"
 )
 
 // 媒体时长探测（NEW-07 的前置：裁切区间不能超出素材本身）。

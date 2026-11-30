@@ -5,7 +5,7 @@
  * ⚠️ 时间线正文、成片、封面、版本都不进 canvasData（SCK-13）：节点 params 里只有 `timelineId` 与用户输入
  *    （要求、模式、规格），这里只读这些；成片与状态从摘要（`useSmartcuts`）取。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import type { CanvasEdge, JsonObject } from "~/types/canvas";
 import { smartcutRetryAfterText } from "./smartcutRender";
 

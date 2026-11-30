@@ -8,12 +8,12 @@ import (
 	"errors"
 	"strings"
 
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
 
-	"github.com/li904338203/tabtv/backend/internal/canvas/domain"
-	"github.com/li904338203/tabtv/backend/internal/canvas/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/canvas/domain"
+	"github.com/li904338203/xtv/backend/internal/canvas/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 画布 Agent 的 API 侧服务（AGT-26）要用到的项目能力：经 wiring 适配成 agent 的端口。

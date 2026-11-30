@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
 )
 
 // 批量变体在画布上的排列（MKT-T-27、MKT-F-54）：同一张已批准计划的变体节点按变体序排成一行、

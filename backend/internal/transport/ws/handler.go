@@ -11,7 +11,7 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
 )
 
 // Authenticator 校验首帧 token，返回用户 ID。

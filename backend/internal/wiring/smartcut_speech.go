@@ -6,16 +6,16 @@ import (
 	"strconv"
 	"time"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
-	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
-	mediaapp "github.com/li904338203/tabtv/backend/internal/media/app"
-	mediadomain "github.com/li904338203/tabtv/backend/internal/media/domain"
-	mediarepo "github.com/li904338203/tabtv/backend/internal/media/repo"
-	"github.com/li904338203/tabtv/backend/internal/provider/protocol"
-	smartcutapp "github.com/li904338203/tabtv/backend/internal/smartcut/app"
-	timelineapp "github.com/li904338203/tabtv/backend/internal/timeline/app"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
+	genrepo "github.com/li904338203/xtv/backend/internal/generation/repo"
+	mediaapp "github.com/li904338203/xtv/backend/internal/media/app"
+	mediadomain "github.com/li904338203/xtv/backend/internal/media/domain"
+	mediarepo "github.com/li904338203/xtv/backend/internal/media/repo"
+	"github.com/li904338203/xtv/backend/internal/provider/protocol"
+	smartcutapp "github.com/li904338203/xtv/backend/internal/smartcut/app"
+	timelineapp "github.com/li904338203/xtv/backend/internal/timeline/app"
 )
 
 // 语音识别的装配（docs/agent/smartcut SCT-33）：目录（报价）、生成（受理）、媒体（音轨与识别行）、时间线（选材）。

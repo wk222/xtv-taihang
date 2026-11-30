@@ -21,13 +21,13 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	billingdomain "github.com/li904338203/tabtv/backend/internal/billing/domain"
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	"github.com/li904338203/tabtv/backend/internal/generation/domain"
-	"github.com/li904338203/tabtv/backend/internal/generation/repo"
-	imagetooldomain "github.com/li904338203/tabtv/backend/internal/imagetool/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	billingdomain "github.com/li904338203/xtv/backend/internal/billing/domain"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	"github.com/li904338203/xtv/backend/internal/generation/domain"
+	"github.com/li904338203/xtv/backend/internal/generation/repo"
+	imagetooldomain "github.com/li904338203/xtv/backend/internal/imagetool/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // CreditReserver 由账本域实现：在**调用方的事务里**扣费。

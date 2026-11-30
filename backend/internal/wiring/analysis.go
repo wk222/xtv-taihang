@@ -3,7 +3,7 @@ package wiring
 import (
 	"context"
 
-	mediaapp "github.com/li904338203/tabtv/backend/internal/media/app"
+	mediaapp "github.com/li904338203/xtv/backend/internal/media/app"
 )
 
 // 预览素材扫描器的叫醒（docs/agent/smartcut SCT-16，SCD-30）：排进分析之后叫醒扫描器，不用等 5 秒的兜底扫描。

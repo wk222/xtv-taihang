@@ -12,13 +12,13 @@ import (
 	"time"
 	"unicode/utf8"
 
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
 
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	"github.com/li904338203/tabtv/backend/internal/platform/ffsem"
-	"github.com/li904338203/tabtv/backend/internal/provider/protocol"
-	"github.com/li904338203/tabtv/backend/internal/provider/runcfg"
-	"github.com/li904338203/tabtv/backend/internal/provider/transport"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	"github.com/li904338203/xtv/backend/internal/platform/ffsem"
+	"github.com/li904338203/xtv/backend/internal/provider/protocol"
+	"github.com/li904338203/xtv/backend/internal/provider/runcfg"
+	"github.com/li904338203/xtv/backend/internal/provider/transport"
 )
 
 // HTTPProvider 是接了真实上游的适配器。

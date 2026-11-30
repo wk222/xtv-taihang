@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	tl "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	tl "github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // 共享 fixture（dev/02 §6）：api/fixtures/smartcut/draft（解析与校验）与 compile（编译，含兜底）。

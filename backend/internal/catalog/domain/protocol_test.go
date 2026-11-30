@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/provider/protocol"
+	"github.com/li904338203/xtv/backend/internal/provider/protocol"
 )
 
 // ⚠️ 这条钉住 GAP-09 的根因：协议名单**只有一处**。

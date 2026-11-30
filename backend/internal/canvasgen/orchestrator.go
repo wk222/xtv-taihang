@@ -26,7 +26,7 @@ import (
 	"strconv"
 	"strings"
 
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
 )
 
 // ErrNoNodeID 新建节点后画布没有返回节点 ID（文案与搬家前一致）。

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { components } from '~/types/legacy';
-import type { components as ApiComponents } from "@tabtv/api-client";
+import type { components as ApiComponents } from "@xtv/api-client";
 import { ArrowUp, AudioLines, CircleAlert, Clapperboard, FileText, Image as ImageIcon, LoaderCircle, Maximize2, TextCursorInput, Video, X } from "@lucide/vue";
 import { ElMessage } from "element-plus";
 import CameraMoveChip from "./CameraMoveChip.vue";

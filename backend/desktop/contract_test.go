@@ -15,7 +15,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"gopkg.in/yaml.v3"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
 )
 
 // 契约与真实路由逐条对照（TT-T-10）。
@@ -67,7 +67,7 @@ func TestContract_与真实路由一致(t *testing.T) {
 	if _, err := resources.Postgres(); err != nil {
 		t.Skipf("没有 PG 二进制：%v", err)
 	}
-	t.Setenv("TABTV_DATA_DIR", t.TempDir())
+	t.Setenv("XTV_DATA_DIR", t.TempDir())
 	rt, err := Boot(context.Background(), slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {
 		t.Fatalf("启动失败：%v", err)
@@ -86,7 +86,7 @@ func TestContract_与真实路由一致(t *testing.T) {
 		t.Fatal(err)
 	}
 	contract := contractRoutes(t)
-	if out := os.Getenv("TABTV_DUMP_ROUTES"); out != "" {
+	if out := os.Getenv("XTV_DUMP_ROUTES"); out != "" {
 		var list []string
 		for r := range mounted {
 			list = append(list, r)

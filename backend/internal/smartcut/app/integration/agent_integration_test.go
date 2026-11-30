@@ -13,17 +13,17 @@ import (
 	"sync"
 	"testing"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	agentdomain "github.com/li904338203/tabtv/backend/internal/agent/domain"
-	agenttools "github.com/li904338203/tabtv/backend/internal/agent/tools"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
-	timelineapp "github.com/li904338203/tabtv/backend/internal/timeline/app"
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	timelinerepo "github.com/li904338203/tabtv/backend/internal/timeline/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/wiring"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	agentdomain "github.com/li904338203/xtv/backend/internal/agent/domain"
+	agenttools "github.com/li904338203/xtv/backend/internal/agent/tools"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	genrepo "github.com/li904338203/xtv/backend/internal/generation/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
+	timelineapp "github.com/li904338203/xtv/backend/internal/timeline/app"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
+	timelinerepo "github.com/li904338203/xtv/backend/internal/timeline/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/wiring"
 )
 
 // kindLog 收 timeline.updated 的「原因/编辑者来源」。

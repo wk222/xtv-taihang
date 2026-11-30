@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/billing/repo"
+	"github.com/li904338203/xtv/backend/internal/billing/repo"
 )
 
 // ListTransactions 的展示关联（2026-11-01：积分中心的流水要说清「哪个项目、什么生成、哪个模型」）。

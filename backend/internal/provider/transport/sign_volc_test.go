@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/provider/runcfg"
+	"github.com/li904338203/xtv/backend/internal/provider/runcfg"
 )
 
 // 官方算例（https://www.volcengine.com/docs/6369/67269「签名示例」，2026-10-28 核对）：

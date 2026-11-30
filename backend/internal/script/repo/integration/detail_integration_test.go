@@ -11,8 +11,8 @@ import (
 	"context"
 	"testing"
 
-	scriptapp "github.com/li904338203/tabtv/backend/internal/script/app"
-	"github.com/li904338203/tabtv/backend/internal/script/domain"
+	scriptapp "github.com/li904338203/xtv/backend/internal/script/app"
+	"github.com/li904338203/xtv/backend/internal/script/domain"
 )
 
 func TestDetail_提示词状态与提示词列表是同一个答案(t *testing.T) {

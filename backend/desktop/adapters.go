@@ -12,28 +12,28 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	agentrepo "github.com/li904338203/tabtv/backend/internal/agent/repo"
-	billingapp "github.com/li904338203/tabtv/backend/internal/billing/app"
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	canvasrepo "github.com/li904338203/tabtv/backend/internal/canvas/repo"
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	contentapp "github.com/li904338203/tabtv/backend/internal/content/app"
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
-	"github.com/li904338203/tabtv/backend/internal/identity/token"
-	marketingrepo "github.com/li904338203/tabtv/backend/internal/marketing/repo"
-	mediaapp "github.com/li904338203/tabtv/backend/internal/media/app"
-	mediadomain "github.com/li904338203/tabtv/backend/internal/media/domain"
-	"github.com/li904338203/tabtv/backend/internal/platform/audit"
-	"github.com/li904338203/tabtv/backend/internal/platform/objstore"
-	providertransport "github.com/li904338203/tabtv/backend/internal/provider/transport"
-	scriptrepo "github.com/li904338203/tabtv/backend/internal/script/repo"
-	timelineapp "github.com/li904338203/tabtv/backend/internal/timeline/app"
-	timelinedomain "github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	timelinerepo "github.com/li904338203/tabtv/backend/internal/timeline/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	agentrepo "github.com/li904338203/xtv/backend/internal/agent/repo"
+	billingapp "github.com/li904338203/xtv/backend/internal/billing/app"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	canvasrepo "github.com/li904338203/xtv/backend/internal/canvas/repo"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	contentapp "github.com/li904338203/xtv/backend/internal/content/app"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	genrepo "github.com/li904338203/xtv/backend/internal/generation/repo"
+	"github.com/li904338203/xtv/backend/internal/identity/token"
+	marketingrepo "github.com/li904338203/xtv/backend/internal/marketing/repo"
+	mediaapp "github.com/li904338203/xtv/backend/internal/media/app"
+	mediadomain "github.com/li904338203/xtv/backend/internal/media/domain"
+	"github.com/li904338203/xtv/backend/internal/platform/audit"
+	"github.com/li904338203/xtv/backend/internal/platform/objstore"
+	providertransport "github.com/li904338203/xtv/backend/internal/provider/transport"
+	scriptrepo "github.com/li904338203/xtv/backend/internal/script/repo"
+	timelineapp "github.com/li904338203/xtv/backend/internal/timeline/app"
+	timelinedomain "github.com/li904338203/xtv/backend/internal/timeline/domain"
+	timelinerepo "github.com/li904338203/xtv/backend/internal/timeline/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 本文件是从来源系统 cmd/api 与 cmd/worker 搬来的端口适配器。两个进程原本各抄一份的（媒体引用检查、
@@ -277,7 +277,7 @@ func (a renderFetcher) Fetch(ctx context.Context, mediaID int64) (timelinedomain
 		return timelinedomain.MediaFile{}, nil, err
 	}
 	defer body.Close()
-	f, err := os.CreateTemp("", "tabtv-src-*"+mediaExt(m.ContentType))
+	f, err := os.CreateTemp("", "xtv-src-*"+mediaExt(m.ContentType))
 	if err != nil {
 		return timelinedomain.MediaFile{}, nil, err
 	}

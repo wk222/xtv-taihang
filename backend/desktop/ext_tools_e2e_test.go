@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
 )
 
 // 外部智能体工具网关端到端（AgentGo 经 tools.json 声明的 HTTP 工具打进来）：
@@ -45,8 +45,8 @@ func TestExtTools_外部智能体工具网关(t *testing.T) {
 	for _, raw := range tools {
 		tool, _ := raw.(map[string]any)
 		name := gateStr(tool, "name")
-		if !strings.HasPrefix(name, "tabtv_") || seen[name] {
-			t.Errorf("工具名要带 tabtv_ 前缀且不重复：%q", name)
+		if !strings.HasPrefix(name, "xtv_") || seen[name] {
+			t.Errorf("工具名要带 xtv_ 前缀且不重复：%q", name)
 		}
 		seen[name] = true
 		if gateStr(tool, "description") == "" {
@@ -63,12 +63,12 @@ func TestExtTools_外部智能体工具网关(t *testing.T) {
 			t.Errorf("%s 的 http 声明不对：%v", name, h)
 		}
 	}
-	for _, must := range []string{"tabtv_create_project", "tabtv_canvas_apply", "tabtv_generate", "tabtv_generation_status"} {
+	for _, must := range []string{"xtv_create_project", "xtv_canvas_apply", "xtv_generate", "xtv_generation_status"} {
 		if !seen[must] {
 			t.Errorf("清单缺 %s", must)
 		}
 	}
-	if seen["tabtv_approve"] || seen["tabtv_gate_approve"] {
+	if seen["xtv_approve"] || seen["xtv_gate_approve"] {
 		t.Error("批准只能在界面里点：清单里不该有批准工具")
 	}
 	if code, _ = call(http.MethodGet, "/api/v1/ext/tools/manifest?base=ftp://x", nil); code != http.StatusBadRequest {
@@ -106,13 +106,13 @@ func TestExtTools_外部智能体工具网关(t *testing.T) {
 	}
 
 	// ③ 建项目 + 写画布：节点上记的是 MCP 来源，不是站内 Agent 会话、也不是人手。
-	code, out = run("tabtv_create_project", map[string]any{"name": "外部网关"})
+	code, out = run("xtv_create_project", map[string]any{"name": "外部网关"})
 	ok2xx("建项目", code, out)
 	pid := gateStr(out, "id")
 	if pid == "" {
 		t.Fatalf("建项目应返回 id：%v", out)
 	}
-	code, out = run("tabtv_canvas_apply", map[string]any{"projectId": pid, "ops": []any{
+	code, out = run("xtv_canvas_apply", map[string]any{"projectId": pid, "ops": []any{
 		map[string]any{"kind": "add_node", "ref": "ref:v", "node": map[string]any{
 			"type": "video", "title": "镜头1", "position": map[string]any{"x": 0, "y": 0}, "params": map[string]any{}}},
 	}})
@@ -123,7 +123,7 @@ func TestExtTools_外部智能体工具网关(t *testing.T) {
 	}
 	nodeID, _ := ids[0].(string)
 
-	code, out = run("tabtv_read_canvas", map[string]any{"projectId": pid})
+	code, out = run("xtv_read_canvas", map[string]any{"projectId": pid})
 	ok2xx("读画布", code, out)
 	canvas, _ := out["canvasData"].(map[string]any)
 	nodes, _ := canvas["nodes"].([]any)
@@ -140,14 +140,14 @@ func TestExtTools_外部智能体工具网关(t *testing.T) {
 		"count": 1, "durationSec": 5, "text": "四条狗站在老卫生室门口，镜头缓慢推近",
 		"params": map[string]any{"aspect_ratio": "9:16", "duration": 5}, "inputs": []any{}}
 	gen["idempotencyKey"] = "ext-1"
-	code, out = run("tabtv_generate", gen)
+	code, out = run("xtv_generate", gen)
 	ok2xx("提交生成", code, out)
 	genID := gateStr(out, "id")
 	if gateStr(out, "status") != "awaiting_approval" {
 		t.Fatalf("视频提交后应停在等待批准：%v", out)
 	}
 	gen["idempotencyKey"] = "ext-2"
-	code, out = run("tabtv_generate", gen)
+	code, out = run("xtv_generate", gen)
 	if code != http.StatusConflict {
 		t.Fatalf("同内容再提交应 409，实际 %d %v", code, out)
 	}
@@ -155,7 +155,7 @@ func TestExtTools_外部智能体工具网关(t *testing.T) {
 		t.Fatalf("应是 40990：%v", out)
 	}
 
-	code, out = run("tabtv_generation_status", map[string]any{"generationId": genID})
+	code, out = run("xtv_generation_status", map[string]any{"generationId": genID})
 	ok2xx("查进度", code, out)
 	if gateStr(out, "status") != "awaiting_approval" {
 		t.Fatalf("进度应是等待批准：%v", out)
@@ -173,10 +173,10 @@ func TestExtTools_外部智能体工具网关(t *testing.T) {
 	}
 
 	// ⑤ 参数错误与不存在的工具：明确报错，不当成功。
-	if code, _ = run("tabtv_generation_status", map[string]any{"generationId": "abc"}); code != http.StatusBadRequest {
+	if code, _ = run("xtv_generation_status", map[string]any{"generationId": "abc"}); code != http.StatusBadRequest {
 		t.Errorf("generationId 不是数字应 400，实际 %d", code)
 	}
-	if code, _ = run("tabtv_approve", map[string]any{}); code != http.StatusNotFound {
+	if code, _ = run("xtv_approve", map[string]any{}); code != http.StatusNotFound {
 		t.Errorf("没有批准工具，应 404，实际 %d", code)
 	}
 }

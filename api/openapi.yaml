@@ -1684,7 +1684,7 @@ paths:
       tags: [project]
       operationId: exportProjectPackage
       description: |
-        把项目打成 `<项目名>.tabtv.zip`（TT-T-33，dev/02 §6）：manifest、project.json（画布原文）、
+        把项目打成 `<项目名>.xtv.zip`（TT-T-33，dev/02 §6）：manifest、project.json（画布原文）、
         项目从属表（脚本、镜头、资产、组、时间线、导演台、生成记录与产物、上传参考、项目文档）与引用的媒体字节。
         **不含**厂商配置、Key、上游原文、Agent 会话与调用日志。文件取不到的媒体记进 manifest 的 warnings。
         建议文件名在 `Content-Disposition` 与 `X-Filename`（URL 编码）里。
@@ -8879,7 +8879,7 @@ paths:
         用于换电脑 / 重装时整体同步。权限 `model:read`。
       responses:
         '200':
-          description: 模型配置文件（`format=tabtv.settings`、`kind=model-config`、`version=1`）
+          description: 模型配置文件（`format=xtv.settings`、`kind=model-config`、`version=1`）
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ModelConfigFile' }
@@ -9392,7 +9392,7 @@ components:
       type: object
       required: [format, kind, version]
       properties:
-        format: { type: string, example: tabtv.settings }
+        format: { type: string, example: xtv.settings }
         kind: { type: string, example: model-config }
         version: { type: integer, example: 1 }
         exportedAt: { type: string, format: date-time }

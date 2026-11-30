@@ -7,10 +7,10 @@ import (
 	"sync"
 	"testing"
 
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
-	"github.com/li904338203/tabtv/backend/internal/platform/settings"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
+	"github.com/li904338203/xtv/backend/internal/platform/settings"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
 )
 
 // 视频受理后进入等待批准：已扣费、没有死线、没有 outbox（Worker 看不见它）、闸门记录与任务同在。

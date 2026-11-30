@@ -6,7 +6,7 @@
  * - 还在生成 / 上传的显示「生成中」，归属或类型不合法的显示原因；超出 50 条的不进素材条，只说个数（SC-F-17）；
  * - 剪过之后再连进来的新素材不会自动上轨：显示「有 N 段新素材未使用」与「追加到末尾」（SC-F-14）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { smartcutUnusedCount } from "~/utils/smartcutInputs";
 import { smartcutMediaUrl } from "~/utils/smartcutPublish";
 import { smartcutRoleLabel } from "~/utils/smartcutStudio";

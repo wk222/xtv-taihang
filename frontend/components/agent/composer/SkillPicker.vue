@@ -13,7 +13,7 @@
  *   技能没绑模型 / 没封面时什么都不多出来，所以对创造页现有技能逐字不变。
  * - `embedded`：窄屏「选项」全屏面板里内嵌显示（不再绝对定位、撑满父容器）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { Check, CornerDownLeft, Search } from "@lucide/vue";
 import { moveIndex } from "~/utils/composerKeys";
 import { skillCoverUrl } from "~/utils/marketingOptions";

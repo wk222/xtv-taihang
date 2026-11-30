@@ -16,7 +16,7 @@
  *   **不匹配文案**（CD-48）；断网说断网。
  * - ⚠️ 导出名不与 Vue / Nuxt 自动导入撞名（Nuxt 自动导入 `utils/` 的全部导出，dev/03 R-1 #1）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import type { ComposerChip } from "./composerKeys";
 import { serializeRefs, type SerializedRef } from "./composerRefs";
 import type { PickDim, SlotDecl, SlotKey } from "./marketingComposer";

@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 空节点 ID 在入口就拒绝（不碰库）：写得进去的话，同一项目里所有漏传它的脚本节点会落到同一条脚本上 ——

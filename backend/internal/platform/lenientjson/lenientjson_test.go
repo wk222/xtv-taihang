@@ -105,7 +105,7 @@ func TestPackage_只依赖标准库(t *testing.T) {
 		t.Skipf("go list 不可用：%v", err)
 	}
 	for _, dep := range strings.Fields(string(out)) {
-		if dep != "github.com/li904338203/tabtv/backend/internal/platform/lenientjson" {
+		if dep != "github.com/li904338203/xtv/backend/internal/platform/lenientjson" {
 			t.Errorf("lenientjson 依赖了非标准库的 %s", dep)
 		}
 	}

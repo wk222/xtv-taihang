@@ -11,13 +11,13 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
-	"github.com/li904338203/tabtv/backend/internal/platform/datadir"
-	"github.com/li904338203/tabtv/backend/internal/platform/ffbin"
-	"github.com/li904338203/tabtv/backend/internal/platform/objstore"
-	"github.com/li904338203/tabtv/backend/internal/platform/settings"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
+	"github.com/li904338203/xtv/backend/internal/platform/datadir"
+	"github.com/li904338203/xtv/backend/internal/platform/ffbin"
+	"github.com/li904338203/xtv/backend/internal/platform/objstore"
+	"github.com/li904338203/xtv/backend/internal/platform/settings"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // applySettings 把设置表里的值覆盖到装配用的配置上（TT-T-12）。
@@ -109,7 +109,7 @@ func testS3(ctx context.Context, cfg config.Storage) map[string]any {
 	if !add("访问存储桶", c.Check(ctx)) {
 		return map[string]any{"ok": false, "steps": steps}
 	}
-	key := "tabtv-probe/" + time.Now().UTC().Format("20060102T150405")
+	key := "xtv-probe/" + time.Now().UTC().Format("20060102T150405")
 	if !add("上传测试对象", c.PutFile(ctx, key, bytes.NewReader([]byte("x")), 1, "text/plain")) {
 		return map[string]any{"ok": false, "steps": steps}
 	}

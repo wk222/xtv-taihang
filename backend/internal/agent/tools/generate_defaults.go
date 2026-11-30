@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
 )
 
 // 新建节点的画幅 / 清晰度：模型没给时由服务端补（会话 107398945801502720）。

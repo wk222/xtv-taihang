@@ -3,7 +3,7 @@ package domain
 import (
 	"fmt"
 
-	"github.com/li904338203/tabtv/backend/internal/provider/protocol"
+	"github.com/li904338203/xtv/backend/internal/provider/protocol"
 )
 
 // Protocol 是一个已实现的上游协议。

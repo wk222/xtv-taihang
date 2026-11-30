@@ -7,7 +7,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/content/domain"
+	"github.com/li904338203/xtv/backend/internal/content/domain"
 )
 
 // 精选作品与受控公开媒体。

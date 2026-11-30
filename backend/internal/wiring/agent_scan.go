@@ -8,14 +8,14 @@ import (
 	"log/slog"
 	"time"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	agentrepo "github.com/li904338203/tabtv/backend/internal/agent/repo"
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
-	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
-	scriptrepo "github.com/li904338203/tabtv/backend/internal/script/repo"
-	timelinerepo "github.com/li904338203/tabtv/backend/internal/timeline/repo"
-	workflowrepo "github.com/li904338203/tabtv/backend/internal/workflow/repo"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	agentrepo "github.com/li904338203/xtv/backend/internal/agent/repo"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
+	genrepo "github.com/li904338203/xtv/backend/internal/generation/repo"
+	scriptrepo "github.com/li904338203/xtv/backend/internal/script/repo"
+	timelinerepo "github.com/li904338203/xtv/backend/internal/timeline/repo"
+	workflowrepo "github.com/li904338203/xtv/backend/internal/workflow/repo"
 )
 
 // AgentTaskStatuses 把生成域的批量快照接成 agentapp.TaskStatuses。

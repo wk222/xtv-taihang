@@ -14,7 +14,7 @@
  * - ⚠️ 缩略图是受保护媒体：一律 `useAuthenticatedMedia`（fetch → blob → objectURL，卸载时释放），
  *   请求缩略图档（`?w=160`），不直接 `<img src>` 受保护端点。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { Box, FileText, Image as ImageIcon, Music, UserRound, Video } from "@lucide/vue";
 import { mediaThumbUrl } from "~/utils/authorizedMedia";
 import { moveIndex } from "~/utils/composerKeys";

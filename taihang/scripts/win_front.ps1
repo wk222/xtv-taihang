@@ -1,5 +1,5 @@
-﻿# 把指定进程的主窗口放到前台并报告窗口位置（验收桌面版截图用）。用法：win_front.ps1 -Name tabtv
-param([string]$Name = 'tabtv')
+﻿# 把指定进程的主窗口放到前台并报告窗口位置（验收桌面版截图用）。用法：win_front.ps1 -Name xtv
+param([string]$Name = 'xtv')
 Add-Type @'
 using System; using System.Runtime.InteropServices;
 public class WF {

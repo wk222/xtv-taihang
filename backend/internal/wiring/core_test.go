@@ -8,11 +8,11 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	catalogrepo "github.com/li904338203/tabtv/backend/internal/catalog/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/bootstrap"
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
-	"github.com/li904338203/tabtv/backend/internal/platform/db"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	catalogrepo "github.com/li904338203/xtv/backend/internal/catalog/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/bootstrap"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
+	"github.com/li904338203/xtv/backend/internal/platform/db"
 )
 
 // MKR-11：营销片段来源必须在 BuildCore 里注入 —— API 与 Worker 共用这一处装配，

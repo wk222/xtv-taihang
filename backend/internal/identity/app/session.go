@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/identity/repo"
-	"github.com/li904338203/tabtv/backend/internal/identity/token"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/identity/repo"
+	"github.com/li904338203/xtv/backend/internal/identity/token"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // refreshReuseWindow 是被轮换掉的 refresh 还能「接上这条链当前那一张」的宽限期。

@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	"github.com/li904338203/tabtv/backend/internal/timeline/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/timeline/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 智能剪辑节点的时间线（docs/agent/smartcut SCT-07）：建、分叉、按节点查。项目可写与否由调用方（smartcut）判。

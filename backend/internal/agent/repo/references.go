@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"strconv"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
 )
 
 // 媒体引用保护（MKT-T-23 / MKD-8）：回答「这个媒体还有没有 Agent 会话在用」。

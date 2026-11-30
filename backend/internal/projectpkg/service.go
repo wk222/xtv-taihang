@@ -162,7 +162,7 @@ func (s *Service) Export(ctx context.Context, workspaceID, projectID int64) (str
 		return "", "", err
 	}
 
-	f, err := os.CreateTemp("", "tabtv-export-*.zip")
+	f, err := os.CreateTemp("", "xtv-export-*.zip")
 	if err != nil {
 		return "", "", err
 	}

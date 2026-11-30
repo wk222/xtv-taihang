@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
 )
 
 func prod() config.Config {

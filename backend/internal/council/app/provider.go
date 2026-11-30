@@ -12,12 +12,12 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/li904338203/tabtv/backend/internal/council/domain"
-	"github.com/li904338203/tabtv/backend/internal/council/engine"
-	"github.com/li904338203/tabtv/backend/internal/council/repo"
-	gatedomain "github.com/li904338203/tabtv/backend/internal/gate/domain"
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
+	"github.com/li904338203/xtv/backend/internal/council/domain"
+	"github.com/li904338203/xtv/backend/internal/council/engine"
+	"github.com/li904338203/xtv/backend/internal/council/repo"
+	gatedomain "github.com/li904338203/xtv/backend/internal/gate/domain"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
 )
 
 // failure 是开会前后遇到的、已经能给用户看的失败。transient 为真表示值得重试

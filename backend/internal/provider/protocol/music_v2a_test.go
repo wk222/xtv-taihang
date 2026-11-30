@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
 )
 
 // docs/agent/smartcut SCT-39：配乐（火山豆包音乐、ElevenLabs Music）与按画面配音效（可灵视频配音效）。

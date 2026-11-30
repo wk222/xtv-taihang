@@ -4,7 +4,7 @@ import (
 	"context"
 	"strconv"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
 )
 
 // 营销会话组装上下文与只读工具要问营销域的事（MKT-T-18，dev/01 §3.3、§4.2、§5.3）。

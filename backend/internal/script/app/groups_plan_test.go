@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/script/domain"
+	"github.com/li904338203/xtv/backend/internal/script/domain"
 )
 
 // 文生视频的规划只有一条没有内容的文本引用（提示词走 params.prompt）。它不能被发出去：

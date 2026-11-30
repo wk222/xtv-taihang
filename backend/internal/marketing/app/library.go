@@ -8,10 +8,10 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/marketing/domain"
-	"github.com/li904338203/tabtv/backend/internal/marketing/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/marketing/domain"
+	"github.com/li904338203/xtv/backend/internal/marketing/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 商品库（MKT-T-33；02 MK-22、MKT-F-92~97；dev/05 MKD-31、34、35、37）。

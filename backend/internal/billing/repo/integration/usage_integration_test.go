@@ -17,10 +17,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	billingdomain "github.com/li904338203/tabtv/backend/internal/billing/domain"
-	"github.com/li904338203/tabtv/backend/internal/billing/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/id"
-	"github.com/li904338203/tabtv/backend/internal/platform/testsupport"
+	billingdomain "github.com/li904338203/xtv/backend/internal/billing/domain"
+	"github.com/li904338203/xtv/backend/internal/billing/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/id"
+	"github.com/li904338203/xtv/backend/internal/platform/testsupport"
 )
 
 func usageSetup(t *testing.T) (*repo.Repo, *pgxpool.Pool, func() int64) {

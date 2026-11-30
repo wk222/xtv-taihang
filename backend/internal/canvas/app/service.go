@@ -13,14 +13,14 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/canvas/domain"
-	"github.com/li904338203/tabtv/backend/internal/canvas/repo"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	director "github.com/li904338203/tabtv/backend/internal/director/domain"
-	"github.com/li904338203/tabtv/backend/internal/platform/audit"
-	smartcut "github.com/li904338203/tabtv/backend/internal/smartcut/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/canvas/domain"
+	"github.com/li904338203/xtv/backend/internal/canvas/repo"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	director "github.com/li904338203/xtv/backend/internal/director/domain"
+	"github.com/li904338203/xtv/backend/internal/platform/audit"
+	smartcut "github.com/li904338203/xtv/backend/internal/smartcut/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // DefaultRetention 回收站保留期。

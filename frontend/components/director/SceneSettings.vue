@@ -10,7 +10,7 @@
  * - 3D 背景（泼溅，DRT-28）：导入 .spz / .ply（前端先按扩展名与 100 MB 粗筛，内容由服务端按文件头判断），
  *   上传成功后写进场景；替换保留原来的变换；位置 / 旋转 / 缩放 / 显示即时生效。没有「生成 3D 世界」的入口（DRK-14）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { DIRECTOR_OBJECT_DEFAULTS } from "~/utils/directorCatalog";
 import { directorPatchSplat, directorRemoveSplat, directorSetSplat, directorSplatFileCheck, directorSplatOf, directorSplatUploadErrorText } from "~/utils/directorSplat";
 import { directorPatchLight, directorPatchSettings, type DirectorSettingsKey, type DirectorVec3 } from "~/utils/directorScene";

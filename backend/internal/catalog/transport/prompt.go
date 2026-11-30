@@ -6,8 +6,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/catalog/app"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/catalog/app"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // MountPrompt 挂载提示词运营台（旧系统缺此页面，GAP-08）。

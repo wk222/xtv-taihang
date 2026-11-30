@@ -42,9 +42,9 @@ func AssetName(version, goos, goarch string) string {
 	v := strings.TrimPrefix(version, "v")
 	switch goos {
 	case "windows":
-		return fmt.Sprintf("tabtv-%s-windows-%s-setup.exe", v, goarch)
+		return fmt.Sprintf("xtv-%s-windows-%s-setup.exe", v, goarch)
 	case "linux":
-		return fmt.Sprintf("tabtv-%s-linux-%s.AppImage", v, goarch)
+		return fmt.Sprintf("xtv-%s-linux-%s.AppImage", v, goarch)
 	}
 	return ""
 }

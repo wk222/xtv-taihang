@@ -97,7 +97,7 @@ func TestOnlyStdlib(t *testing.T) {
 		t.Skipf("go list 不可用：%v", err)
 	}
 	for _, line := range strings.Fields(string(out)) {
-		if line != "github.com/li904338203/tabtv/backend/internal/platform/ffsem" {
+		if line != "github.com/li904338203/xtv/backend/internal/platform/ffsem" {
 			t.Fatalf("ffsem 只能依赖标准库，出现了 %s", line)
 		}
 	}

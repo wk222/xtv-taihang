@@ -13,7 +13,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/li904338203/tabtv/backend/internal/identity/domain"
+	"github.com/li904338203/xtv/backend/internal/identity/domain"
 )
 
 var (

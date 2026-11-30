@@ -12,7 +12,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
 )
 
 func optsFor(t *testing.T) Options {
@@ -25,7 +25,7 @@ func optsFor(t *testing.T) Options {
 	return Options{
 		Home:    home,
 		Data:    filepath.Join(dir, "pg"),
-		State:   filepath.Join(dir, "tabtv.json"),
+		State:   filepath.Join(dir, "xtv.json"),
 		LogFile: filepath.Join(dir, "logs", "postgres.log"),
 	}
 }
@@ -69,7 +69,7 @@ func TestStart_首次初始化_再次启动沿用数据(t *testing.T) {
 
 	st, _ := loadState(o.State)
 	if len(st.Password) < 32 || st.Major != Major {
-		t.Fatalf("tabtv.json 不完整：%+v", st)
+		t.Fatalf("xtv.json 不完整：%+v", st)
 	}
 
 	t1 := time.Now()

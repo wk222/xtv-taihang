@@ -12,8 +12,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/media/domain"
-	"github.com/li904338203/tabtv/backend/internal/media/repo"
+	"github.com/li904338203/xtv/backend/internal/media/domain"
+	"github.com/li904338203/xtv/backend/internal/media/repo"
 )
 
 // IMGB-1：大图不整张解码。造一张 7000×4000（28MP）的 JPEG：本进程的 Thumbnail 不碰它，

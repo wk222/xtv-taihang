@@ -2,7 +2,7 @@
 
 // Package testsupport 给集成测试提供**每个测试进程一个**独立的 PostgreSQL 库。
 //
-// tabtv 不依赖 docker（TT-T-04）：所有测试进程共用一个内嵌 PG 集群（pgembed/testcluster），
+// xtv 不依赖 docker（TT-T-04）：所有测试进程共用一个内嵌 PG 集群（pgembed/testcluster），
 // 每个进程从迁移好的模板库复制一份自己的库 —— 包之间仍然隔离，建库是毫秒级的。
 // 隔离靠**每个用例前清表**（Fresh）。
 package testsupport
@@ -14,7 +14,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/pgembed/testcluster"
+	"github.com/li904338203/xtv/backend/internal/platform/pgembed/testcluster"
 )
 
 var (

@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strconv"
 
-	tl "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	tl "github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // 字幕翻译（SC-F-125 / 126，docs/agent/smartcut SCT-36）：按序号逐条翻译，结果靠序号对回原条 ——

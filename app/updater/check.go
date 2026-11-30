@@ -70,7 +70,7 @@ func (c *Client) get(ctx context.Context, url string) (*http.Response, error) {
 		return nil, err
 	}
 	// 只带版本号：不带任何使用数据（TT-N-02）。
-	req.Header.Set("User-Agent", "tabtv/"+c.Current)
+	req.Header.Set("User-Agent", "xtv/"+c.Current)
 	return c.http().Do(req)
 }
 
@@ -131,7 +131,7 @@ func (c *Client) Download(ctx context.Context, r Release, assetName, dir string)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	tmp, err := os.CreateTemp(dir, ".tabtv-update-*")
+	tmp, err := os.CreateTemp(dir, ".xtv-update-*")
 	if err != nil {
 		return "", err
 	}

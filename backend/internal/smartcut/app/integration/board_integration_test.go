@@ -9,15 +9,15 @@ import (
 	"strings"
 	"testing"
 
-	mediaapp "github.com/li904338203/tabtv/backend/internal/media/app"
-	mediarepo "github.com/li904338203/tabtv/backend/internal/media/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
-	scriptapp "github.com/li904338203/tabtv/backend/internal/script/app"
-	scriptrepo "github.com/li904338203/tabtv/backend/internal/script/repo"
-	smartcutdomain "github.com/li904338203/tabtv/backend/internal/smartcut/domain"
-	timelineapp "github.com/li904338203/tabtv/backend/internal/timeline/app"
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	"github.com/li904338203/tabtv/backend/internal/wiring"
+	mediaapp "github.com/li904338203/xtv/backend/internal/media/app"
+	mediarepo "github.com/li904338203/xtv/backend/internal/media/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
+	scriptapp "github.com/li904338203/xtv/backend/internal/script/app"
+	scriptrepo "github.com/li904338203/xtv/backend/internal/script/repo"
+	smartcutdomain "github.com/li904338203/xtv/backend/internal/smartcut/domain"
+	timelineapp "github.com/li904338203/xtv/backend/internal/timeline/app"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/wiring"
 )
 
 // scriptWithShots 建一个脚本（画布节点 nodeID），镜头按 dialogues 给台词；视频组里 ok[i] 为真的镜头有一条成功的视频（时长 ms），

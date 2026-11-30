@@ -3,13 +3,13 @@ import { isProjectPackageFile, projectImportMessage, projectPackageFileName } fr
 
 describe("projectPackage", () => {
   it("文件名与后端同一规则", () => {
-    expect(projectPackageFileName("a/b:c")).toBe("a_b_c.tabtv.zip");
-    expect(projectPackageFileName("  ")).toBe("project.tabtv.zip");
-    expect(projectPackageFileName("长".repeat(100))).toBe("长".repeat(80) + ".tabtv.zip");
+    expect(projectPackageFileName("a/b:c")).toBe("a_b_c.xtv.zip");
+    expect(projectPackageFileName("  ")).toBe("project.xtv.zip");
+    expect(projectPackageFileName("长".repeat(100))).toBe("长".repeat(80) + ".xtv.zip");
   });
 
   it("只认 zip", () => {
-    expect(isProjectPackageFile("片子.tabtv.zip")).toBe(true);
+    expect(isProjectPackageFile("片子.xtv.zip")).toBe(true);
     expect(isProjectPackageFile("x.ZIP")).toBe(true);
     expect(isProjectPackageFile("x.json")).toBe(false);
   });

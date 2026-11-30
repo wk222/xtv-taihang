@@ -15,13 +15,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
-	smartcutapp "github.com/li904338203/tabtv/backend/internal/smartcut/app"
-	smartcutdomain "github.com/li904338203/tabtv/backend/internal/smartcut/domain"
-	timelineapp "github.com/li904338203/tabtv/backend/internal/timeline/app"
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
+	smartcutapp "github.com/li904338203/xtv/backend/internal/smartcut/app"
+	smartcutdomain "github.com/li904338203/xtv/backend/internal/smartcut/domain"
+	timelineapp "github.com/li904338203/xtv/backend/internal/timeline/app"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // talkTranscript 10 秒的口播（字级、保留口癖），取自 api/fixtures/smartcut/asr/volc_talk_fillers.json 的统一结果 ——

@@ -11,11 +11,11 @@ import (
 	"strings"
 	"testing"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	"github.com/li904338203/tabtv/backend/internal/platform/secret"
-	"github.com/li904338203/tabtv/backend/internal/provider/runcfg"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	"github.com/li904338203/xtv/backend/internal/platform/secret"
+	"github.com/li904338203/xtv/backend/internal/provider/runcfg"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 func volcInput(headers string, key *catalogapp.SecretField, version int) catalogapp.ProviderInput {

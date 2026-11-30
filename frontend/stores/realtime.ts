@@ -4,7 +4,7 @@ import { onHostEvent } from "~/utils/desktopBridge";
  * 实时事件的唯一入口：多 topic 引用计数订阅、按事件 `type` 分发（dev/01 TTD-3，TT-T-11）。
  *
  * 来源系统这里是一条 WebSocket（`/ws/events`：握手、首帧鉴权、续期、退避重连、subscribe 帧）。
- * tabtv 是桌面应用：后端在同一个进程里，事件经 Wails 的事件通道送来，每条是 `{topic, payload}`。
+ * xtv 是桌面应用：后端在同一个进程里，事件经 Wails 的事件通道送来，每条是 `{topic, payload}`。
  * 对外接口（state / subscribe / on / onReconnected / onDisconnected / connect / disconnect）保持不变，
  * 8 个订阅方一行不改。
  *

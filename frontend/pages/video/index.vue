@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { components } from '~/types/legacy';
-import type { components as ApiComponents } from "@tabtv/api-client";
+import type { components as ApiComponents } from "@xtv/api-client";
 import { ArrowRight, Clock3, LoaderCircle, Pause, Play, Plus, Video, Volume2, VolumeX } from "@lucide/vue";
 import { ElCarousel, ElCarouselItem } from "element-plus";
 import type { ComponentPublicInstance } from "vue";
@@ -31,7 +31,7 @@ type ProjectSummary = ApiComponents["schemas"]["ProjectListItem"];
  * ⚠️ **不再用老契约的 `PageResultVideoProjectSummaryResp`** —— 那描述的是
  * 老后端的 `{list,total}` 页码分页，而新后端是 `{items,nextCursor}` 游标分页。
  * 照着老类型写，TS 会告诉你 `response.items` 不存在，而真正错的是那个类型。
- * 两种都留着是为了兼容尚未重接的端点（P15-01 挂账：逐步迁到 @tabtv/api-client）。
+ * 两种都留着是为了兼容尚未重接的端点（P15-01 挂账：逐步迁到 @xtv/api-client）。
  */
 type ProjectPage = {
   items?: ProjectSummary[]

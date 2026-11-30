@@ -13,12 +13,12 @@ import (
 	"testing"
 	"time"
 
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
-	"github.com/li904338203/tabtv/backend/internal/generation/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/id"
-	"github.com/li904338203/tabtv/backend/internal/platform/usererr"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
+	"github.com/li904338203/xtv/backend/internal/generation/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/id"
+	"github.com/li904338203/xtv/backend/internal/platform/usererr"
 )
 
 // fakeProvider 可控地模拟上游的四种结局。

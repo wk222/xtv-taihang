@@ -6,8 +6,8 @@ import (
 	"context"
 	"testing"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
 )
 
 // MCPT-04 models（MCP-F-27）：**不可用的模型照样列出并带原因码**。

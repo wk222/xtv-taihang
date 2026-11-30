@@ -35,8 +35,8 @@ func TestNewer(t *testing.T) {
 func TestParseSums(t *testing.T) {
 	const a = "aa0f4c1b2d3e4f5061728394a5b6c7d8e9f00112233445566778899aabbccdde"
 	const b = "0000000000000000000000000000000000000000000000000000000000000001"
-	got, err := ParseSums(a + "  tabtv-0.2.0-linux-amd64.AppImage\n" + b + " *tabtv-0.2.0-windows-amd64-setup.exe\n\n")
-	if err != nil || got["tabtv-0.2.0-linux-amd64.AppImage"] != a || got["tabtv-0.2.0-windows-amd64-setup.exe"] != b {
+	got, err := ParseSums(a + "  xtv-0.2.0-linux-amd64.AppImage\n" + b + " *xtv-0.2.0-windows-amd64-setup.exe\n\n")
+	if err != nil || got["xtv-0.2.0-linux-amd64.AppImage"] != a || got["xtv-0.2.0-windows-amd64-setup.exe"] != b {
 		t.Fatalf("解析：%v %v", got, err)
 	}
 	for _, bad := range []string{"", "nothex  file\n", a + "\n", a[:60] + "  f\n"} {
@@ -47,10 +47,10 @@ func TestParseSums(t *testing.T) {
 }
 
 func TestAssetName(t *testing.T) {
-	if got := AssetName("v0.2.0", "windows", "amd64"); got != "tabtv-0.2.0-windows-amd64-setup.exe" {
+	if got := AssetName("v0.2.0", "windows", "amd64"); got != "xtv-0.2.0-windows-amd64-setup.exe" {
 		t.Error(got)
 	}
-	if got := AssetName("0.2.0-rc1", "linux", "arm64"); got != "tabtv-0.2.0-rc1-linux-arm64.AppImage" {
+	if got := AssetName("0.2.0-rc1", "linux", "arm64"); got != "xtv-0.2.0-rc1-linux-arm64.AppImage" {
 		t.Error(got)
 	}
 	if AssetName("0.2.0", "darwin", "arm64") != "" {
@@ -66,9 +66,9 @@ func TestDetect(t *testing.T) {
 	if d := Detect("linux", env(nil)); d.Mode != ModeManual {
 		t.Error("非 AppImage 的 Linux（.deb）只提示")
 	}
-	d := Detect("linux", env(map[string]string{"APPIMAGE": "/home/u/Apps/tabtv.AppImage"}))
+	d := Detect("linux", env(map[string]string{"APPIMAGE": "/home/u/Apps/xtv.AppImage"}))
 	// 期望值按运行平台的分隔符算（这条测试在 Windows CI 上也跑）。
-	if d.Mode != ModeAuto || d.Dir != filepath.Dir("/home/u/Apps/tabtv.AppImage") || d.AppImage != "/home/u/Apps/tabtv.AppImage" {
+	if d.Mode != ModeAuto || d.Dir != filepath.Dir("/home/u/Apps/xtv.AppImage") || d.AppImage != "/home/u/Apps/xtv.AppImage" {
 		t.Errorf("AppImage 应下载到自身目录：%+v", d)
 	}
 	if d := Detect("windows", env(nil)); d.Mode != ModeAuto {

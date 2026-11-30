@@ -11,7 +11,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/li904338203/tabtv/backend/internal/council/domain"
+	"github.com/li904338203/xtv/backend/internal/council/domain"
 )
 
 var (

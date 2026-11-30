@@ -18,7 +18,7 @@ import (
 // /api/_probe/log    返回收到过的请求：是否带 Range、回了什么状态
 //
 // 测试视频首次请求时用 ffmpeg 现生成（约 60 秒 1080p），放在临时目录；
-// 也可以用 TABTV_PROBE_VIDEO 指定一个现成文件。
+// 也可以用 XTV_PROBE_VIDEO 指定一个现成文件。
 
 type probeHit struct {
 	At     time.Time `json:"at"`
@@ -46,11 +46,11 @@ var (
 
 func probeVideo() (string, error) {
 	probeOnce.Do(func() {
-		if p := os.Getenv("TABTV_PROBE_VIDEO"); p != "" {
+		if p := os.Getenv("XTV_PROBE_VIDEO"); p != "" {
 			probeFile = p
 			return
 		}
-		probeFile = filepath.Join(os.TempDir(), "tabtv-probe.mp4")
+		probeFile = filepath.Join(os.TempDir(), "xtv-probe.mp4")
 		if st, err := os.Stat(probeFile); err == nil && st.Size() > 0 {
 			return
 		}
@@ -95,12 +95,12 @@ func WithProbe(api http.Handler) http.Handler {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(probeHits)
 	})
-	// 前端探针页把结果 POST 过来：写到 TABTV_PROBE_OUT（缺省临时目录），然后退出进程，
+	// 前端探针页把结果 POST 过来：写到 XTV_PROBE_OUT（缺省临时目录），然后退出进程，
 	// 这样 CI 上可以无人值守地跑完一个平台。
 	mux.HandleFunc("/api/_probe/report", func(w http.ResponseWriter, r *http.Request) {
-		out := os.Getenv("TABTV_PROBE_OUT")
+		out := os.Getenv("XTV_PROBE_OUT")
 		if out == "" {
-			out = filepath.Join(os.TempDir(), "tabtv-probe-result.json")
+			out = filepath.Join(os.TempDir(), "xtv-probe-result.json")
 		}
 		var rows any
 		_ = json.NewDecoder(r.Body).Decode(&rows)
@@ -109,7 +109,7 @@ func WithProbe(api http.Handler) http.Handler {
 		probeMu.Unlock()
 		_ = os.WriteFile(out, b, 0o644)
 		w.WriteHeader(http.StatusNoContent)
-		if os.Getenv("TABTV_PROBE_EXIT") == "1" {
+		if os.Getenv("XTV_PROBE_EXIT") == "1" {
 			go func() { time.Sleep(300 * time.Millisecond); os.Exit(0) }()
 		}
 	})

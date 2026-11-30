@@ -8,8 +8,8 @@ import (
 	"context"
 	"testing"
 
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
-	"github.com/li904338203/tabtv/backend/internal/generation/repo"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
+	"github.com/li904338203/xtv/backend/internal/generation/repo"
 )
 
 func TestLatestByNode_含失败与运行中且每节点一条(t *testing.T) {

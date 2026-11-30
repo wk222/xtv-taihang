@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
 )
 
 // 项目包两个端点走真实装配（本机身份、工作区闸、multipart、长超时清单）的冒烟（TT-T-33）。
@@ -22,7 +22,7 @@ func TestBoot_项目包导出再导入(t *testing.T) {
 	if _, err := resources.Postgres(); err != nil {
 		t.Skipf("没有 PG 二进制：%v", err)
 	}
-	t.Setenv("TABTV_DATA_DIR", t.TempDir())
+	t.Setenv("XTV_DATA_DIR", t.TempDir())
 	rt, err := Boot(context.Background(), slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {
 		t.Fatalf("启动失败：%v", err)
@@ -57,7 +57,7 @@ func TestBoot_项目包导出再导入(t *testing.T) {
 	upload := func(content []byte) *httptest.ResponseRecorder {
 		var buf bytes.Buffer
 		mw := multipart.NewWriter(&buf)
-		w, _ := mw.CreateFormFile("file", "x.tabtv.zip")
+		w, _ := mw.CreateFormFile("file", "x.xtv.zip")
 		_, _ = w.Write(content)
 		_ = mw.Close()
 		req := httptest.NewRequest(http.MethodPost, "/api/v1/projects/import", &buf)

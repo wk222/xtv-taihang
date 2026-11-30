@@ -8,7 +8,7 @@ import (
 	"reflect"
 	"testing"
 
-	smartcutdomain "github.com/li904338203/tabtv/backend/internal/smartcut/domain"
+	smartcutdomain "github.com/li904338203/xtv/backend/internal/smartcut/domain"
 )
 
 // 素材条与前端 `utils/smartcutInputs.ts` 读**同一批** fixture（SCT-25，SCR-11）：

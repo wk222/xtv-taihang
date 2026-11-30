@@ -10,13 +10,13 @@ import (
 	"errors"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/billing/domain"
-	"github.com/li904338203/tabtv/backend/internal/billing/repo"
+	"github.com/li904338203/xtv/backend/internal/billing/domain"
+	"github.com/li904338203/xtv/backend/internal/billing/repo"
 	"log/slog"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/audit"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/platform/audit"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // DefaultCompensationValidFor 补偿批次有效期。

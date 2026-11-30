@@ -1,10 +1,10 @@
 /**
- * 项目包（`<项目名>.tabtv.zip`）的文件名与提示文案（TT-T-33）。纯函数，调接口在 `useProjectActions`。
+ * 项目包（`<项目名>.xtv.zip`）的文件名与提示文案（TT-T-33）。纯函数，调接口在 `useProjectActions`。
  *
  * ⚠️ 文件名规则与后端 `projectpkg.FileName` 一致：路径字符换成 `_`、过长截断。
  *    另存为对话框里的建议名用它 —— 后端响应头里也有，但 blob 下载拿不到可靠的响应头。
  */
-export const PROJECT_PACKAGE_SUFFIX = ".tabtv.zip";
+export const PROJECT_PACKAGE_SUFFIX = ".xtv.zip";
 
 export function projectPackageFileName(name: string): string {
   let base = (name ?? "").replace(/[/\\:*?"<>|]/g, "_").trim();

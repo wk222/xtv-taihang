@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/canvas/repo"
+	"github.com/li904338203/xtv/backend/internal/canvas/repo"
 )
 
 // canvas.ops_applied 要与 api/events/canvas-ops-applied.schema.json 对得上。

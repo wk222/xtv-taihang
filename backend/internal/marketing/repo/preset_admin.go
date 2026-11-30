@@ -9,7 +9,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/marketing/domain"
+	"github.com/li904338203/xtv/backend/internal/marketing/domain"
 )
 
 // 营销角色（平台预置）的**管理端**读写（MKT-T-36；dev/05 §3.2、MKD-30）。

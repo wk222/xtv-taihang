@@ -1,4 +1,4 @@
-// tabtv 桌面应用入口（dev/01 TTD-1、§4）。Wails v3。
+// xtv 桌面应用入口（dev/01 TTD-1、§4）。Wails v3。
 package main
 
 import (
@@ -18,8 +18,8 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 
-	"github.com/li904338203/tabtv/app"
-	"github.com/li904338203/tabtv/backend/desktop"
+	"github.com/li904338203/xtv/app"
+	"github.com/li904338203/xtv/backend/desktop"
 )
 
 // 前端产物：Nuxt `ssr:false` + `nuxi generate` 输出到 frontend/.output/public。
@@ -142,7 +142,7 @@ func main() {
 	}()
 
 	wapp = application.New(application.Options{
-		Name: "tabtv",
+		Name: "xtv",
 		Assets: application.AssetOptions{
 			Handler:    app.StaticWithSPA(assets),
 			Middleware: chain(runtimeJS(assets), app.SaveMiddleware(), app.APIMiddleware(app.WithProbe(a.API()))),
@@ -154,7 +154,7 @@ func main() {
 		// 只运行一个实例：两个进程抢同一个数据目录与 PG 集群会损坏数据。
 		// 第二次打开应用时把已有窗口唤起（也是「最小化后台继续」之后找回窗口的入口）。
 		SingleInstance: &application.SingleInstanceOptions{
-			UniqueID: "com.tabtv.app",
+			UniqueID: "com.xtv.app",
 			OnSecondInstanceLaunch: func(application.SecondInstanceData) {
 				if win != nil {
 					win.UnMinimise()
@@ -165,7 +165,7 @@ func main() {
 		},
 	})
 	win = wapp.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "main", Title: "tabtv", URL: "/",
+		Name: "main", Title: "xtv", URL: "/",
 		Width: 1440, Height: 900, MinWidth: 1024, MinHeight: 680,
 	})
 	// 关窗口：有任务在跑时先问（v3 的关闭钩子是同步的、对话框要等用户点，所以先拦下，在另一个 goroutine 里问）。
@@ -203,7 +203,7 @@ func askClose(wapp *application.App, win *application.WebviewWindow, active int)
 		return app.CloseCancel
 	}
 	choice := app.CloseCancel // 用 Esc / 关闭按钮关掉对话框：当作没关
-	d := wapp.Dialog.Question().SetTitle("关闭 tabtv").
+	d := wapp.Dialog.Question().SetTitle("关闭 xtv").
 		SetMessage(fmt.Sprintf("还有 %d 项任务正在进行。\n\n最小化后任务会在后台跑完；退出的话进行中的任务会在下次启动时继续。", active))
 	keep := d.AddButton("最小化，任务继续")
 	keep.OnClick(func() { choice = app.CloseMinimize })
@@ -221,11 +221,11 @@ func askClose(wapp *application.App, win *application.WebviewWindow, active int)
 	return choice
 }
 
-// debugBrowserArgs 排错用：设置 TABTV_WEBVIEW_DEBUG_PORT 时打开 WebView2 的远程调试口
+// debugBrowserArgs 排错用：设置 XTV_WEBVIEW_DEBUG_PORT 时打开 WebView2 的远程调试口
 // （v3 自己指定浏览器参数，WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS 环境变量不再生效）。
 // 配合 taihang/scripts/cdp_eval.mjs 查白屏；不设置就是空，正式使用无影响。
 func debugBrowserArgs() []string {
-	if port := os.Getenv("TABTV_WEBVIEW_DEBUG_PORT"); port != "" {
+	if port := os.Getenv("XTV_WEBVIEW_DEBUG_PORT"); port != "" {
 		return []string{"--remote-debugging-port=" + port}
 	}
 	return nil

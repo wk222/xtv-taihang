@@ -17,7 +17,7 @@
  * `quickSkillEntries`）+「全部技能 →」；点 = 选中技能（插胶囊 + 联动），**不发送**。技能目录要登录（B-5），
  * 未登录不显示芯片；取不到目录也只是没有芯片。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { ArrowRight, LoaderCircle, Megaphone, RotateCw, Zap } from "@lucide/vue";
 import AgentComposer from "~/components/agent/composer/AgentComposer.vue";
 import { skillCoverUrl } from "~/utils/marketingOptions";

@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/canvas/repo"
+	"github.com/li904338203/xtv/backend/internal/canvas/repo"
 )
 
 // mustInsertOrigin 走 Agent 建项目那条路（InsertWithIdemKey）带上来源。

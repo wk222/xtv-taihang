@@ -10,7 +10,7 @@ import (
 	"context"
 	"testing"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
 )
 
 func TestParamDef_停用之后能重新启用且不传则保留(t *testing.T) {

@@ -16,7 +16,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
 )
 
 const HeaderTraceID = "X-Trace-Id"

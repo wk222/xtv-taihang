@@ -6,7 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/catalog/domain"
+	"github.com/li904338203/xtv/backend/internal/catalog/domain"
 )
 
 type PromptTemplate struct {

@@ -8,9 +8,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	"github.com/li904338203/tabtv/backend/internal/provider/protocol"
-	"github.com/li904338203/tabtv/backend/internal/provider/transport"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	"github.com/li904338203/xtv/backend/internal/provider/protocol"
+	"github.com/li904338203/xtv/backend/internal/provider/transport"
 )
 
 // OpAgentChat 是推理模型调用记进请求日志的操作码（与 seed 的 operation.code 一致）。

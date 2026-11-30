@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/generation/repo"
+	"github.com/li904338203/xtv/backend/internal/generation/repo"
 )
 
 // Publisher 把消息发到 MQ。由平台的 MQ 客户端实现。

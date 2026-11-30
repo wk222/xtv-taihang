@@ -3,7 +3,7 @@
 //
 // ⚠️ 只监听 127.0.0.1，且只用于开发与测试：它没有桌面版的进程内同源保护，本机其他程序都能访问。
 //
-//	go run ./cmd/headless -addr 127.0.0.1:8180            # 数据目录同桌面版（或用 TABTV_DATA_DIR 指定）
+//	go run ./cmd/headless -addr 127.0.0.1:8180            # 数据目录同桌面版（或用 XTV_DATA_DIR 指定）
 package main
 
 import (
@@ -18,7 +18,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/desktop"
+	"github.com/li904338203/xtv/backend/desktop"
 )
 
 func main() {

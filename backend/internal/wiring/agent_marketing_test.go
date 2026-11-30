@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
 )
 
 // 槽位声明经端口调到 marketing/domain.ValidateSlotDecl：key / accept / maxCount 一次报完（MKT-T-05）。

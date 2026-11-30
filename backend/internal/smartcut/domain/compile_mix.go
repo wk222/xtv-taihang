@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	tl "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	tl "github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // 素材混剪（SC-F-90~93，dev/01 §4.3 第 1 条）。

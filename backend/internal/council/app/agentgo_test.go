@@ -14,13 +14,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/council/app"
-	"github.com/li904338203/tabtv/backend/internal/council/domain"
-	"github.com/li904338203/tabtv/backend/internal/council/engine"
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
-	"github.com/li904338203/tabtv/backend/internal/platform/settings"
-	"github.com/li904338203/tabtv/backend/internal/platform/usererr"
-	"github.com/li904338203/tabtv/backend/internal/provider/transport"
+	"github.com/li904338203/xtv/backend/internal/council/app"
+	"github.com/li904338203/xtv/backend/internal/council/domain"
+	"github.com/li904338203/xtv/backend/internal/council/engine"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
+	"github.com/li904338203/xtv/backend/internal/platform/settings"
+	"github.com/li904338203/xtv/backend/internal/platform/usererr"
+	"github.com/li904338203/xtv/backend/internal/provider/transport"
 )
 
 // AgentGo 发言人（太行二开 M3 混合方案第二步）。假的 AgentGo 网关照着它真实的 /v1/chat/completions 行为做：
@@ -457,7 +457,7 @@ func TestRouter_按记录里的发言模型分派(t *testing.T) {
 
 func TestSubmit_AgentGo发言_不查文本模型目录(t *testing.T) {
 	e := newEnv(t, allPass)
-	e.models.list = nil // tabtv 里一个文本模型都没有
+	e.models.list = nil // xtv 里一个文本模型都没有
 	e.st.m[settings.CouncilModel] = domain.AgentGoModel
 	e.st.m[settings.CouncilAgentGoURL] = "http://127.0.0.1:8787"
 	e.build()
@@ -481,7 +481,7 @@ func TestSubmit_AgentGo发言_不查文本模型目录(t *testing.T) {
 
 func TestSubmit_会商指令选AgentGo_大小写不敏感(t *testing.T) {
 	e := newEnv(t, allPass)
-	e.st.m[settings.CouncilModel] = "text-a" // 设置里默认走 tabtv 的文本模型，这一场用指令改成 AgentGo
+	e.st.m[settings.CouncilModel] = "text-a" // 设置里默认走 xtv 的文本模型，这一场用指令改成 AgentGo
 	e.st.m[settings.CouncilAgentGoURL] = "http://127.0.0.1:8787"
 	submit(t, e, job(32, "@会商 模型=AgentGo\n"+cleanPlan))
 	run := e.store.get(32)

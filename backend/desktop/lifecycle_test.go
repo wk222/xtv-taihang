@@ -6,7 +6,7 @@ import (
 	"log/slog"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
 )
 
 // 关窗口前的「还有多少在跑」：只数排队 / 运行中的，落定的不算（TT-T-30）。
@@ -14,7 +14,7 @@ func TestActiveWork_只数未结束的(t *testing.T) {
 	if _, err := resources.Postgres(); err != nil {
 		t.Skipf("没有 PG 二进制：%v", err)
 	}
-	t.Setenv("TABTV_DATA_DIR", t.TempDir())
+	t.Setenv("XTV_DATA_DIR", t.TempDir())
 	ctx := context.Background()
 	rt, err := Boot(ctx, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {

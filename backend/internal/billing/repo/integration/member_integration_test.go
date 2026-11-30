@@ -17,7 +17,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/li904338203/tabtv/backend/internal/billing/repo"
+	"github.com/li904338203/xtv/backend/internal/billing/repo"
 )
 
 // seedCatalog 造一个等级 + 两个套餐 + 一个积分包。

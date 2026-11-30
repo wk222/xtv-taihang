@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 三平台探针（TT-T-03，dev/05 V-1 / V-4）：只在 TABTV_PROBE=1 构建中注册为 /__probe。
+ * 三平台探针（TT-T-03，dev/05 V-1 / V-4）：只在 XTV_PROBE=1 构建中注册为 /__probe。
  * 回答两个问题：
  *   V-1 Wails AssetServer 下播放大视频，WebView 会不会发 Range、能不能收到 206、拖动是否到位；
  *   V-4 当前网页内核有没有 WebCodecs（智能剪辑与导演录制依赖它），能否真的编出 1 帧。
@@ -115,7 +115,7 @@ onMounted(async () => {
 
 <template>
   <div style="padding: 24px; font: 14px/1.6 system-ui">
-    <h2>tabtv 三平台探针</h2>
+    <h2>xtv 三平台探针</h2>
     <video ref="video" controls muted style="width: 480px; background: #000" />
     <table data-probe-done :data-done="done" style="margin-top: 16px; border-collapse: collapse">
       <tr v-for="r in rows" :key="r.item">

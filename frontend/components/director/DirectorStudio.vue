@@ -19,7 +19,7 @@ import "~/assets/css/director.css";
 import { h } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { Aperture, Camera as CameraIcon, Clapperboard, Sparkles } from "@lucide/vue";
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { directorCameraSnapshot, directorCaptureForm, directorCurrentCameraId, directorDepthFilename } from "~/director/capture";
 import { DirectorCaptureError } from "~/director/engine/Capture";
 import { DirectorEngine } from "~/director/engine/DirectorEngine";

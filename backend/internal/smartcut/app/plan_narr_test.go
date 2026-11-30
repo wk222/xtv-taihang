@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/smartcut/domain"
-	"github.com/li904338203/tabtv/backend/internal/smartcut/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/smartcut/domain"
+	"github.com/li904338203/xtv/backend/internal/smartcut/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
 )
 
 // narrItems 一条 6 秒的配音（编号 1）+ 两段视频（编号 2、3）；withText 时再连一段解说稿（编号 4）。

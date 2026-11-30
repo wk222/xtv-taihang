@@ -12,9 +12,9 @@ import (
 	"sync"
 	"testing"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	"github.com/li904338203/tabtv/backend/internal/wiring"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	"github.com/li904338203/xtv/backend/internal/wiring"
 )
 
 // ---------------------------------------------------------------- 假端口

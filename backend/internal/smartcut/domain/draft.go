@@ -8,9 +8,9 @@ import (
 	"strconv"
 	"strings"
 
-	tl "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	tl "github.com/li904338203/xtv/backend/internal/timeline/domain"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/lenientjson"
+	"github.com/li904338203/xtv/backend/internal/platform/lenientjson"
 )
 
 // 方案的解析与校验（dev/01 §4.2、SC-AC-31）。

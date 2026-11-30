@@ -1,4 +1,4 @@
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { VERSION_CONFLICT, errorCode } from "~/utils/asyncState";
 import { conflictDetails, type ConflictDetails } from "~/utils/canvasConflict";
 import { documentConflictText } from "~/utils/documentNode";

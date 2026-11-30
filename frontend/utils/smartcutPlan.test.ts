@@ -1,4 +1,4 @@
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { describe, expect, it } from "vitest";
 import {
   smartcutAdoptLabel,

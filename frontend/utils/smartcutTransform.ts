@@ -17,7 +17,7 @@
  * ⚠️ 已知字段之外的键原样保留（契约：原样 JSON 字段里的未知字段要保留），控制点只改它动过的那几个字段。
  * ⚠️ 本文件不碰 DOM（Nuxt 会把 `utils/` 自动导入进所有页面）；百分比串由组件自己套到 style 上。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 
 type ClipTransform = components["schemas"]["ClipTransform"];
 

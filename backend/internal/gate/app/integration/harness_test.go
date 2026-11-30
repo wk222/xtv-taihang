@@ -18,17 +18,17 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	gateapp "github.com/li904338203/tabtv/backend/internal/gate/app"
-	gaterepo "github.com/li904338203/tabtv/backend/internal/gate/repo"
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
-	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/id"
-	"github.com/li904338203/tabtv/backend/internal/platform/settings"
-	"github.com/li904338203/tabtv/backend/internal/platform/testsupport"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	gateapp "github.com/li904338203/xtv/backend/internal/gate/app"
+	gaterepo "github.com/li904338203/xtv/backend/internal/gate/repo"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
+	genrepo "github.com/li904338203/xtv/backend/internal/generation/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/id"
+	"github.com/li904338203/xtv/backend/internal/platform/settings"
+	"github.com/li904338203/xtv/backend/internal/platform/testsupport"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 const (

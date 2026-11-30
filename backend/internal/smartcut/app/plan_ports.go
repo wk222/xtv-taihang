@@ -6,9 +6,9 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/smartcut/domain"
-	"github.com/li904338203/tabtv/backend/internal/smartcut/repo"
-	timelinedomain "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/smartcut/domain"
+	"github.com/li904338203/xtv/backend/internal/smartcut/repo"
+	timelinedomain "github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // AI 剪辑的端口（SCT-27，dev/01 §3.4）。模型、目录、提示词、时间线写入、素材分析都经端口接进来，

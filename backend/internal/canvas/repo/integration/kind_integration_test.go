@@ -14,7 +14,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/li904338203/tabtv/backend/internal/canvas/repo"
+	"github.com/li904338203/xtv/backend/internal/canvas/repo"
 )
 
 // insertSession 直接写一行 agent_session（只填必需列）。

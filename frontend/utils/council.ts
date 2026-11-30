@@ -8,7 +8,7 @@
  *
  * 命名带 `council` 前缀：Nuxt 会把 utils/ 里的导出全部自动导入成全局，不加前缀容易与别处撞名。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 
 export type CouncilRun = components["schemas"]["CouncilRun"];
 export type CouncilRound = components["schemas"]["CouncilRound"];

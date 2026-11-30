@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * 追加额度卡（设计 03 §3.4 D）：执行中超出已批准额度时出现。
- * tabtv 全部 0 价，后端不会再发这张卡（TT-T-14）；组件保留只为历史会话里已有的卡片还能显示，不展示金额。
+ * xtv 全部 0 价，后端不会再发这张卡（TT-T-14）；组件保留只为历史会话里已有的卡片还能显示，不展示金额。
  * 「不用了」= reject；「同意继续」= approve。
  */
 import CardSummary from "./CardSummary.vue";

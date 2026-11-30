@@ -30,7 +30,7 @@ python3 - "$tmp/go.tsv" "$tmp/npm.json" "$out" <<'PY'
 import json, os, re, sys
 
 go_tsv, npm_json, out = sys.argv[1:4]
-SELF = ("github.com/li904338203/tabtv",)
+SELF = ("github.com/li904338203/xtv",)
 
 def classify(text):
     t = text.lower()

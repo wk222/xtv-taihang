@@ -8,7 +8,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/catalog/app"
+	"github.com/li904338203/xtv/backend/internal/catalog/app"
 )
 
 // 管理端的画布配置快照必须有自己的路由，并受 canvas:read 保护。

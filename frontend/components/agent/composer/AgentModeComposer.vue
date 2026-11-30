@@ -60,7 +60,7 @@ import {
 } from "~/utils/composerRefs";
 import { buildAgentSessionRequest, quickErrorText } from "~/utils/quickGenerate";
 import type { AgentCreateSessionRequest } from "~/stores/agent";
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import MarketingSlots from "./marketing/MarketingSlots.vue";
 import MarketingSelectorBar from "./marketing/MarketingSelectorBar.vue";
 import MarketingOptionPicker from "./marketing/MarketingOptionPicker.vue";

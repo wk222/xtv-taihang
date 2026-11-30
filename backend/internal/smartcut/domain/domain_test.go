@@ -142,8 +142,8 @@ func TestDomain_不依赖数据库与网络(t *testing.T) {
 	for _, dep := range strings.Fields(string(out)) {
 		switch {
 		case dep == "database/sql", dep == "net", dep == "net/http", strings.Contains(dep, "jackc/pgx"),
-			strings.HasPrefix(dep, "github.com/li904338203/tabtv/backend/internal/") && !strings.HasPrefix(dep, "github.com/li904338203/tabtv/backend/internal/smartcut/domain") &&
-				dep != "github.com/li904338203/tabtv/backend/internal/timeline/domain" && dep != "github.com/li904338203/tabtv/backend/internal/platform/lenientjson":
+			strings.HasPrefix(dep, "github.com/li904338203/xtv/backend/internal/") && !strings.HasPrefix(dep, "github.com/li904338203/xtv/backend/internal/smartcut/domain") &&
+				dep != "github.com/li904338203/xtv/backend/internal/timeline/domain" && dep != "github.com/li904338203/xtv/backend/internal/platform/lenientjson":
 			t.Errorf("smartcut/domain 依赖了 %s", dep)
 		}
 	}

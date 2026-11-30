@@ -8,8 +8,8 @@
  * ⚠️ 42217 的出路要能直接点（SC-UX-09），不能只给一句报错：素材不够 → 允许放慢 / 允许重复 / 去补镜；
  *    要卡点没配乐 → 去连音频节点；解说没配音 → 去连音频节点；缺识别结果 → 先识别（带报价）。
  */
-import { ErrorCode } from "@tabtv/api-client";
-import type { components } from "@tabtv/api-client";
+import { ErrorCode } from "@xtv/api-client";
+import type { components } from "@xtv/api-client";
 import { errorCode } from "./asyncState";
 import { smartcutRetryAfterText } from "./smartcutRender";
 import { smartcutFormatTime } from "./smartcutTimeline";

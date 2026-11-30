@@ -14,7 +14,7 @@
  * ⚠️ 这里的结果只用于连线后的即时显示；素材条以 `GET .../inputs` 为准。规则改动先改
  *    `api/fixtures/smartcut/inputs/`（SCR-11），两边一起过。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 
 type SmartcutInput = components["schemas"]["SmartcutInput"];
 type InputKind = SmartcutInput["kind"];

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	tl "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	tl "github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // asrContent 画面轨：A（素材 71 的 0~4 秒）、B（同一份素材的 6~9 秒）、C（素材 72，没有识别结果）；

@@ -3,7 +3,7 @@
  * 多方案切换（SCT-31，SC-F-112）：A / B / C 标签，每套显示总时长、用到的段与摘要；失败的那一套置灰并显示原因。
  * 切换即请求 `/plan/{callId}/apply`（服务端按当前素材重新编译那一套、写入前存快照），这里只发 `select`。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { smartcutVariantLabel } from "~/utils/smartcutPlan";
 import { smartcutFormatTime } from "~/utils/smartcutTimeline";
 

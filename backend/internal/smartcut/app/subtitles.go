@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/li904338203/tabtv/backend/internal/smartcut/domain"
+	"github.com/li904338203/xtv/backend/internal/smartcut/domain"
 )
 
 // 识别字幕的写入（docs/agent/smartcut SCT-36，SC-F-120）。

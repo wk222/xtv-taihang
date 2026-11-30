@@ -1,10 +1,10 @@
 # 参与开发
 
-感谢参与 tabtv。交流、注释与文档默认用中文，代码标识符用英文。
+感谢参与 xtv。交流、注释与文档默认用中文，代码标识符用英文。
 
 ## 范围
 
-tabtv 是单机桌面应用：账号、计价、管理端、MCP、遥测等不在范围内，相关改动不接受。
+xtv 是单机桌面应用：账号、计价、管理端、MCP、遥测等不在范围内，相关改动不接受。
 
 ## 提交规范
 
@@ -19,7 +19,7 @@ tabtv 是单机桌面应用：账号、计价、管理端、MCP、遥测等不�
 | 集成测试 | 改到 repo 或迁移时跑 `make test-it`（内嵌 PostgreSQL，不需要 docker） |
 | 迁移 | 新迁移从 `00082` 起顺序编号，不预留号；表数绊线随迁移同步改；不改历史迁移 |
 | 契约 | 改接口先改 `api/openapi.yaml` 再 `make gen`，禁止手写 DTO |
-| 前端 | `pnpm --filter @tabtv/web test` 与 typecheck 绿；保留页面不改样式 |
+| 前端 | `pnpm --filter @xtv/web test` 与 typecheck 绿；保留页面不改样式 |
 | 三平台 | 涉及 Wails 绑定、文件路径、子进程、打包的改动，CI 三平台都要绿 |
 | 假上游 | 链路类验证一律用 `scripts/fake-upstream`，不依赖真实 Key |
 | 许可 | 新增依赖后跑 `bash build/gen-licenses.sh`，出现 GPL / AGPL 即不可合入 |

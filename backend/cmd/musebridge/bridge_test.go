@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/provider/protocol"
+	"github.com/li904338203/xtv/backend/internal/provider/protocol"
 )
 
 const testKey = "muse-test-secret-key"
@@ -98,7 +98,7 @@ func newTestBridge(t *testing.T, f *fakeMuse) *httptest.Server {
 	return srv
 }
 
-// buildSubmit 用 tabtv 真正的 openai_video 协议构造提交请求 —— 转接层要接得住的是它，不是我们想象的形状。
+// buildSubmit 用 xtv 真正的 openai_video 协议构造提交请求 —— 转接层要接得住的是它，不是我们想象的形状。
 func buildSubmit(t *testing.T, job protocol.Job) protocol.Request {
 	t.Helper()
 	p, ok := protocol.Get("openai_video")
@@ -139,7 +139,7 @@ func TestSubmitTranslatesSpec(t *testing.T) {
 	f := newFakeMuse(t)
 	srv := newTestBridge(t, f)
 	job := textJob()
-	job.UpstreamModel = "taihang-muse" // tabtv 里的型号名是我们自己起的，muse2api 只认 muse-video
+	job.UpstreamModel = "taihang-muse" // xtv 里的型号名是我们自己起的，muse2api 只认 muse-video
 	req := buildSubmit(t, job)
 
 	status, body := send(t, req.Method, srv.URL+"/v1"+req.Path, req.Body)
@@ -156,7 +156,7 @@ func TestSubmitTranslatesSpec(t *testing.T) {
 	p, _ := protocol.Get("openai_video")
 	res, err := p.ParseSubmit(status, body)
 	if err != nil || res.TaskID != "task_1" || !res.Async {
-		t.Fatalf("tabtv 协议解析提交响应失败：%+v %v", res, err)
+		t.Fatalf("xtv 协议解析提交响应失败：%+v %v", res, err)
 	}
 }
 
@@ -199,14 +199,14 @@ func TestRejectsWhatMuseCannotDo(t *testing.T) {
 	if n := f.submitCount(); n != 0 {
 		t.Fatalf("被拒的请求一次都不该到达 muse（到达了 %d 次）", n)
 	}
-	// 时长的拒绝要把原因说清楚，tabtv 会把这段原文放进失败信息。
+	// 时长的拒绝要把原因说清楚，xtv 会把这段原文放进失败信息。
 	_, out := send(t, http.MethodPost, srv.URL+"/v1/videos", []byte(cases["超过时长上限"]))
 	if !strings.Contains(string(out), "最长 10 秒") || !strings.Contains(string(out), "15 秒") {
 		t.Fatalf("时长拒绝的原因没写清楚：%s", out)
 	}
 }
 
-func TestQueryMapsStatusesForTabtv(t *testing.T) {
+func TestQueryMapsStatusesForXtv(t *testing.T) {
 	f := newFakeMuse(t)
 	srv := newTestBridge(t, f)
 	p, _ := protocol.Get("openai_video")

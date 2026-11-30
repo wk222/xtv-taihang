@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"log/slog"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	agentdomain "github.com/li904338203/tabtv/backend/internal/agent/domain"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	agentdomain "github.com/li904338203/xtv/backend/internal/agent/domain"
 )
 
 // 【太行二开】Agent 技能「视频出片（先评审、再批准）」（M5）。

@@ -11,9 +11,9 @@ import (
 	"strconv"
 	"testing"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
 )
 
 // fissionEnv 在营销环境上加一个裂变技能（源视频必填）与几条不同来源的媒体。

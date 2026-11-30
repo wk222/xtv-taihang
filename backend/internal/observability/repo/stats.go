@@ -3,7 +3,7 @@ package repo
 import (
 	"context"
 
-	"github.com/li904338203/tabtv/backend/internal/observability/domain"
+	"github.com/li904338203/xtv/backend/internal/observability/domain"
 )
 
 // 统计口径的**唯一实现**（P13-04；GAP-24）。

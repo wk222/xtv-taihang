@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { components as ApiComponents } from "@tabtv/api-client";
+import type { components as ApiComponents } from "@xtv/api-client";
 import { ArrowLeft, RotateCcw, Trash2, TriangleAlert, Video } from "@lucide/vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { projectCoverUrl } from "~/utils/authorizedMedia";

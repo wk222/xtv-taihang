@@ -16,7 +16,7 @@
  *
  * ⚠️ 音频轨的「隐藏」照服务端：渲染只看静音，不看隐藏。预览若让隐藏的音频轨不出声，就会出现「预览里没声、成片里有声」。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { smartcutLayout, smartcutTransitionActive, type SmartcutLayout } from "~/utils/smartcutLayout";
 
 type Timeline = components["schemas"]["Timeline"];

@@ -14,8 +14,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
 )
 
 // seedKcharModel 建一个按千字计价、带输入上限的文本模型。

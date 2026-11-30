@@ -11,12 +11,12 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	billingdomain "github.com/li904338203/tabtv/backend/internal/billing/domain"
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
-	"github.com/li904338203/tabtv/backend/internal/timeline/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	billingdomain "github.com/li904338203/xtv/backend/internal/billing/domain"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/timeline/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 渲染受理（NEW-10）。

@@ -463,7 +463,7 @@ func TestOpenAIImages_多张参考图逐张发出且不当成蒙版(t *testing.T
 	if len(req.Files) != len(refs) {
 		t.Fatalf("应发出 %d 张参考图，实际 %d 个文件位: %+v", len(refs), len(req.Files), req.Files)
 	}
-	// 官方多图字段名是 `image[]`（tabtv 核实官方文档后改）。
+	// 官方多图字段名是 `image[]`（xtv 核实官方文档后改）。
 	for i, f := range req.Files {
 		if f.Field != "image[]" || f.Ref != refs[i] {
 			t.Fatalf("第 %d 个文件位应是第 %d 张参考图（字段 image[]、顺序不变），得到 %+v", i+1, i+1, f)

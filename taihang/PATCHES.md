@@ -1,6 +1,6 @@
-# 太行 tabtv 二开：补丁清单
+# 太行 xtv 二开：补丁清单
 
-对上游（tabtv `d35e38e`）文件的所有改动都登记在这里。合并上游、评估冲突、回退某项功能时以本文为准。
+对上游（xtv `d35e38e`）文件的所有改动都登记在这里。合并上游、评估冲突、回退某项功能时以本文为准。
 设计依据：`D:\AI短剧\docs\太行tabtv二开_系统设计_2026-11-29.md`（§2.3 补丁预算：非测试、非生成的上游文件 ≤ 25 个）。
 
 ## 目录
@@ -18,6 +18,9 @@
 4. 生成产物（不手工合并，合并后重新生成）
 5. 合并上游的步骤
 6. 待办补丁（后续里程碑）
+7. 改名：tabtv → xtv（2026-11-30）
+
+> ⚠️ 本文与代码注释里「上游 xtv」「xtv `d35e38e`」等字样，指的是**上游项目 tabtv**（改名时被一并替换）。真正与上游对接的只有 git remote `upstream`（github.com/li904338203/tabtv）。
 
 ## 1. 统计与预算
 
@@ -61,27 +64,27 @@
 | `backend/internal/council/domain/` | 评审会领域（M3）：类型、机检（移植自 `prompt_lint.py`，482 条金标用例对拍）、裁决解析、提示词、`@会商` 指令、两份评审清单；纯函数，无库无网络 |
 | `backend/internal/council/engine/` | 评审会引擎：机检 → 评审（并行）→ 修改员的循环；发言人是 `Speaker` 端口；从最后一个完整轮次续跑；每一步先落库 |
 | `backend/internal/council/repo/` | `council_run` 的读写：一个任务一场会（唯一键）、写入只认进行中、重开、闸门找「评审过的提示词」、孤儿扫描的「久没动静」查询 |
-| `backend/internal/council/app/` | 应用层：`Provider`（接在执行器前，按模型码截走评审会任务）、开会 / 续跑 / 收尾、孤儿收尾 `Sweep`、发言人适配（tabtv 文本模型）、闸门适配（机检与评审结论）、各域窄口适配。**AgentGo 发言适配器**：`agentgo.go`（`AgentGoSpeaker` 经 provider 传输层调 AgentGo 的 `/v1/chat/completions`、`Router` 按记录里的发言模型分派、失败分「配置 / 临时」两类）与 `agentgo_test.go`（假网关 + 18 个顶层用例） |
+| `backend/internal/council/app/` | 应用层：`Provider`（接在执行器前，按模型码截走评审会任务）、开会 / 续跑 / 收尾、孤儿收尾 `Sweep`、发言人适配（xtv 文本模型）、闸门适配（机检与评审结论）、各域窄口适配。**AgentGo 发言适配器**：`agentgo.go`（`AgentGoSpeaker` 经 provider 传输层调 AgentGo 的 `/v1/chat/completions`、`Router` 按记录里的发言模型分派、失败分「配置 / 临时」两类）与 `agentgo_test.go`（假网关 + 18 个顶层用例） |
 | `backend/internal/council/transport/` | `GET /generations/{id}/council`、`GET /council/runs/{runId}`（M4） |
 | `backend/migrations/09002_council.sql` | `council_run` 表（约束：状态四种、结论两种、开完必有结论） |
 | `backend/migrations/09003_gate_spec.sql` | M2b：`gate_record.spec jsonb not null default '{}'`（受理时存下的规格；旧记录是 `{}`） |
 | `backend/desktop/taihang_council.go` | 启动时幂等写入评审会的厂商 / 模型 / 操作 / 能力（只在不存在时装，用户改过的不覆盖）+ 装配评审会服务 |
 | `backend/desktop/council_e2e_test.go` | 端到端：目录里有评审会模型 → 文本任务开一场会 → 评审记录接口 → 视频任务带着评审结论过闸门 → 没评审的被要求放行 → 上游视频只提交 1 次 |
-| `backend/desktop/council_agentgo_e2e_test.go` | 端到端（AgentGo 发言人）：tabtv 里不建任何文本模型，只设 `council.model=agentgo` 与假 AgentGo 网关的地址 / 令牌 → 评审会开完 → 每位角色固定在自己的会话里、令牌每次带对、没发过 system 消息 → 地址改坏后新任务当场失败（不重试），原因写进评审记录 |
+| `backend/desktop/council_agentgo_e2e_test.go` | 端到端（AgentGo 发言人）：xtv 里不建任何文本模型，只设 `council.model=agentgo` 与假 AgentGo 网关的地址 / 令牌 → 评审会开完 → 每位角色固定在自己的会话里、令牌每次带对、没发过 system 消息 → 地址改坏后新任务当场失败（不重试），原因写进评审记录 |
 | `taihang/scripts/golden/` | 机检金标：用例生成脚本（`gen_lint_cases.ps1`）与 Python 原版生成金标的脚本（`gen_lint_golden.py`，一次性开发工具，不进部署物） |
 | `taihang/scripts/verify_council.ps1` | 评审会验收：单测（带 `-race`）+ 集成 + 桌面端到端，串行计时；`-Full` 跑整个 desktop 包 |
 | `backend/cmd/fakeupstream/` | OpenAI Video 兼容的假上游，只数提交次数（`GET /_stats`）：验收「批准前一次不碰」的依据。**M4**：`chat.go` 加了评审会发言的 OpenAI Chat 兼容端点（脚本化：第 1 轮不通过 → 修改员改稿 → 第 2 轮通过；草稿带「另一稿」改出另一份定稿；`-chat-delay` 放慢每次发言，浏览器才看得到「评审中」），`/_stats` 多了评审与修改员的发言次数 |
 | `taihang/scripts/smoke_gate_up.ps1`、`smoke_gate_down.ps1` | 起 / 拆浏览器冒烟环境：假上游 + 无窗口后端 + 种子数据（+ nuxt dev）。`up` 默认先增量编译 headless 与假上游（不然浏览器验收测的是上一版二进制），`-NoBuild` 跳过；种子写入不幂等，数据目录里已有种子时要加 `-FreshData` |
 | `taihang/scripts/e2e_gate_ui.mjs`、`cdp.mjs` | 真实 Edge（无头）驱动的闸门端到端验收，30 条断言（M2b 加了 3 条：审批卡的规格、计价算式、列表行的规格）；`cdp.mjs` 是零依赖的 CDP 客户端（**M4**：启动参数关掉了窗口遮挡检测，否则窗口被别的窗口盖住时页面被当成不可见，抽屉 / 对话框的关闭动画停在半路） |
 | `taihang/scripts/e2e_council_ui.mjs` | **M4**：评审会的浏览器端到端验收：开会时节点角标与抽屉实时更新、抽屉内容、审批卡的评审结论与追加内容高亮、评审会没开成时失败层写真实原因、轮数用完没通过的会、没评审过又要求评审的视频；每次用新节点号与全新浏览器档案 |
-| `backend/cmd/musebridge/` | **M5**：把 tabtv 的 `openai_video` 协议翻成 muse2api 的接口（免费视频通道）：提交 / 查询 / 取片三个端点 + `/v1/models`；提交前就拒掉 muse 做不了的（超 10 秒、视频 / 音频参考、首尾帧、多图）；首帧图自己取回转 data URI；只监听回环；密钥不进日志。**不占上游补丁名额** |
+| `backend/cmd/musebridge/` | **M5**：把 xtv 的 `openai_video` 协议翻成 muse2api 的接口（免费视频通道）：提交 / 查询 / 取片三个端点 + `/v1/models`；提交前就拒掉 muse 做不了的（超 10 秒、视频 / 音频参考、首尾帧、多图）；首帧图自己取回转 data URI；只监听回环；密钥不进日志。**不占上游补丁名额** |
 | `taihang/scripts/real_deps.ps1` | **M5**：起 / 停真跑依赖的外部服务（muse2api、secretary-api、AgentGo `--serve`）；只记录并停自己起的进程（`<Root>\ext_pids.json`） |
 | `taihang/scripts/real_up.ps1`、`real_run.mjs` | **M5**：真跑环境（真实文本模型 + muse）与驱动（`council` / `video [--approve]` / `collect`）。文本模型密钥运行时取，不落盘；拆除用 `smoke_gate_down.ps1 -Root <Root>` |
 | `frontend/pages/settings/gate.vue`、`frontend/components/taihang/GatePolicyTable.vue`、`frontend/utils/gateSettings.ts`（+ `.test.ts`） | **M5**：设置 → 付费闸门与评审会：闸门总开关 / 日预算 / 过期；每个模型的批准策略、单价（元 ↔ 分）、是否先过评审会（每行单独保存、可恢复默认）；评审会发言人 / 轮数 / 角色 / 并行度 / 机检严厉度；AgentGo 地址与令牌（令牌只显示尾号，**从不把掩码写回**）。⚠️ `COUNCIL_MODEL_CODE` 只能从 `councilModel.ts` 引入，别在 `gateSettings.ts` 再导出同名常量（Nuxt 自动导入重名会把整个文件拖进画布首屏包） |
 | `backend/desktop/taihang_skill.go`（+ `_test.go`） | **M5**：Agent 技能「视频出片（先评审、再批准）」，code `taihang_video_gate`；启动时幂等写入并启用，已存在就不碰（用户改过 / 停用过保持原样）。教 Agent：评审会节点 → 视频节点 → `params.duration` 与 `durationSec` 同值 → `wait=false` 提交 → 受理后停在「等待批准」告诉用户去批准、不重复提交 |
 | `frontend/pages/video/workbench/[projectId].vue`、`frontend/utils/workbench.ts`（+ `.test.ts`）、`frontend/middleware/taihang-workbench.global.ts`、`frontend/plugins/10.embed.client.ts` | **M6 工作台**：左 Agent 对话、右实时画布（iframe 嵌入画布页）。中间件把「全屏对话页」与「带会话的画布页」重定向到工作台（`embed=1` / `classic=1` 放行；顶栏「关闭分屏」写本地偏好 `taihang:workbench=0` 后回上游页面）。**为什么用 iframe**：画布 store / 自动保存是全局的，iframe 是独立文档，不会和对话页互踩；画布本来就是多端协作，不需要只读。嵌入态收拾在插件里：撤销画布页的「< 1024px 请使用桌面设备」、收起侧栏、隐藏自带 Agent 面板（直接改 store 的 ref，**不走 `setPanelOpen`**，免得把用户在别处的面板偏好也关了）、**把宿主实时事件从父窗口 postMessage 转进来**（Wails 只把事件推给顶层页面，iframe 里收不到）。⚠️ 插件里的 `useAgentStore` 必须动态引入，静态引入会把整个 agent store 拖进首屏包（实测 +5.8 KB gzip）。**不占上游补丁名额** |
-| `backend/desktop/ext_tools.go`、`ext_skills.go`（+ `ext_tools_e2e_test.go`、`ext_skills_test.go`、`ext_manifest_test.go`、`ext_contract_test.go`） | **M6 外部智能体网关**（给 AgentGo 等）：`POST /api/v1/ext/tools/{name}` 执行、`GET /ext/tools/manifest` 吐 AgentGo 的 `tools.json`（HTTP 声明式工具）、`GET /ext/skills[/{code}/SKILL.md]` 吐外部版技能。7 个工具：`tabtv_list_projects / create_project / read_canvas / canvas_apply / estimate / generate / generation_status`。**工具表只有一份**，清单和执行都从它出。画布写入以 MCP 操作者落账（节点记 `origin.kind=mcp`、`clientName=AgentGo`，与站内 Agent 和人手互不可改）；提交生成转发 `POST /generations`，付费闸门照常拦下；**没有批准工具**（测试钉住）。路由不进 OpenAPI 契约（机器客户端用），由 `ext_contract_test.go` 的 `init` 登记进契约测试的白名单，不改上游 `contract_test.go`。⚠️ 转发时必须清掉 chi 的路由上下文，否则内部请求一律 404 |
-| `taihang/scripts/agentgo_link.ps1` | **M6**：把 tabtv 吐出的 `tools.json` 与技能搬进 AgentGo 数据目录（只替换 `tabtv_` 开头的条目、写前备份、原子写）；不含任何工具定义，tabtv 改了重跑即可 |
+| `backend/desktop/ext_tools.go`、`ext_skills.go`（+ `ext_tools_e2e_test.go`、`ext_skills_test.go`、`ext_manifest_test.go`、`ext_contract_test.go`） | **M6 外部智能体网关**（给 AgentGo 等）：`POST /api/v1/ext/tools/{name}` 执行、`GET /ext/tools/manifest` 吐 AgentGo 的 `tools.json`（HTTP 声明式工具）、`GET /ext/skills[/{code}/SKILL.md]` 吐外部版技能。7 个工具：`xtv_list_projects / create_project / read_canvas / canvas_apply / estimate / generate / generation_status`。**工具表只有一份**，清单和执行都从它出。画布写入以 MCP 操作者落账（节点记 `origin.kind=mcp`、`clientName=AgentGo`，与站内 Agent 和人手互不可改）；提交生成转发 `POST /generations`，付费闸门照常拦下；**没有批准工具**（测试钉住）。路由不进 OpenAPI 契约（机器客户端用），由 `ext_contract_test.go` 的 `init` 登记进契约测试的白名单，不改上游 `contract_test.go`。⚠️ 转发时必须清掉 chi 的路由上下文，否则内部请求一律 404 |
+| `taihang/scripts/agentgo_link.ps1` | **M6**：把 xtv 吐出的 `tools.json` 与技能搬进 AgentGo 数据目录（只替换 `xtv_` 开头的条目、写前备份、原子写）；不含任何工具定义，xtv 改了重跑即可 |
 | `taihang/scripts/bundle_size.mjs` | **M5**：首屏包体积对比（基线 vs 当前的 Nuxt 静态产物，按静态依赖闭包算 gzip；`rel="prefetch"` 不算首屏） |
 | `taihang/scripts/gen.ps1` | Windows 上替代 `make gen` 的契约生成脚本 |
 | `taihang/scripts/verify_gate.ps1` | 闸门验收：单测 + 集成 + 端到端，串行计时；默认走快速档，收尾清测试库 |
@@ -168,7 +171,7 @@
 
 | 文件 | 改动 | 合并时注意 |
 |---|---|---|
-| `main.go` | 整体改写：`application.New`（资源处理器 + 中间件链、服务、单实例、自己的信号处理）；窗口 `NewWithOptions`；关窗口钩子 `WindowClosing`（取消 → 询问 → 自己 `quit`）；四按钮询问用 `Dialog.Question`；`/wails/runtime.js` 由 `runtimeJS` 中间件补上；`TABTV_WEBVIEW_DEBUG_PORT` 打开 WebView2 调试口（排错用） | 上游若改 `main.go`，以业务装配（`boot`、`CloseGuard`、更新器）为准手工合入 |
+| `main.go` | 整体改写：`application.New`（资源处理器 + 中间件链、服务、单实例、自己的信号处理）；窗口 `NewWithOptions`；关窗口钩子 `WindowClosing`（取消 → 询问 → 自己 `quit`）；四按钮询问用 `Dialog.Question`；`/wails/runtime.js` 由 `runtimeJS` 中间件补上；`XTV_WEBVIEW_DEBUG_PORT` 打开 WebView2 调试口（排错用） | 上游若改 `main.go`，以业务装配（`boot`、`CloseGuard`、更新器）为准手工合入 |
 | `app/save.go` | `SaveMiddleware()` 改用 v3 的 `Dialog.SaveFile()`；内部 `saveMiddleware(dialog)` 与测试不变 | — |
 | `go.mod` / `go.sum` | `wails/v2 v2.17.1` → `wails/v3 v3.1.0` | 合并后 `go mod tidy` |
 | `Makefile` | `package` 目标的 `wails build` 换成 `taihang/scripts/build_desktop.ps1`（仅 Windows；其他平台报错说明未迁移） | macOS / Linux 的 v3 构建（CGO、签名、公证）**本分支没做**；`wails.json`、`build/package.sh`、`.github/workflows/*` 里仍是 v2 的写法，未改 |
@@ -177,7 +180,7 @@
 
 | 路径 | 作用 |
 |---|---|
-| `app/service.go` | `ServiceStartup`：v3 把 `App` 当服务启动时转调原来的 `Startup(ctx)`；绑定方法全名 `github.com/li904338203/tabtv/app.App.<Method>` |
+| `app/service.go` | `ServiceStartup`：v3 把 `App` 当服务启动时转调原来的 `Startup(ctx)`；绑定方法全名 `github.com/li904338203/xtv/app.App.<Method>` |
 | `app/static.go`（+ `static_test.go`） | `StaticWithSPA`：先按文件返回前端产物，没有再回 `index.html`；固定 `.js/.css/...` 的 MIME。**v3 的 `Assets.Handler` 就是全部**，不自己提供静态文件会得到「首页能开、脚本样式全 404」的黑屏；Windows 注册表把 `.js` 登记成 `text/plain` 时模块脚本会被浏览器拒绝 |
 | `frontend/utils/hostRuntime.ts`（+ `.test.ts`）、`frontend/plugins/00.host.client.ts` | 垫片：在宿主页（`wails.localhost` / `wails:`）动态 `import("/wails/runtime.js")`，把 `window.go.app.App.*` 接到 `Call.ByName`，`window.runtime.EventsOn / BrowserOpenURL` 接到 `Events.On` / `Browser.OpenURL`；浏览器里是空操作 |
 | `build/windows/{wails.exe.manifest,info.json,appicon.ico}` | Windows 清单（Common-Controls v6：关窗口询问的四个自定义按钮靠它，缺了会退回两按钮 MessageBox）、版本信息、图标 |
@@ -210,3 +213,57 @@
 | M5 | Wails 桌面构建 | 构建脚本与资源在 `taihang/` 下；随这次构建跑一次 `frontend/scripts/director-bundle-check.mjs`（本分支没有它的基线文件，要先 `--record` 或手工比对 M4 前后的画布页静态包体积） |
 
 （M4 已完成，没有占用名额，见 §1。）
+
+## 7. 改名：tabtv → xtv（2026-11-30）
+
+用户决定「全改、不留兼容」。这一步**不计入补丁预算**，但它改变了合并上游的做法，务必读完。
+
+### 7.1 改了什么
+
+| 类别 | 旧 | 新 |
+|---|---|---|
+| Go 模块路径 | `github.com/li904338203/tabtv`、`.../tabtv/backend` | `github.com/li904338203/xtv`、`.../xtv/backend`（约 700 个上游 `.go` 文件的 import 随之改变） |
+| 前端包名 | `@tabtv/api-client`、`@tabtv/ui`、`@tabtv/web` | `@xtv/...` |
+| 可执行文件、窗口标题、安装器 | `tabtv.exe`、`tabtv.nsi`、`tabtv.desktop` | `xtv.*` |
+| 数据目录 | `%APPDATA%\tabtv`、`tabtv.json`、`tabtv.conf` | `%APPDATA%\xtv`、`xtv.json`、`xtv.conf` |
+| 内嵌数据库 | 用户 / 库名 `tabtv` | `xtv`（⚠️ 旧数据目录里的库叫 tabtv，不会被新版识别，见 7.3） |
+| 环境变量 | `TABTV_DATA_DIR`、`TABTV_PG_HOME`、`TABTV_WEBVIEW_DEBUG_PORT` 等全部 `TABTV_*` | `XTV_*`（不读旧名） |
+| 外部智能体工具 | `tabtv_list_projects` 等 7 个 | `xtv_*` |
+| 项目包后缀、设置导出格式 | `.tabtv.zip`、`format:"tabtv.settings"` | `.xtv.zip`、`"xtv.settings"`（旧导出文件不能导入） |
+| 开发目录 | `D:\tabtv`、`F:\tabtv_fast` | `D:\xtv`、`F:\xtv_fast` |
+| AgentGo 侧 | `internal/declaredtool/tabtv_manifest_test.go`、`TABTV_TOOLS_JSON` | `xtv_manifest_test.go`、`XTV_TOOLS_JSON` |
+| `D:\AI短剧` 下的旧探针 | `taihang-gateway\scripts\*tabtv*`、`studio\gateway_spike\tabtv_*.json` | 同名换 `xtv` |
+
+### 7.2 刻意没改的
+
+| 项 | 原因 |
+|---|---|
+| 所有 `https://…tabtv…` 外部网址（README 下载链接、`build/fetch-third-party.sh` 里 ffmpeg / pg 预编译包地址等） | 那是真实存在的上游发布页，改了就下载不到 |
+| git remote `upstream`（github.com/li904338203/tabtv） | 它就是上游 |
+| `D:\AI短剧\docs\太行tabtv二开_*.md` 历史文档的文件名和正文 | 是当时的记录；文档里的 `D:\tabtv`、`TABTV_*`、`tabtv_*` 读作旧名。新增文档用 xtv |
+| `D:\AI短剧\.cache\tabtv_src`（上游快照，remote `snapshot` 指向它） | 只读参照物 |
+
+### 7.3 对已有数据的影响（没有迁移）
+
+- `F:\xtv_fast\real`（M5 真跑出片的数据）里的库、用户名还是 `tabtv`，新版打不开它：状态文件叫 `tabtv.json`，库叫 `tabtv`。要保留就得手工改名（重命名状态文件，并在该集群里 `ALTER DATABASE tabtv RENAME TO xtv; ALTER ROLE tabtv RENAME TO xtv;`，再按新密码处理）；不要就删。
+- 本机用户邮箱 `local@tabtv.invalid` 也变成 `local@xtv.invalid`。老数据里会再建出第二个本机用户。
+- 没有 `%APPDATA%\tabtv`（用户从未用安装版装过），所以没有真实用户数据受影响。
+
+### 7.4 合并上游的新做法（取代 §5 第 1～2 步的直接合并）
+
+上游每个 `.go` 文件的 import 都是 `tabtv`，直接 `git merge upstream/main` 会在几百个文件上冲突。改成：
+
+1. `git fetch upstream`，把 `upstream/main` 检出到一个临时目录（`git worktree add D:\xtv\merge_tmp upstream/main`）。
+2. `pwsh -NoProfile -File taihang\scripts\rename_xtv.ps1 -Path D:\xtv\merge_tmp`（规则同本次；保护外部网址与历史文档名；幂等）。
+3. 在临时目录里提交，再在 `taihang` 分支上 `git merge <那个提交>`。这时冲突只剩 §3 里真正的逻辑改动。
+4. 之后照 §5 第 3 步起走。
+
+### 7.5 验证
+
+| 项 | 结果 |
+|---|---|
+| 全量替换 | 916 个文本文件改动；文件名改 6 个（含 AgentGo 侧 1 个）；`git status` 只有修改与 4 个改名的新旧文件，没有误删 |
+| 前端 | vitest 143 个文件 / 1812 条全过；`pnpm generate`（含类型检查）通过；pnpm 工作区的 2989 条 junction 重指到新目录 |
+| 后端 | `go build ./...`、`go vet`、`gofmt` 干净；`go test ./desktop/`（454 秒）、`platform`（含 pgembed 205 秒）、`council`、`agent` 全过 |
+| 桌面版 | 重新构建（前端 627 秒 + 编译 28 秒）→ `xtv.exe` 76.4 MB；设 `XTV_DATA_DIR` 启动，进到设置页，新数据目录里生成 `xtv.json`，关窗后进程与 postgres 都退干净 |
+| 改名脚本 | `rename_xtv.ps1` 在样例目录验证：改代码、保护网址与历史文档名、跳过 node_modules、改文件名；对当前仓库再跑为 0 改动 |

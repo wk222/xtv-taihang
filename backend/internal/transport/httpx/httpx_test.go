@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
 )
 
 // CD-01：HTTP 状态码必须与业务码前 3 位一致。

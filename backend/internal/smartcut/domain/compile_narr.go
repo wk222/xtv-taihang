@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strconv"
 
-	tl "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	tl "github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // 解说成片（SC-F-102~104，dev/01 §4.3 第 3 条）：以配音时长为准，给每句配画面。

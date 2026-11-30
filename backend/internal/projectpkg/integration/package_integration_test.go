@@ -23,13 +23,13 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/id"
-	"github.com/li904338203/tabtv/backend/internal/platform/objstore"
-	"github.com/li904338203/tabtv/backend/internal/platform/testsupport"
-	"github.com/li904338203/tabtv/backend/internal/projectpkg"
+	"github.com/li904338203/xtv/backend/internal/platform/id"
+	"github.com/li904338203/xtv/backend/internal/platform/objstore"
+	"github.com/li904338203/xtv/backend/internal/platform/testsupport"
+	"github.com/li904338203/xtv/backend/internal/projectpkg"
 )
 
-const secretKey = "sk-TABTV-TEST-SECRET-must-never-leak"
+const secretKey = "sk-XTV-TEST-SECRET-must-never-leak"
 
 var owner = projectpkg.Owner{WorkspaceID: 500, UserID: 501, PayerID: 502}
 
@@ -240,7 +240,7 @@ func TestIntegration_导出导入往返(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer os.Remove(zipPath)
-	if fileName != "P.tabtv.zip" {
+	if fileName != "P.xtv.zip" {
 		t.Errorf("文件名：%s", fileName)
 	}
 	entries := readZip(t, zipPath)

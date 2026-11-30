@@ -101,7 +101,7 @@ const allPromptBatchSelected = computed(() => promptBatchShots.value.length > 0
   && promptBatchShots.value.every(shot => promptBatchSelectedIds.value.includes(shot.id)));
 /**
  * 一键合成的 dryRun（GAP-21）：服务端会跳过已就绪且没有改动的镜头，跳过几条要说出来。
- * tabtv 不计价（TT-T-14）：只显示跳过条数，不显示金额。
+ * xtv 不计价（TT-T-14）：只显示跳过条数，不显示金额。
  */
 const promptBatchQuote = ref<ComposeResultResp["quote"]>();
 let promptQuoteTimer: ReturnType<typeof setTimeout> | undefined;

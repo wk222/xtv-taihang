@@ -10,11 +10,11 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/observability/domain"
-	"github.com/li904338203/tabtv/backend/internal/observability/repo"
-	"github.com/li904338203/tabtv/backend/internal/provider/runcfg"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/observability/domain"
+	"github.com/li904338203/xtv/backend/internal/observability/repo"
+	"github.com/li904338203/xtv/backend/internal/provider/runcfg"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // ProviderLogReader 由 Provider 域实现：读它自己那张日志表。

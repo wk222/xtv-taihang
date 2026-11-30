@@ -16,14 +16,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/datadir"
-	"github.com/li904338203/tabtv/backend/internal/platform/db"
-	"github.com/li904338203/tabtv/backend/internal/platform/eventbus"
-	"github.com/li904338203/tabtv/backend/internal/platform/migrate"
-	"github.com/li904338203/tabtv/backend/internal/platform/pgembed"
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
-	"github.com/li904338203/tabtv/backend/internal/platform/settings"
-	"github.com/li904338203/tabtv/backend/migrations"
+	"github.com/li904338203/xtv/backend/internal/platform/datadir"
+	"github.com/li904338203/xtv/backend/internal/platform/db"
+	"github.com/li904338203/xtv/backend/internal/platform/eventbus"
+	"github.com/li904338203/xtv/backend/internal/platform/migrate"
+	"github.com/li904338203/xtv/backend/internal/platform/pgembed"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
+	"github.com/li904338203/xtv/backend/internal/platform/settings"
+	"github.com/li904338203/xtv/backend/migrations"
 )
 
 // Stage 标出启动失败发生在哪一步，错误页据此给出处置建议。
@@ -223,7 +223,7 @@ func OpenLog(dirs datadir.Dirs) (*slog.Logger, func()) {
 	if err := os.MkdirAll(dirs.Logs, 0o755); err != nil {
 		return slog.New(slog.NewTextHandler(os.Stderr, nil)), func() {}
 	}
-	name := filepath.Join(dirs.Logs, "tabtv-"+time.Now().Format("2006-01-02")+".log")
+	name := filepath.Join(dirs.Logs, "xtv-"+time.Now().Format("2006-01-02")+".log")
 	f, err := os.OpenFile(name, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
 	if err != nil {
 		return slog.New(slog.NewTextHandler(os.Stderr, nil)), func() {}

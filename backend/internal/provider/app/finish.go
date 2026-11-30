@@ -12,9 +12,9 @@ import (
 	"image/png"
 	"io"
 
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	imagetooldomain "github.com/li904338203/tabtv/backend/internal/imagetool/domain"
-	"github.com/li904338203/tabtv/backend/internal/provider/protocol"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	imagetooldomain "github.com/li904338203/xtv/backend/internal/imagetool/domain"
+	"github.com/li904338203/xtv/backend/internal/provider/protocol"
 )
 
 // 取回产物之后、归档之前的工具后处理（docs/agent/imagetools IMGD-7，dev/01 R-2）。

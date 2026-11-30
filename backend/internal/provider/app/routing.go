@@ -3,7 +3,7 @@ package app
 import (
 	"context"
 
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
 )
 
 // DevProtocol 是开发假适配器的协议码。

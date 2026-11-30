@@ -20,7 +20,7 @@
  * ⚠️ `dispose()` 释放全部媒体元素、`AudioContext` 与 rAF；缓存是自己建的就整个清掉（revoke 全部 object URL），
  *    注入的缓存只解除 pin（它可能还被别的引擎用着）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { smartcutTransformCss } from "~/utils/smartcutTransform";
 import { BlobCache, type BlobCacheEntry } from "./BlobCache";
 import {

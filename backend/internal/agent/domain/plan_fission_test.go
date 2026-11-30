@@ -41,7 +41,7 @@ func TestRegenerateItem_不发源视频(t *testing.T) {
 }
 
 func TestFissionNote_写明路径且不报金额(t *testing.T) {
-	// tabtv 全部 0 价（TT-T-09）：说明只写路径与原因，不再出现「本项 ✦N」。
+	// xtv 全部 0 价（TT-T-09）：说明只写路径与原因，不再出现「本项 ✦N」。
 	v := Video2VideoItem(PlanItem{Kind: "video", Credits: 50}, "777")
 	if n := FissionNote(v); !strings.Contains(n, "视频生视频") || strings.Contains(n, "✦") {
 		t.Fatalf("video2video 说明：%q", n)

@@ -1,4 +1,4 @@
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import type { SmartcutEditResult } from "./smartcutContent";
 import { smartcutPlayLen } from "./smartcutLayout";
 import { smartcutSecondsText } from "./smartcutPlan";

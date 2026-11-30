@@ -7,7 +7,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/billing/domain"
+	"github.com/li904338203/xtv/backend/internal/billing/domain"
 )
 
 // 订单退款与权益回收（P11-03）。

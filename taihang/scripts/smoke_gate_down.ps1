@@ -2,7 +2,7 @@
 .SYNOPSIS
   拆掉 smoke_gate_up.ps1 起的那一套进程（按 pids.json 杀进程树，再清孤儿 postgres）。数据目录保留，要清掉自己删。
 #>
-param([string]$Root = $(if ($env:SMOKE_ROOT) { $env:SMOKE_ROOT } else { 'D:\tabtv\tmp\smoke' }))
+param([string]$Root = $(if ($env:SMOKE_ROOT) { $env:SMOKE_ROOT } else { 'D:\xtv\tmp\smoke' }))
 $ErrorActionPreference = 'Continue'
 $file = Join-Path $Root 'pids.json'
 if (Test-Path $file) {
@@ -20,7 +20,7 @@ if (Test-Path $file) {
 }
 
 # 无窗口后端被强杀时内嵌 PG 会成为孤儿进程，一并清掉本数据目录下的 postgres。
-# ⚠️ postgres 的命令行里路径是正斜杠（-D "D:/tabtv/tmp/smoke/data/pg"），拿反斜杠的 $Root 去匹配永远匹配不上 ——
+# ⚠️ postgres 的命令行里路径是正斜杠（-D "D:/xtv/tmp/smoke/data/pg"），拿反斜杠的 $Root 去匹配永远匹配不上 ——
 #    第一版就这样漏掉了孤儿，下一次 -FreshData 删数据目录时因文件被占用而失败。
 # ⚠️ 这一步不能挂在 pids.json 存在的分支里：pids.json 删掉之后孤儿还在，重跑本脚本必须还能清掉它。
 $rootSlash = $Root -replace '\\', '/'

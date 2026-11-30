@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/provider/runcfg"
+	"github.com/li904338203/xtv/backend/internal/provider/runcfg"
 )
 
 // ErrIdleTimeout 流式读取时长时间没有新数据。

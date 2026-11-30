@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { PlaybackEngine, type PlaybackEngineOptions, type PlaybackMediaPurpose } from "./PlaybackEngine";
 import type { ScheduleMediaInfo } from "./Scheduler";
 

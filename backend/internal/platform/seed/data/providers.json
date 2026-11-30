@@ -185,7 +185,7 @@
       "name": "可灵 AI（国内）",
       "baseUrl": "https://api-beijing.klingai.com",
       "authType": "bearer",
-      "testPath": "/tasks?task_ids=tabtv-connection-probe",
+      "testPath": "/tasks?task_ids=xtv-connection-probe",
       "connectTimeoutMs": 15000,
       "requestTimeoutMs": 60000,
       "idleTimeoutMs": 60000,

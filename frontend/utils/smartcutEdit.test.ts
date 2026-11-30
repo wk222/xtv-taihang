@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import {
   smartcutDeleteLeftAt,
   smartcutDeleteRightAt,

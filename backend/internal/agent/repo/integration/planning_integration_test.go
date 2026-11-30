@@ -21,17 +21,17 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
-	agenttools "github.com/li904338203/tabtv/backend/internal/agent/tools"
-	billingapp "github.com/li904338203/tabtv/backend/internal/billing/app"
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	canvasapp "github.com/li904338203/tabtv/backend/internal/canvas/app"
-	canvasrepo "github.com/li904338203/tabtv/backend/internal/canvas/repo"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
-	"github.com/li904338203/tabtv/backend/internal/wiring"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
+	agenttools "github.com/li904338203/xtv/backend/internal/agent/tools"
+	billingapp "github.com/li904338203/xtv/backend/internal/billing/app"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	canvasapp "github.com/li904338203/xtv/backend/internal/canvas/app"
+	canvasrepo "github.com/li904338203/xtv/backend/internal/canvas/repo"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	genrepo "github.com/li904338203/xtv/backend/internal/generation/repo"
+	"github.com/li904338203/xtv/backend/internal/wiring"
 )
 
 // planChat 按顺序回放预设输出，记下每次请求下发的工具名。

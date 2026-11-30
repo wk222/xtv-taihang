@@ -9,12 +9,12 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	billingapp "github.com/li904338203/tabtv/backend/internal/billing/app"
-	"github.com/li904338203/tabtv/backend/internal/billing/domain"
-	"github.com/li904338203/tabtv/backend/internal/billing/repo"
-	paymentapp "github.com/li904338203/tabtv/backend/internal/payment/app"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	billingapp "github.com/li904338203/xtv/backend/internal/billing/app"
+	"github.com/li904338203/xtv/backend/internal/billing/domain"
+	"github.com/li904338203/xtv/backend/internal/billing/repo"
+	paymentapp "github.com/li904338203/xtv/backend/internal/payment/app"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 会员、商品与订单的用户端接口（P11-01）。

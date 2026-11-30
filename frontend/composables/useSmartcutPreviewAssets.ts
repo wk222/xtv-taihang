@@ -1,4 +1,4 @@
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 
 /**
  * 剪辑台用的预览素材（docs/agent/smartcut SCT-16 / SCT-20）：每个媒体的预览版、拼图、波形、节拍，

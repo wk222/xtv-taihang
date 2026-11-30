@@ -29,7 +29,7 @@ export interface ModelConfigReport {
 
 export function modelConfigFileName(now = new Date()): string {
   const p = (n: number) => String(n).padStart(2, "0");
-  return `tabtv-model-config-${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}.json`;
+  return `xtv-model-config-${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}.json`;
 }
 
 /** 读文件：只确认是 JSON 对象，形状交给后端校验（后端会说清楚哪里不对）。 */

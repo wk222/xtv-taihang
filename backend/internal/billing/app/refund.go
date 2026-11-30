@@ -6,12 +6,12 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/billing/domain"
-	"github.com/li904338203/tabtv/backend/internal/billing/repo"
-	paymentapp "github.com/li904338203/tabtv/backend/internal/payment/app"
-	"github.com/li904338203/tabtv/backend/internal/platform/audit"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/billing/domain"
+	"github.com/li904338203/xtv/backend/internal/billing/repo"
+	paymentapp "github.com/li904338203/xtv/backend/internal/payment/app"
+	"github.com/li904338203/xtv/backend/internal/platform/audit"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 订单退款与对账（P11-03）。

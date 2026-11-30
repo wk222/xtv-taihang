@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/council/app"
-	"github.com/li904338203/tabtv/backend/internal/council/domain"
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
+	"github.com/li904338203/xtv/backend/internal/council/app"
+	"github.com/li904338203/xtv/backend/internal/council/domain"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
 )
 
 // 孤儿收尾（Sweep）：评审记录还挂着「进行中」、任务却已经结束。

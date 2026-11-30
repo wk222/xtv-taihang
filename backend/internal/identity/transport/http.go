@@ -11,12 +11,12 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/identity/app"
-	"github.com/li904338203/tabtv/backend/internal/identity/domain"
-	"github.com/li904338203/tabtv/backend/internal/identity/token"
-	"github.com/li904338203/tabtv/backend/internal/identity/verify"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/identity/app"
+	"github.com/li904338203/xtv/backend/internal/identity/domain"
+	"github.com/li904338203/xtv/backend/internal/identity/token"
+	"github.com/li904338203/xtv/backend/internal/identity/verify"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 type Handler struct {

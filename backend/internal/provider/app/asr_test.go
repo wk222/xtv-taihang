@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
 )
 
 // docs/agent/smartcut SCT-33：识别协议经 HTTPProvider 的失败分类（可重试 / 不可重试）与产物 meta。

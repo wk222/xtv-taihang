@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	tl "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	tl "github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // 追加指令（SC-F-110、111）：在已剪好的时间线上接着提要求，AI 只输出对现有片段的原子操作。

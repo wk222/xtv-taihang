@@ -2,7 +2,7 @@
 //
 // 一套代码覆盖 MinIO / 阿里云 OSS / 腾讯云 COS / R2 / S3，靠自定义 endpoint。
 //
-// tabtv 默认用本地目录后端（local.go）；S3 后端保留给可选的公网中转存储（TT-F-34）。
+// xtv 默认用本地目录后端（local.go）；S3 后端保留给可选的公网中转存储（TT-F-34）。
 package objstore
 
 import (
@@ -23,7 +23,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
 )
 
 type Client struct {

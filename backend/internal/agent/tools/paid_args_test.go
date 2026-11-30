@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/app"
 )
 
 func TestGenerateArgs_缺模型或操作码拒绝(t *testing.T) {

@@ -14,14 +14,14 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/li904338203/tabtv/backend/internal/council/app"
-	"github.com/li904338203/tabtv/backend/internal/council/domain"
-	"github.com/li904338203/tabtv/backend/internal/council/engine"
-	"github.com/li904338203/tabtv/backend/internal/council/repo"
-	gateapp "github.com/li904338203/tabtv/backend/internal/gate/app"
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
-	"github.com/li904338203/tabtv/backend/internal/platform/settings"
+	"github.com/li904338203/xtv/backend/internal/council/app"
+	"github.com/li904338203/xtv/backend/internal/council/domain"
+	"github.com/li904338203/xtv/backend/internal/council/engine"
+	"github.com/li904338203/xtv/backend/internal/council/repo"
+	gateapp "github.com/li904338203/xtv/backend/internal/gate/app"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
+	"github.com/li904338203/xtv/backend/internal/platform/settings"
 )
 
 const (

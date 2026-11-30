@@ -15,7 +15,7 @@ const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
 export const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 /** 启动无头 Edge，等调试端口就绪，返回进程句柄。 */
-export async function launchEdge({ port = 9333, profileDir = "D:\\tabtv\\tmp\\edge_profile", width = 1440, height = 900, exe = EDGE } = {}) {
+export async function launchEdge({ port = 9333, profileDir = "D:\\xtv\\tmp\\edge_profile", width = 1440, height = 900, exe = EDGE } = {}) {
   const child = spawn(exe, [
     "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
     `--remote-debugging-port=${port}`, `--user-data-dir=${profileDir}`, `--window-size=${width},${height}`,

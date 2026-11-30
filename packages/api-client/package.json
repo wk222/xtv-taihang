@@ -1,12 +1,12 @@
 {
-  "name": "@tabtv/api-client",
+  "name": "@xtv/api-client",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
-    "build": "echo '@tabtv/api-client 以源码形式被消费，无需构建'",
+    "build": "echo '@xtv/api-client 以源码形式被消费，无需构建'",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },

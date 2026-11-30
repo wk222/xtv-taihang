@@ -1,9 +1,9 @@
-module github.com/li904338203/tabtv
+module github.com/li904338203/xtv
 
 go 1.26.0
 
 require (
-	github.com/li904338203/tabtv/backend v0.0.0-00010101000000-000000000000
+	github.com/li904338203/xtv/backend v0.0.0-00010101000000-000000000000
 	github.com/wailsapp/wails/v3 v3.1.0
 )
 
@@ -52,4 +52,4 @@ require (
 	golang.org/x/text v0.42.0 // indirect
 )
 
-replace github.com/li904338203/tabtv/backend => ./backend
+replace github.com/li904338203/xtv/backend => ./backend

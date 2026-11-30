@@ -1,4 +1,4 @@
-# tabtv 根命令入口
+# xtv 根命令入口
 #
 # ⚠️ 必须兼容 GNU Make 3.81（macOS 自带）：不用 .ONESHELL、$(file ...)、!= 赋值、.RECIPEPREFIX。
 
@@ -9,12 +9,12 @@ PNPM    := pnpm
 VERSION    := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 COMMIT     := $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 BUILD_TIME := $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
-PKG        := github.com/li904338203/tabtv/backend/internal/platform/buildinfo
+PKG        := github.com/li904338203/xtv/backend/internal/platform/buildinfo
 LDFLAGS    := -X $(PKG).Version=$(VERSION) -X $(PKG).Commit=$(COMMIT) -X $(PKG).BuildTime=$(BUILD_TIME)
 
 .PHONY: help
 help:
-	@echo "tabtv 常用命令："
+	@echo "xtv 常用命令："
 	@echo "  make check        门禁：scan-internal + fmt-check + lint + gen-check + typecheck + test + build"
 	@echo "  make test         Go 单测 + scripts 下独立 module + 前端测试"
 	@echo "  make test-it      真库集成测试（内嵌 PG，见 TT-T-04）"
@@ -95,7 +95,7 @@ test-it: fonts pg
 	 (cd $(GO_DIR) && $(GO) run ./tools/testpg clean); \
 	 exit $$status
 
-# 停掉共享测试集群（数据目录在系统临时目录下的 tabtv-test-pg）。
+# 停掉共享测试集群（数据目录在系统临时目录下的 xtv-test-pg）。
 .PHONY: test-clean pg
 test-clean:
 	@cd $(GO_DIR) && $(GO) run ./tools/testpg clean && $(GO) run ./tools/testpg stop
@@ -121,7 +121,7 @@ check: scan fmt-check lint gen-check typecheck test build
 PLAT ?= $(shell $(GO) env GOOS)-$(shell $(GO) env GOARCH)
 VER ?= $(shell git describe --tags --always --dirty 2>/dev/null | sed 's/^v//')
 WAILS_TAGS := $(if $(filter linux-%,$(PLAT)),-tags webkit2_40,)
-BUILDINFO := github.com/li904338203/tabtv/backend/internal/platform/buildinfo
+BUILDINFO := github.com/li904338203/xtv/backend/internal/platform/buildinfo
 .PHONY: package
 package: fonts
 	@bash build/fetch-third-party.sh postgres $(PLAT)

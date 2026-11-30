@@ -10,8 +10,8 @@ import (
 	"reflect"
 	"testing"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/wiring"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/wiring"
 )
 
 // mktSlots 是新形状（MKT-T-37，MKD-26）：往返逐字不变。旧形状保存时会被规范化成新形状，

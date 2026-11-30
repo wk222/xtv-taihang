@@ -13,10 +13,10 @@ import (
 	"strings"
 	"testing"
 
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	scriptapp "github.com/li904338203/tabtv/backend/internal/script/app"
-	"github.com/li904338203/tabtv/backend/internal/script/domain"
-	"github.com/li904338203/tabtv/backend/internal/script/repo"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	scriptapp "github.com/li904338203/xtv/backend/internal/script/app"
+	"github.com/li904338203/xtv/backend/internal/script/domain"
+	"github.com/li904338203/xtv/backend/internal/script/repo"
 )
 
 // prepared 建一个带 2 镜 + 1 资产的脚本，供提示词用例复用。

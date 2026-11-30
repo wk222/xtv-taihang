@@ -1,7 +1,7 @@
 package transport
 
 import (
-	"github.com/li904338203/tabtv/backend/internal/platform/logredact"
+	"github.com/li904338203/xtv/backend/internal/platform/logredact"
 )
 
 // 请求日志的脱敏与截断 —— **实现下沉到了 `platform/logredact`**

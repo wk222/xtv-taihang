@@ -1,4 +1,4 @@
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { QUOTE_VIDEO_SECONDS, modelUnavailableReason, type ModelOption } from "~/utils/composerPrice";
 import { mergePrefs, type AgentPrefsValue, type PrefKind } from "~/utils/agentPrefs";
 import { modelBadges } from "~/utils/composerUi";
@@ -10,7 +10,7 @@ import { LAST_MODE_KEY, writeLastMode, type ComposerMode } from "~/utils/quickGe
  * - `prefs`：`GET/PUT /agent/preferences`（只要登录）。会话级覆盖不在这里 —— 走 `agent.patchSession`；
  *   这里的是「设为默认」写的那一份。
  * - `options(kind)`：偏好浮层三页签的模型（视频 / 图片 / 推理）。⚠️ **不可用的照样列出**，原因来自
- *   服务端能力校验（报价接口）的原话；tabtv 不计价，不显示单价（TT-T-14）。
+ *   服务端能力校验（报价接口）的原话；xtv 不计价，不显示单价（TT-T-14）。
  * - `lastMode`：创造页输入框上次的模式（本地存储，与 AGT-42 同一个键）。
  *
  * ⚠️ 只读不写：加载时只取偏好与报价，不写任何数据；写只发生在用户点「设为默认」时。

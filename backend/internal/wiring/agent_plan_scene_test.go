@@ -5,8 +5,8 @@ import (
 	"reflect"
 	"testing"
 
-	agentdomain "github.com/li904338203/tabtv/backend/internal/agent/domain"
-	mktdomain "github.com/li904338203/tabtv/backend/internal/marketing/domain"
+	agentdomain "github.com/li904338203/xtv/backend/internal/agent/domain"
+	mktdomain "github.com/li904338203/xtv/backend/internal/marketing/domain"
 )
 
 // agent 不能 import marketing，所以选商品图的序号校验在 agent/domain 有一份（submit_plan 与确认卡换图共用）。

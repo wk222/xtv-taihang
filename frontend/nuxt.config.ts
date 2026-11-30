@@ -16,7 +16,7 @@ export default defineNuxtConfig({
   ],
   app: {
     head: {
-      // 品牌图标（tabtv）：标签页 32px、iOS 主屏 180px；/favicon.ico 也放着，给只认根路径的浏览器与爬虫
+      // 品牌图标（xtv）：标签页 32px、iOS 主屏 180px；/favicon.ico 也放着，给只认根路径的浏览器与爬虫
       link: [
         { rel: "icon", type: "image/png", sizes: "32x32", href: "/brand/favicon-32.png" },
         { rel: "apple-touch-icon", sizes: "180x180", href: "/brand/apple-touch-icon.png" }
@@ -85,10 +85,10 @@ export default defineNuxtConfig({
       }
     }
   },
-  // 三平台探针（TT-T-03）：只在 TABTV_PROBE=1 构建时注册 `/__probe`，正式产物里没有这个路由。
+  // 三平台探针（TT-T-03）：只在 XTV_PROBE=1 构建时注册 `/__probe`，正式产物里没有这个路由。
   hooks: {
     "pages:extend"(pages) {
-      if (process.env.TABTV_PROBE !== "1") return;
+      if (process.env.XTV_PROBE !== "1") return;
       // 探针构建里首页在前端路由层直接转到探针页（桌面窗口打开即是 "/"）。
       // ⚠️ 不能在 Go 侧回 302：Linux 的 WebKitGTK 自定义协议不跟随重定向，页面停在空白。
       const home = pages.find(p => p.path === "/");

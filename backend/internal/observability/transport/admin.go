@@ -7,11 +7,11 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/observability/app"
-	"github.com/li904338203/tabtv/backend/internal/observability/domain"
-	"github.com/li904338203/tabtv/backend/internal/observability/repo"
-	"github.com/li904338203/tabtv/backend/internal/provider/runcfg"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/observability/app"
+	"github.com/li904338203/xtv/backend/internal/observability/domain"
+	"github.com/li904338203/xtv/backend/internal/observability/repo"
+	"github.com/li904338203/xtv/backend/internal/provider/runcfg"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 type Handler struct{ svc *app.Service }

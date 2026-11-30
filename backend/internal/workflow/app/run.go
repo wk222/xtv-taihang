@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
-	"github.com/li904338203/tabtv/backend/internal/workflow/domain"
-	"github.com/li904338203/tabtv/backend/internal/workflow/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/workflow/domain"
+	"github.com/li904338203/xtv/backend/internal/workflow/repo"
 )
 
 // 整图运行（P08-02）：持久化、依赖就绪、分支并发、执行快照、每节点幂等。

@@ -9,7 +9,7 @@
  * ⚠️ 打开节点只做 GET，不写任何东西：画布页会自动保存用户的真实数据，
  *    渲染一个节点就产生一次写入的话，翻一次画布就是一堆用户没做过的修改。
  */
-import type { components as ApiComponents } from "@tabtv/api-client";
+import type { components as ApiComponents } from "@xtv/api-client";
 import { NotebookText } from "@lucide/vue";
 import MarkdownView from "~/components/common/MarkdownView.vue";
 import { classifyDocumentFailure, documentFileName } from "~/utils/documentNode";

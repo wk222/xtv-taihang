@@ -9,7 +9,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/content/repo"
+	"github.com/li904338203/xtv/backend/internal/content/repo"
 )
 
 func TestLibrary_保存幂等_只收本工作区成功的产物(t *testing.T) {

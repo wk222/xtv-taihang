@@ -9,8 +9,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // maxRequestBytes：500 个字加一份样式，远到不了 64 KB；再大的请求体只会是别有用心。

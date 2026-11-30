@@ -7,12 +7,12 @@ import (
 	"strings"
 	"time"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	agentdomain "github.com/li904338203/tabtv/backend/internal/agent/domain"
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	catalogdomain "github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	marketingapp "github.com/li904338203/tabtv/backend/internal/marketing/app"
-	mktdomain "github.com/li904338203/tabtv/backend/internal/marketing/domain"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	agentdomain "github.com/li904338203/xtv/backend/internal/agent/domain"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	catalogdomain "github.com/li904338203/xtv/backend/internal/catalog/domain"
+	marketingapp "github.com/li904338203/xtv/backend/internal/marketing/app"
+	mktdomain "github.com/li904338203/xtv/backend/internal/marketing/domain"
 )
 
 // 技能场景扩展（MKT-T-05）的端口适配：agent 定义 CopyChecker / SlotDeclValidator，

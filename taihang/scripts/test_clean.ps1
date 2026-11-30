@@ -17,8 +17,8 @@ param([switch]$Stop)
 $ErrorActionPreference = 'Continue'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-if (-not $env:TABTV_PG_HOME) { $env:TABTV_PG_HOME = 'D:\tabtv\pg' }
-if (-not $env:TEMP -or $env:TEMP -like 'C:*') { $env:TEMP = 'D:\tabtv\tmp'; $env:TMP = 'D:\tabtv\tmp' }
+if (-not $env:XTV_PG_HOME) { $env:XTV_PG_HOME = 'D:\xtv\pg' }
+if (-not $env:TEMP -or $env:TEMP -like 'C:*') { $env:TEMP = 'D:\xtv\tmp'; $env:TMP = 'D:\xtv\tmp' }
 Set-Location (Join-Path $root 'backend')
 go run ./tools/testpg clean
 if ($Stop) { go run ./tools/testpg stop }

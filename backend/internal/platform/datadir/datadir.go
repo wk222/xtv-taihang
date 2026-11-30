@@ -1,4 +1,4 @@
-// Package datadir 解析 tabtv 的数据目录（dev/02 TTD-21）。
+// Package datadir 解析 xtv 的数据目录（dev/02 TTD-21）。
 //
 // 布局：
 //
@@ -6,7 +6,7 @@
 //	<数据目录>/media/     本地对象存储
 //	<数据目录>/logs/      应用与数据库日志
 //	<数据目录>/backups/   迁移前的数据库备份
-//	<数据目录>/tabtv.json 数据目录内唯一的启动配置（端口、密码、集群版本）
+//	<数据目录>/xtv.json 数据目录内唯一的启动配置（端口、密码、集群版本）
 //
 // 数据目录可以被迁移到别处（设置页，TT-F-33）：默认位置下放一个 `location` 指针文件，
 // 内容是新目录的绝对路径。指针指向的目录不存在时**报错而不是回落到默认位置**——
@@ -23,7 +23,7 @@ import (
 )
 
 // AppName 是数据目录名。
-const AppName = "tabtv"
+const AppName = "xtv"
 
 // Dirs 是解析后的数据目录各子路径。
 type Dirs struct {
@@ -32,7 +32,7 @@ type Dirs struct {
 	Media   string
 	Logs    string
 	Backups string
-	Config  string // tabtv.json
+	Config  string // xtv.json
 }
 
 // Of 由根目录得出各子路径。
@@ -43,12 +43,12 @@ func Of(root string) Dirs {
 		Media:   filepath.Join(root, "media"),
 		Logs:    filepath.Join(root, "logs"),
 		Backups: filepath.Join(root, "backups"),
-		Config:  filepath.Join(root, "tabtv.json"),
+		Config:  filepath.Join(root, "xtv.json"),
 	}
 }
 
 // DefaultRoot 返回系统惯例位置：
-// macOS ~/Library/Application Support/tabtv；Windows %APPDATA%\tabtv；Linux $XDG_DATA_HOME/tabtv（缺省 ~/.local/share/tabtv）。
+// macOS ~/Library/Application Support/xtv；Windows %APPDATA%\xtv；Linux $XDG_DATA_HOME/xtv（缺省 ~/.local/share/xtv）。
 func DefaultRoot() (string, error) {
 	switch runtime.GOOS {
 	case "darwin":
@@ -81,10 +81,10 @@ func DefaultRoot() (string, error) {
 // PointerFile 返回默认位置下的指针文件路径。
 func PointerFile(defaultRoot string) string { return filepath.Join(defaultRoot, "location") }
 
-// Resolve 解析当前数据目录：显式指定（TABTV_DATA_DIR）> 指针文件 > 默认位置。
+// Resolve 解析当前数据目录：显式指定（XTV_DATA_DIR）> 指针文件 > 默认位置。
 // 返回的目录与子目录都已创建。
 func Resolve() (Dirs, error) {
-	if v := os.Getenv("TABTV_DATA_DIR"); v != "" {
+	if v := os.Getenv("XTV_DATA_DIR"); v != "" {
 		return ensure(v)
 	}
 	def, err := DefaultRoot()

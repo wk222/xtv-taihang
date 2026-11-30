@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { modelUnavailableReason, optimizeRequestBody, reasoningUnavailable, sendGate, type SendGateInput } from "./composerPrice";
 
-describe("sendGate 禁用原因（tabtv 不计价，TT-T-14）", () => {
+describe("sendGate 禁用原因（xtv 不计价，TT-T-14）", () => {
   const ok: SendGateInput = {
     readOnly: false, sending: false, uploading: false, hasContent: true, hasModel: true,
     quote: { loading: false }

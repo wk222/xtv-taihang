@@ -18,10 +18,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
-	mediaapp "github.com/li904338203/tabtv/backend/internal/media/app"
-	mediarepo "github.com/li904338203/tabtv/backend/internal/media/repo"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
+	mediaapp "github.com/li904338203/xtv/backend/internal/media/app"
+	mediarepo "github.com/li904338203/xtv/backend/internal/media/repo"
 )
 
 // appendUserMessage 往会话里追加一条带 refs 的用户消息。

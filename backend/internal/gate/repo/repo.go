@@ -10,7 +10,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/li904338203/tabtv/backend/internal/gate/domain"
+	"github.com/li904338203/xtv/backend/internal/gate/domain"
 )
 
 var ErrNotFound = errors.New("闸门记录不存在")

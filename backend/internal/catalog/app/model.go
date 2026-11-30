@@ -9,14 +9,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	"github.com/li904338203/tabtv/backend/internal/catalog/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/audit"
-	"github.com/li904338203/tabtv/backend/internal/platform/secret"
-	"github.com/li904338203/tabtv/backend/internal/provider/runcfg"
-	providertransport "github.com/li904338203/tabtv/backend/internal/provider/transport"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/catalog/domain"
+	"github.com/li904338203/xtv/backend/internal/catalog/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/audit"
+	"github.com/li904338203/xtv/backend/internal/platform/secret"
+	"github.com/li904338203/xtv/backend/internal/provider/runcfg"
+	providertransport "github.com/li904338203/xtv/backend/internal/provider/transport"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // ScopeModel 是模型配置的版本作用域，与画布配置分开。

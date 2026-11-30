@@ -11,7 +11,7 @@
  * ⚠️ 播放必须由用户手势触发（`toggle` 由按钮 / 空格调用）：`AudioContext` 在第一次点击时建 / resume（SCR-4）。
  * ⚠️ 卸载时释放引擎（object URL、媒体元素、AudioContext）；整页只有一个在播的引擎（节点卡与剪辑台不能同时出声）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { PlaybackEngine, type PlaybackMissing } from "~/smartcut/engine/PlaybackEngine";
 import { stackSubtitleShifts, subtitleBottomPct, type ScheduleMediaInfo, type ScheduleOverlayItem } from "~/smartcut/engine/Scheduler";
 import { useSmartcutPreviewAssets } from "~/composables/useSmartcutPreviewAssets";

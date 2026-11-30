@@ -8,8 +8,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
 )
 
 func TestParamSupportAdmin_写读删(t *testing.T) {

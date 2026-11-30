@@ -122,7 +122,7 @@ describe("素材裂变条目的说明（MKT-T-28 fissionNote）", () => {
 
 describe("确认卡按变体分组（MKT-AC-17 界面）", () => {
   const v = (variant: number, credits: number, extra: Record<string, unknown> = {}) => ({ kind: "video", label: "主片", credits, key: `k${variant}${credits}`, variant, ...extra });
-  it("3 个变体 3 组；按变体序排、0 组殿后（tabtv 不算小计）", () => {
+  it("3 个变体 3 组；按变体序排、0 组殿后（xtv 不算小计）", () => {
     const items = [v(2, 60, { variantLabel: "反问开场" }), v(1, 50), v(3, 40), v(0, 5), v(1, 3)];
     const groups = planVariantGroups(items);
     expect(groups.map(g => g.title)).toEqual(["变体 1", "变体 2 · 反问开场", "变体 3", "其他"]);

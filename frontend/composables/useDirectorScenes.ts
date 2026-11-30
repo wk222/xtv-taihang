@@ -8,7 +8,7 @@
  * - 收到 `director.scene_updated` 时**按帧更新**（`directorSummariesAfterEvent`），遇到不认识的场景才重新拉一次；
  * - 建场景 / 分叉也走这里（`create`），成功后把摘要记进来 —— 否则刚建的场景要等下一次整页拉取才认得。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { directorSummariesAfterEvent, directorSummaryOf, type DirectorSceneSummary } from "~/utils/directorCanvas";
 
 type DirectorScene = components["schemas"]["DirectorScene"];

@@ -8,8 +8,8 @@ import (
 	"sync"
 	"testing"
 
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
 )
 
 // captureEvents 记下推出去的状态事件（按契约形状解开）。

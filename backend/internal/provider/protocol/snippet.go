@@ -3,7 +3,7 @@ package protocol
 import (
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/pgtext"
+	"github.com/li904338203/xtv/backend/internal/platform/pgtext"
 )
 
 // bodySnippet 取响应原文的前 500 个字符，写进错误信息。

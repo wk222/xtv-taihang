@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	"github.com/li904338203/tabtv/backend/internal/provider/protocol"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	"github.com/li904338203/xtv/backend/internal/provider/protocol"
 )
 
 func pngOf(t *testing.T, w, h int, fill func(x, y int) color.RGBA) []byte {

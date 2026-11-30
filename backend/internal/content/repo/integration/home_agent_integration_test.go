@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	canvasrepo "github.com/li904338203/tabtv/backend/internal/canvas/repo"
-	contentapp "github.com/li904338203/tabtv/backend/internal/content/app"
-	"github.com/li904338203/tabtv/backend/internal/content/domain"
+	canvasrepo "github.com/li904338203/xtv/backend/internal/canvas/repo"
+	contentapp "github.com/li904338203/xtv/backend/internal/content/app"
+	"github.com/li904338203/xtv/backend/internal/content/domain"
 )
 
 // canvasAgents 与 cmd/api 里的适配器同形：把画布仓储接成内容域的端口。

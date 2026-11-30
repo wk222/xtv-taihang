@@ -12,8 +12,8 @@ import (
 	"encoding/json"
 	"time"
 
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	"github.com/li904338203/tabtv/backend/internal/director/repo"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	"github.com/li904338203/xtv/backend/internal/director/repo"
 )
 
 // Actor 是发起搭景的人：网页（只有 UserID）、Agent（AgentSessionID 非 0）或外部 MCP 客户端（McpGrantID 非 0）。

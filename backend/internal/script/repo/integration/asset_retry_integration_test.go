@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	scriptapp "github.com/li904338203/tabtv/backend/internal/script/app"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	scriptapp "github.com/li904338203/xtv/backend/internal/script/app"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 起因：幂等键只由「资产 + 描述指纹」组成。同一段描述上一次失败之后再点生成，受理入口把那次失败的任务

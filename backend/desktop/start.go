@@ -6,13 +6,13 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/bootstrap"
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
-	"github.com/li904338203/tabtv/backend/internal/platform/db"
-	"github.com/li904338203/tabtv/backend/internal/platform/eventbus"
-	"github.com/li904338203/tabtv/backend/internal/platform/id"
-	"github.com/li904338203/tabtv/backend/internal/platform/objstore"
-	"github.com/li904338203/tabtv/backend/internal/platform/settings"
+	"github.com/li904338203/xtv/backend/internal/platform/bootstrap"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
+	"github.com/li904338203/xtv/backend/internal/platform/db"
+	"github.com/li904338203/xtv/backend/internal/platform/eventbus"
+	"github.com/li904338203/xtv/backend/internal/platform/id"
+	"github.com/li904338203/xtv/backend/internal/platform/objstore"
+	"github.com/li904338203/xtv/backend/internal/platform/settings"
 )
 
 // desktopConfig 是桌面应用的配置：来源系统的默认值 + 桌面差异（TT-T-12 再把可调项接到设置表）。

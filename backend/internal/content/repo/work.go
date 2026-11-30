@@ -8,7 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/content/domain"
+	"github.com/li904338203/xtv/backend/internal/content/domain"
 )
 
 // 作品提交与审核（P13-02；AD-09）。

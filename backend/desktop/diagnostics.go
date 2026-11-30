@@ -13,12 +13,12 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/buildinfo"
-	"github.com/li904338203/tabtv/backend/internal/platform/diag"
-	"github.com/li904338203/tabtv/backend/internal/platform/ffbin"
-	"github.com/li904338203/tabtv/backend/internal/platform/migrate"
-	"github.com/li904338203/tabtv/backend/internal/timeline/typeset"
-	"github.com/li904338203/tabtv/backend/migrations"
+	"github.com/li904338203/xtv/backend/internal/platform/buildinfo"
+	"github.com/li904338203/xtv/backend/internal/platform/diag"
+	"github.com/li904338203/xtv/backend/internal/platform/ffbin"
+	"github.com/li904338203/xtv/backend/internal/platform/migrate"
+	"github.com/li904338203/xtv/backend/internal/timeline/typeset"
+	"github.com/li904338203/xtv/backend/migrations"
 )
 
 // 环境自检（TT-F-35，TT-T-22）。每一项给「状态 + 现值 + 处置建议」：

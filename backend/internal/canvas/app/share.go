@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/li904338203/tabtv/backend/internal/canvas/repo"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/app"
-	collabdomain "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
+	"github.com/li904338203/xtv/backend/internal/canvas/repo"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/app"
+	collabdomain "github.com/li904338203/xtv/backend/internal/collaboration/domain"
 )
 
 // ShareProvider 让项目可以被共享（实现 collaboration/app.ResourceProvider）。

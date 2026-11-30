@@ -9,7 +9,7 @@
  * 条目很多（上限 2000）时只渲染播放头附近的 300 条，列表照样能滚到。
  */
 import { ElMessage } from "element-plus";
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { smartcutPatchTrack } from "~/utils/smartcutEdit";
 import { smartcutTempId } from "~/utils/smartcutModel";
 import {

@@ -11,8 +11,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // Handler 挂载导出与导入两个端点。
@@ -87,7 +87,7 @@ func (h *Handler) importPackage(w http.ResponseWriter, r *http.Request) {
 			_ = part.Close()
 			continue
 		}
-		f, err := os.CreateTemp("", "tabtv-import-*.zip")
+		f, err := os.CreateTemp("", "xtv-import-*.zip")
 		if err != nil {
 			httpx.Fail(w, r, httpx.Wrap(errcode.Internal, err))
 			return

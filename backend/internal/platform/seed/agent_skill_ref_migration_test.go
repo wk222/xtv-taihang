@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/migrations"
+	"github.com/li904338203/xtv/backend/migrations"
 )
 
 // 「节点与连线」参考的已有环境更新（DRT-29，迁移 00066）。

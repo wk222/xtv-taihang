@@ -6,7 +6,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	tl "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	tl "github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // 识别结果 → 字幕（智能识别字幕 SC-F-120，docs/agent/smartcut SCT-36）。

@@ -7,7 +7,7 @@
  *
  * ⚠️ 不碰 DOM；导出带 `smartcut` 前缀（Nuxt 自动导入 `utils/` 的全部导出，重名时悄悄顶替）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { smartcutContentLimits, type SmartcutEditResult } from "./smartcutContent";
 import { smartcutFindClip } from "./smartcutEdit";
 import { smartcutPlayLen, smartcutTransitionActive } from "./smartcutLayout";

@@ -15,16 +15,16 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	_ "github.com/jackc/pgx/v5/stdlib" // database/sql 驱动（seed 与管理员引导用 *sql.DB）
 
-	identitydomain "github.com/li904338203/tabtv/backend/internal/identity/domain"
-	identityrepo "github.com/li904338203/tabtv/backend/internal/identity/repo"
-	"github.com/li904338203/tabtv/backend/internal/identity/token"
-	"github.com/li904338203/tabtv/backend/internal/platform/bootstrapadmin"
-	"github.com/li904338203/tabtv/backend/internal/platform/seed"
+	identitydomain "github.com/li904338203/xtv/backend/internal/identity/domain"
+	identityrepo "github.com/li904338203/xtv/backend/internal/identity/repo"
+	"github.com/li904338203/xtv/backend/internal/identity/token"
+	"github.com/li904338203/xtv/backend/internal/platform/bootstrapadmin"
+	"github.com/li904338203/xtv/backend/internal/platform/seed"
 )
 
 // 本机身份（dev/01 TTD-6/7，修订块 R-8）。
 //
-// tabtv 没有登录：首次启动建一个本机用户（连同个人工作区与付费主体）和一个本机管理员，
+// xtv 没有登录：首次启动建一个本机用户（连同个人工作区与付费主体）和一个本机管理员，
 // 每次启动随机生成签名密钥、给两者各签一张长期令牌，由 LocalAuth 中间件补进每个请求的头里。
 //
 // 这样做而不是「把鉴权中间件换成放行」：来源系统的鉴权、工作区归属、权限位代码一行不改照常生效，
@@ -33,7 +33,7 @@ import (
 
 const (
 	localNickname = "本机用户"
-	localEmail    = "local@tabtv.invalid" // .invalid 是保留域名，不会与任何真实地址冲突
+	localEmail    = "local@xtv.invalid" // .invalid 是保留域名，不会与任何真实地址冲突
 	localAdmin    = "local"
 	localWSName   = "我的工作区"
 
@@ -95,7 +95,7 @@ func seedAndIdentity(ctx context.Context, dsn string, pool *pgxpool.Pool, nextID
 		return nil, nil, err
 	}
 	tokens, err := token.New(token.Config{
-		Secret: secret, Issuer: "tabtv",
+		Secret: secret, Issuer: "xtv",
 		// 密钥每次启动重新生成，令牌只活在本进程内：有效期给长，免得长时间开着的窗口中途失效。
 		AccessTTL: 10 * 365 * 24 * time.Hour, RefreshTTL: 10 * 365 * 24 * time.Hour,
 	})

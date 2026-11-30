@@ -8,7 +8,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/pgtext"
+	"github.com/li904338203/xtv/backend/internal/platform/pgtext"
 )
 
 // 语音识别（docs/agent/smartcut SCT-33，SCD-32）。

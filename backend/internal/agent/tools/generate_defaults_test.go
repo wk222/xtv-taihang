@@ -7,8 +7,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
 )
 
 // 会话 107398945801502720：generate 没带画幅，上游按它自己的默认处理（该型号不支持，400）。

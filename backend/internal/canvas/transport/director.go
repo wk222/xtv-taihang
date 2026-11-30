@@ -9,10 +9,10 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/canvas/app"
-	"github.com/li904338203/tabtv/backend/internal/canvas/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/canvas/app"
+	"github.com/li904338203/xtv/backend/internal/canvas/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // mountDirectorScenes 注册 3D 导演台场景的路由（docs/agent/director，DRT-02）。

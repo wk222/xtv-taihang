@@ -7,7 +7,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/content/domain"
+	"github.com/li904338203/xtv/backend/internal/content/domain"
 )
 
 // 消息中心：个人通知 + 运营公告的合并读取。

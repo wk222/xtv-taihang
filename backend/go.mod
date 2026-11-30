@@ -1,4 +1,4 @@
-module github.com/li904338203/tabtv/backend
+module github.com/li904338203/xtv/backend
 
 go 1.26.0
 

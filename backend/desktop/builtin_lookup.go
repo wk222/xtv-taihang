@@ -3,9 +3,9 @@ package desktop
 import (
 	"encoding/json"
 
-	agentrepo "github.com/li904338203/tabtv/backend/internal/agent/repo"
-	catalogrepo "github.com/li904338203/tabtv/backend/internal/catalog/repo"
-	"github.com/li904338203/tabtv/backend/internal/platform/seed"
+	agentrepo "github.com/li904338203/xtv/backend/internal/agent/repo"
+	catalogrepo "github.com/li904338203/xtv/backend/internal/catalog/repo"
+	"github.com/li904338203/xtv/backend/internal/platform/seed"
 )
 
 // 设置页「恢复内置版本」的内置内容来源（TT-T-19/20）：把 seed 包的内置条目转成各域自己的类型。

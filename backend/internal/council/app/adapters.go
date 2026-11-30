@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	catalogdomain "github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	"github.com/li904338203/tabtv/backend/internal/council/domain"
-	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
-	providerapp "github.com/li904338203/tabtv/backend/internal/provider/app"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	catalogdomain "github.com/li904338203/xtv/backend/internal/catalog/domain"
+	"github.com/li904338203/xtv/backend/internal/council/domain"
+	genrepo "github.com/li904338203/xtv/backend/internal/generation/repo"
+	providerapp "github.com/li904338203/xtv/backend/internal/provider/app"
 )
 
 // 把别的域的服务适配成评审会要用的窄口。评审会只依赖这些窄口，装配时才接上真东西。

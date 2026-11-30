@@ -15,7 +15,7 @@ import (
 	"runtime"
 	"sync"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/resources"
+	"github.com/li904338203/xtv/backend/internal/platform/resources"
 )
 
 var (

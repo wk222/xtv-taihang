@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	gateapp "github.com/li904338203/tabtv/backend/internal/gate/app"
-	gaterepo "github.com/li904338203/tabtv/backend/internal/gate/repo"
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
-	"github.com/li904338203/tabtv/backend/internal/platform/settings"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
+	gateapp "github.com/li904338203/xtv/backend/internal/gate/app"
+	gaterepo "github.com/li904338203/xtv/backend/internal/gate/repo"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
+	"github.com/li904338203/xtv/backend/internal/platform/settings"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
 )
 
 // 批准一次：任务变 queued、outbox 一条、决定与放行项落库，账本里能看到这一笔。

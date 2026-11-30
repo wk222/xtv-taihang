@@ -31,7 +31,7 @@ type Target struct {
 func Detect(goos string, getenv func(string) string) Target {
 	switch goos {
 	case "windows":
-		return Target{Mode: ModeAuto, Dir: filepath.Join(os.TempDir(), "tabtv-update")}
+		return Target{Mode: ModeAuto, Dir: filepath.Join(os.TempDir(), "xtv-update")}
 	case "linux":
 		if p := getenv("APPIMAGE"); p != "" {
 			return Target{Mode: ModeAuto, Dir: filepath.Dir(p), AppImage: p}

@@ -7,12 +7,12 @@ import (
 	"fmt"
 	"strconv"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	agentdomain "github.com/li904338203/tabtv/backend/internal/agent/domain"
-	agentrepo "github.com/li904338203/tabtv/backend/internal/agent/repo"
-	marketingapp "github.com/li904338203/tabtv/backend/internal/marketing/app"
-	mktdomain "github.com/li904338203/tabtv/backend/internal/marketing/domain"
-	scriptapp "github.com/li904338203/tabtv/backend/internal/script/app"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	agentdomain "github.com/li904338203/xtv/backend/internal/agent/domain"
+	agentrepo "github.com/li904338203/xtv/backend/internal/agent/repo"
+	marketingapp "github.com/li904338203/xtv/backend/internal/marketing/app"
+	mktdomain "github.com/li904338203/xtv/backend/internal/marketing/domain"
+	scriptapp "github.com/li904338203/xtv/backend/internal/script/app"
 )
 
 // AgentPlanSource 把会话、已批准的规划卡与脚本资产接成 agentapp.PlanSource（MKT-T-22）：

@@ -11,7 +11,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	paymentapp "github.com/li904338203/tabtv/backend/internal/payment/app"
+	paymentapp "github.com/li904338203/xtv/backend/internal/payment/app"
 )
 
 // MaxCallbackBody 回调体上限。

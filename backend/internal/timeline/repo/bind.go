@@ -9,7 +9,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // 智能剪辑节点与时间线的绑定（docs/agent/smartcut SCT-07，SCD-20 / SCD-21）。

@@ -13,8 +13,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	"github.com/li904338203/tabtv/backend/internal/catalog/repo"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	"github.com/li904338203/xtv/backend/internal/catalog/repo"
 )
 
 // sceneBuildModel 建一个绑了 scene_build 的看图文本模型；images > 0 时在 scene_build 上声明 image 0..images。

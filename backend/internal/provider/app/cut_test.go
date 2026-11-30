@@ -19,8 +19,8 @@ import (
 	"testing"
 	"time"
 
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
-	"github.com/li904338203/tabtv/backend/pkg/h264"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
+	"github.com/li904338203/xtv/backend/pkg/h264"
 )
 
 // docs/agent/smartcut SCT-32：输入区间截取（SCD-34）。

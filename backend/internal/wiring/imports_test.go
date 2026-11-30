@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-const modulePrefix = "github.com/li904338203/tabtv/backend/internal/"
+const modulePrefix = "github.com/li904338203/xtv/backend/internal/"
 
 // allowedTransport 是唯一放行的 `*/transport` 包：Provider 的**出站** HTTP 客户端
 // （URL 策略、超时、脱敏日志），不是 HTTP handler 层 —— Worker 本来就依赖它，

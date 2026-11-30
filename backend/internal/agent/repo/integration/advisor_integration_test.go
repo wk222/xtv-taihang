@@ -21,16 +21,16 @@ import (
 	"testing"
 	"time"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/agent/repo"
-	agenttools "github.com/li904338203/tabtv/backend/internal/agent/tools"
-	billingapp "github.com/li904338203/tabtv/backend/internal/billing/app"
-	catalogapp "github.com/li904338203/tabtv/backend/internal/catalog/app"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
-	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
-	mktdomain "github.com/li904338203/tabtv/backend/internal/marketing/domain"
-	"github.com/li904338203/tabtv/backend/internal/wiring"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/repo"
+	agenttools "github.com/li904338203/xtv/backend/internal/agent/tools"
+	billingapp "github.com/li904338203/xtv/backend/internal/billing/app"
+	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
+	genrepo "github.com/li904338203/xtv/backend/internal/generation/repo"
+	mktdomain "github.com/li904338203/xtv/backend/internal/marketing/domain"
+	"github.com/li904338203/xtv/backend/internal/wiring"
 )
 
 // advisorTurnPrice 是假 agent_chat 报价（与生成价 paidPrice 不同，两类流水一眼分得开）。

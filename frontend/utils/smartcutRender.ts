@@ -6,7 +6,7 @@
  * ⚠️ 导出按用户限流（SC-F-73）。
  * ⚠️ 所有导出带 `smartcut` 前缀并显式 import（Nuxt 自动导入重名会悄悄顶替，CLAUDE.md §5.28）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 
 type RenderJob = components["schemas"]["RenderJob"];
 type RenderPrecheck = components["schemas"]["RenderPrecheck"];

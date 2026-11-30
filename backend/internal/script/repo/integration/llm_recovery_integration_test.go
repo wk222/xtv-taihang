@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	scriptapp "github.com/li904338203/tabtv/backend/internal/script/app"
-	"github.com/li904338203/tabtv/backend/internal/script/domain"
-	"github.com/li904338203/tabtv/backend/internal/script/repo"
+	scriptapp "github.com/li904338203/xtv/backend/internal/script/app"
+	"github.com/li904338203/xtv/backend/internal/script/domain"
+	"github.com/li904338203/xtv/backend/internal/script/repo"
 )
 
 // waitingModel 一直等到请求被取消（模拟「模型还没写完，请求先超时 / 浏览器断开」）。

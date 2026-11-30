@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/secret"
+	"github.com/li904338203/xtv/backend/internal/platform/secret"
 )
 
 func cipher(t *testing.T) *secret.Cipher {

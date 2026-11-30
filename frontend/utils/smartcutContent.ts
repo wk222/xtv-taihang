@@ -10,7 +10,7 @@
  * ⚠️ 同轨重叠（音频轨、同一文字轨）也在这里判，判定与成片时间换算共用 `smartcutFirstOverlap`（Go 同在 `layout.go`）。
  * ⚠️ 片段编辑（分割 / 删左 / 删右 / 裁切 / 变速）照 Go 的整数算法换算变速；结果以保存后服务端返回的时间线为准。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { smartcutFirstOverlap, smartcutMinClipMs, smartcutPlayLen, smartcutTransitionActive, type SmartcutSpan } from "./smartcutLayout";
 import { smartcutAspectPresets } from "./smartcutTimeline";
 

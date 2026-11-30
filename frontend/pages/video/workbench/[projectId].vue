@@ -11,7 +11,7 @@
  * 入口：middleware/taihang-workbench.global.ts 把全屏对话页和“带会话的画布页”重定向到这里；
  * 顶栏「关闭分屏」写本地偏好后回到上游页面。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { ArrowUpRight, Brain, FolderOpen, History, LoaderCircle, Maximize2, PanelLeftClose, Plus, SlidersHorizontal, Sparkles } from "@lucide/vue";
 import AgentPanel from "~/components/agent/panel/AgentPanel.vue";
 import { AGENT_PANEL_BRIDGE } from "~/utils/agentPanelBridge";
@@ -156,7 +156,7 @@ onBeforeUnmount(() => {
             <template #topbar="{ openMemory, openHistory, openFiles, openPrefs, newSession, filesOpen, memoryOpen, historyOpen }">
               <header class="wb-topbar">
                 <div class="wb-left">
-                  <NuxtLink to="/video/projects" class="wb-mark" title="返回项目"><img class="aitv-mark" src="/brand/logo-mark.png" alt="tabtv" draggable="false"></NuxtLink>
+                  <NuxtLink to="/video/projects" class="wb-mark" title="返回项目"><img class="aitv-mark" src="/brand/logo-mark.png" alt="xtv" draggable="false"></NuxtLink>
                   <span class="wb-project" :title="projectName">{{ projectName || '未命名项目' }}</span>
                   <span v-if="sessionTitle" class="wb-session" :title="sessionTitle">
                     <LoaderCircle v-if="agent.anyWorking" :size="12" class="spin" />

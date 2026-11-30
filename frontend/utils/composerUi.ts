@@ -2,7 +2,7 @@
  * 统一输入框的展示用纯函数（输入框改版：大圆角卡片 + 三组工具栏 + 两个浮层）。
  *
  * 只管「长什么样」：文案拆分、画幅图标尺寸、模型角标与说明行、模式下拉的标签与说明。
- * 数据仍然来自原处（`agentPrefs` store），这里不取数。tabtv 不计价（TT-T-14），不显示价格与会员角标。
+ * 数据仍然来自原处（`agentPrefs` store），这里不取数。xtv 不计价（TT-T-14），不显示价格与会员角标。
  */
 import { prefModel, type AgentPrefsValue } from "~/utils/agentPrefs";
 import type { ModelOption } from "~/utils/composerPrice";
@@ -48,7 +48,7 @@ export function directTriggerParts(
 }
 
 /**
- * 模型角标：**只显示数据里真有的**。来源系统唯一的角标是会员门槛；tabtv 没有会员（TT-T-14），
+ * 模型角标：**只显示数据里真有的**。来源系统唯一的角标是会员门槛；xtv 没有会员（TT-T-14），
  * 所以目前没有角标 —— 不编 NEW / 限时优惠。保留函数是为了角标位置与数据流不变。
  */
 export function modelBadges(_model: { minMemberLevelId?: string | null }): string[] {
@@ -56,7 +56,7 @@ export function modelBadges(_model: { minMemberLevelId?: string | null }): strin
 }
 
 /**
- * 模型下面那行灰字：不可用写原因（服务端原话）；可用时没有说明（tabtv 不显示单价，目录里也没有说明字段）。
+ * 模型下面那行灰字：不可用写原因（服务端原话）；可用时没有说明（xtv 不显示单价，目录里也没有说明字段）。
  */
 export function modelOptionNote(option: ModelOption, _perTurn = false): string {
   if (!option.available) return `不可用：${option.reason || "暂时不可用"}`;

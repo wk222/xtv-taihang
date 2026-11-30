@@ -164,7 +164,7 @@ export function imageToolEmotionInputHint(roles: readonly ImageToolEditorRole[])
 /**
  * 能力校验（报价接口）用的选项：只带调整过（touched）的角色，与发送同形。
  * 一个调整过的角色都没有返回 null（不校验 —— 发送按钮此时由「先选一个角色的情绪」禁用）。
- * tabtv 不计价（TT-T-14）：来源系统「没有调整过时借第一个角色的框，只为算出积分显示」的做法删除。
+ * xtv 不计价（TT-T-14）：来源系统「没有调整过时借第一个角色的框，只为算出积分显示」的做法删除。
  */
 export function imageToolEmotionQuoteOptions(sourceMediaId: string, state: ImageToolEmotionState): ImageToolExpressionOptions | null {
   if (!sourceMediaId || !state.roles.length) return null;

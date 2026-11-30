@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	agentapp "github.com/li904338203/tabtv/backend/internal/agent/app"
-	agentdomain "github.com/li904338203/tabtv/backend/internal/agent/domain"
-	catalogdomain "github.com/li904338203/tabtv/backend/internal/catalog/domain"
+	agentapp "github.com/li904338203/xtv/backend/internal/agent/app"
+	agentdomain "github.com/li904338203/xtv/backend/internal/agent/domain"
+	catalogdomain "github.com/li904338203/xtv/backend/internal/catalog/domain"
 )
 
 // 渲染变量取 agent/app.SkillVars 本身（而不是在测试里抄一份）：两边不一致时这里直接红。

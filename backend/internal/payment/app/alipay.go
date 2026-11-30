@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/payment/domain"
+	"github.com/li904338203/xtv/backend/internal/payment/domain"
 )
 
 // 支付宝适配器（RSA2 签名，参数按键名排序拼接）。

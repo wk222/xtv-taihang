@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/li904338203/tabtv/backend/internal/platform/config"
-	"github.com/li904338203/tabtv/backend/internal/platform/objstore"
+	"github.com/li904338203/xtv/backend/internal/platform/config"
+	"github.com/li904338203/xtv/backend/internal/platform/objstore"
 )
 
 // FakeS3 是只够 PutObject / GetObject / DeleteObject 用的内存对象存储（path-style：/bucket/key）。

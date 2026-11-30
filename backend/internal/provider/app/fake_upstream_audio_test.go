@@ -5,9 +5,9 @@ import (
 	"os"
 	"testing"
 
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
-	"github.com/li904338203/tabtv/backend/internal/provider/runcfg"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
+	"github.com/li904338203/xtv/backend/internal/provider/runcfg"
 )
 
 // SC-AC-57（联调）：在**真的跑着的假上游**（scripts/fake-upstream）下，两家配乐与可灵视频配音效各走一遍：

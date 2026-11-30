@@ -3,7 +3,7 @@ package domain
 import (
 	"fmt"
 
-	tl "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	tl "github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // 确定性兜底（SC-F-85、SC-AC-32）：模型输出修一次仍不合规时退回规则方案，时间线不会被清空。

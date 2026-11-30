@@ -8,7 +8,7 @@
  * - 上传前 `store.flush()`，带刚存上的版本（DRD-14）；40902 进冲突流程，与截图同一套；
  * - 浏览器不支持 WebCodecs 的 H.264 编码时说明「请使用新版 Chrome / Edge」（DR-F-129）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { directorCameraSnapshot } from "~/director/capture";
 import type { DirectorPreviewResult } from "~/director/engine/Recorder";
 import { DirectorFlushError } from "~/stores/director";

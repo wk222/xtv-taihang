@@ -1,5 +1,5 @@
 import type { components } from '~/types/legacy';
-import type { components as ApiComponents } from "@tabtv/api-client";
+import type { components as ApiComponents } from "@xtv/api-client";
 
 export type HomeBanner = components["schemas"]["BannerResp"];
 /** 新后端 `/home` 下发的 Banner（生成的契约类型，不手写）。 */

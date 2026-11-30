@@ -101,10 +101,10 @@ func TestImportName(t *testing.T) {
 }
 
 func TestFileName(t *testing.T) {
-	if got := FileName(`a/b:c`); got != "a_b_c.tabtv.zip" {
+	if got := FileName(`a/b:c`); got != "a_b_c.xtv.zip" {
 		t.Error(got)
 	}
-	if got := FileName(""); got != "project.tabtv.zip" {
+	if got := FileName(""); got != "project.xtv.zip" {
 		t.Error(got)
 	}
 }

@@ -3,7 +3,7 @@
 #
 # 用法：build/ffmpeg/build-macos.sh <arm64|x86_64>
 #   产物：$OUT/ffmpeg-<版本>-darwin-<arm64|amd64>.tar.xz（OUT 缺省 build/ffmpeg/out）
-#   中间目录：$WORK（缺省 /tmp/tabtv-ffmpeg-build），源码缓存 build/third_party/.cache/ffmpeg-src
+#   中间目录：$WORK（缺省 /tmp/xtv-ffmpeg-build），源码缓存 build/third_party/.cache/ffmpeg-src
 #
 # 为什么自己编：Windows / Linux 有 BtbN 的 lgpl 构建可用，macOS 没有可信的 LGPL 静态构建
 # （常见的 evermeet / martin-riedl 都是 GPL，带 libx264）。
@@ -27,7 +27,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SRC_CACHE="${SRC_CACHE:-$ROOT/build/third_party/.cache/ffmpeg-src}"
 # ⚠️ 中间目录固定在 /tmp 下：configure 参数（含路径）会被原样写进二进制（ffmpeg -buildconf），
 # 放在仓库里的话发布出去的程序会带着构建机上的用户目录。
-WORK="${WORK:-/tmp/tabtv-ffmpeg-build}/$ARCH"
+WORK="${WORK:-/tmp/xtv-ffmpeg-build}/$ARCH"
 OUT="${OUT:-$ROOT/build/ffmpeg/out}"
 JOBS="${JOBS:-$(sysctl -n hw.ncpu)}"
 export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-11.0}"
@@ -202,14 +202,14 @@ cp "$BUILD/lame/COPYING" "$STAGE/licenses/lame-COPYING"
 cp "$BUILD/openh264/LICENSE" "$STAGE/licenses/openh264-LICENSE"
 
 {
-  echo "# tabtv 随包 ffmpeg 的组成（LGPL-2.1 第 6 条：可从下列地址取得对应源码；发布页同时附带源码包）"
+  echo "# xtv 随包 ffmpeg 的组成（LGPL-2.1 第 6 条：可从下列地址取得对应源码；发布页同时附带源码包）"
   echo "# 名称 版本 许可证 源码地址 SHA-256"
   for line in "${SOURCES[@]}"; do
     read -r name ver url sum lic <<<"$line"
     echo "$name $ver $lic $url $sum"
   done
   echo
-  echo "构建脚本：build/ffmpeg/build-macos.sh（tabtv 仓库），目标 ${ARCH}，最低 macOS $MACOSX_DEPLOYMENT_TARGET"
+  echo "构建脚本：build/ffmpeg/build-macos.sh（xtv 仓库），目标 ${ARCH}，最低 macOS $MACOSX_DEPLOYMENT_TARGET"
   echo "openh264 由源码编译，不在 Cisco 的 H.264 专利授权覆盖范围内（该授权只覆盖 Cisco 分发的二进制）。"
 } >"$STAGE/SOURCES.txt"
 

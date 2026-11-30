@@ -7,7 +7,7 @@
  */
 import { ElButton, ElCheckbox, ElDialog, ElInput, ElMessage, ElSkeleton } from "element-plus";
 import { AudioLines, Film, Image as ImageIcon, TriangleAlert } from "@lucide/vue";
-import { ErrorCode } from "@tabtv/api-client";
+import { ErrorCode } from "@xtv/api-client";
 import { errorCode } from "~/utils/asyncState";
 import { mediaThumbUrl } from "~/utils/authorizedMedia";
 import { councilCoverageLegend, councilCoverageSegments, councilPromptCoverage, councilVerdictText } from "~/utils/council";

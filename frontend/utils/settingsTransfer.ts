@@ -1,7 +1,7 @@
 /**
  * 设置页的 JSON 导入 / 导出（TT-T-19~21）：文件形状校验与错误文案。
  *
- * 文件形状：`{ format: "tabtv.settings", kind, version: 1, exportedAt, items: [...] }`。
+ * 文件形状：`{ format: "xtv.settings", kind, version: 1, exportedAt, items: [...] }`。
  * ⚠️ `kind` 必须对得上：把技能文件导进预设页，字段名碰巧重叠的部分会被当成预设存进去，
  *    而那不报错 —— 只会多出一批谁都不认识的预设。
  * ⚠️ 同一个文件里 key 重复要拒绝，不悄悄取后一个：那样导入的结果取决于文件里的顺序，
@@ -11,7 +11,7 @@
  */
 import { saveBlob } from "~/utils/download";
 
-export const TRANSFER_FORMAT = "tabtv.settings";
+export const TRANSFER_FORMAT = "xtv.settings";
 export const TRANSFER_VERSION = 1;
 
 export type TransferKind = "skills" | "prompts" | "presets" | "marketing-options" | "marketing-characters";
@@ -68,7 +68,7 @@ export function parseImport(text: string, kind: TransferKind): ParseResult {
   } catch {
     return { ok: false, error: "不是合法的 JSON 文件" };
   }
-  if (!isObj(raw) || raw.format !== TRANSFER_FORMAT) return { ok: false, error: "不是 tabtv 设置导出的文件（缺少 format 标记）" };
+  if (!isObj(raw) || raw.format !== TRANSFER_FORMAT) return { ok: false, error: "不是 xtv 设置导出的文件（缺少 format 标记）" };
   if (raw.kind !== kind) {
     const other = KIND_LABELS[raw.kind as TransferKind];
     return { ok: false, error: other ? `这是「${other}」的导出文件，不能导入到「${KIND_LABELS[kind]}」` : `文件类型「${String(raw.kind)}」认不出` };
@@ -118,10 +118,10 @@ export function importSummary(created: number, updated: number, failures: Array<
   return `${head}；${failures.length} 条失败：${failures.map(f => `${f.key}（${f.message}）`).join("；")}`;
 }
 
-/** 导出文件名：`tabtv-<kind>-YYYYMMDD.json`。 */
+/** 导出文件名：`xtv-<kind>-YYYYMMDD.json`。 */
 export function exportFileName(kind: TransferKind, now = new Date()): string {
   const p = (n: number) => String(n).padStart(2, "0");
-  return `tabtv-${kind}-${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}.json`;
+  return `xtv-${kind}-${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}.json`;
 }
 
 /**

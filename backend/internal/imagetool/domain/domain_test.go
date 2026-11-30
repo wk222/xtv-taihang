@@ -269,7 +269,7 @@ func TestDeps_只依赖标准库与xImage(t *testing.T) {
 	}
 	for _, dep := range strings.Fields(string(out)) {
 		if strings.Contains(dep, ".") && !strings.HasPrefix(dep, "golang.org/x/image") &&
-			!strings.HasPrefix(dep, "github.com/li904338203/tabtv/backend/internal/imagetool/domain") && !strings.HasPrefix(dep, "vendor/") {
+			!strings.HasPrefix(dep, "github.com/li904338203/xtv/backend/internal/imagetool/domain") && !strings.HasPrefix(dep, "vendor/") {
 			t.Fatalf("纯计算包不该依赖 %s", dep)
 		}
 	}

@@ -1,7 +1,7 @@
 {
   "$schema": "https://wails.io/schemas/config.v2.json",
-  "name": "tabtv",
-  "outputfilename": "tabtv",
+  "name": "xtv",
+  "outputfilename": "xtv",
   "frontend:dir": "frontend",
   "frontend:install": "pnpm install --frozen-lockfile",
   "frontend:build": "pnpm generate",
@@ -9,10 +9,10 @@
   "frontend:dev:serverUrl": "http://localhost:3000",
   "wailsjsdir": "./build",
   "author": {
-    "name": "tabtv contributors"
+    "name": "xtv contributors"
   },
   "info": {
-    "productName": "tabtv",
+    "productName": "xtv",
     "copyright": "Apache-2.0"
   }
 }

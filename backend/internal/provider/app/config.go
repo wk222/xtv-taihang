@@ -12,7 +12,7 @@ package app
 import (
 	"context"
 
-	"github.com/li904338203/tabtv/backend/internal/provider/runcfg"
+	"github.com/li904338203/xtv/backend/internal/provider/runcfg"
 )
 
 // RunConfig / Resolver / LogEntry / RequestLogger 的定义在 `provider/runcfg` ——

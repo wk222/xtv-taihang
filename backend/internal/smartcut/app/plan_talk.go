@@ -7,8 +7,8 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/li904338203/tabtv/backend/internal/smartcut/domain"
-	timelinedomain "github.com/li904338203/tabtv/backend/internal/timeline/domain"
+	"github.com/li904338203/xtv/backend/internal/smartcut/domain"
+	timelinedomain "github.com/li904338203/xtv/backend/internal/timeline/domain"
 )
 
 // 口播精剪（docs/agent/smartcut SCT-34，SC-F-98~100）：识别稿按时间线用到的那几段裁剪，过长时分段规划。

@@ -11,7 +11,7 @@
  * ⚠️ 不拿上游节点**现在**的参数代替生成信息：节点参数可能在出图之后又改过，显示出来的就不是这一段真正用的提示词。
  */
 import { ElMessage } from "element-plus";
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { smartcutSpeedLevels } from "~/utils/smartcutContent";
 import { smartcutFindClip, smartcutSetClipSpeed, smartcutSetClipTransform } from "~/utils/smartcutEdit";
 import { smartcutPlayLen } from "~/utils/smartcutLayout";

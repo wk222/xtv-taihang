@@ -13,7 +13,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
 )
 
 // 只收地址形态参考媒体的协议（protocol.MediaURLRequiring，例如火山 MediaKit 去字幕的 `video_url`）。

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { describe, expect, it } from "vitest";
 import {
   smartcutApplyIdMap,

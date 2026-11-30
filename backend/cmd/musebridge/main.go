@@ -1,6 +1,6 @@
-// musebridge：把本机的 muse2api（免费视频通道）转成 tabtv 的 openai_video 协议。
+// musebridge：把本机的 muse2api（免费视频通道）转成 xtv 的 openai_video 协议。
 //
-// 用法：先起 muse2api（默认 127.0.0.1:18610，账号要已登录），再起本程序，然后在 tabtv 里加一个厂商：
+// 用法：先起 muse2api（默认 127.0.0.1:18610，账号要已登录），再起本程序，然后在 xtv 里加一个厂商：
 // 协议 openai_video、地址 http://127.0.0.1:18611/v1、提交路径 /videos、查询路径 /videos/{taskId}；
 // 厂商的密钥随便填（本程序只收本机连接）；设置里要打开 provider.allow_private_network。
 //

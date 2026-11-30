@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/canvas/repo"
+	"github.com/li904338203/xtv/backend/internal/canvas/repo"
 )
 
 // MCPT-09：MCP 写入时最后编辑者是授权所属的用户本人。按 ID 比的话他会被告知

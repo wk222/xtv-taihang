@@ -5,12 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/li904338203/tabtv/backend/internal/gate/domain"
-	gaterepo "github.com/li904338203/tabtv/backend/internal/gate/repo"
-	gendomain "github.com/li904338203/tabtv/backend/internal/generation/domain"
-	genrepo "github.com/li904338203/tabtv/backend/internal/generation/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/gate/domain"
+	gaterepo "github.com/li904338203/xtv/backend/internal/gate/repo"
+	gendomain "github.com/li904338203/xtv/backend/internal/generation/domain"
+	genrepo "github.com/li904338203/xtv/backend/internal/generation/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // ApproveInput 是一次批准。ContentHash 必须是界面上给人看的那一份的哈希：批准的是"看到的内容"。

@@ -8,9 +8,9 @@ import (
 	"sort"
 	"strings"
 
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
-	"github.com/li904338203/tabtv/backend/internal/provider/protocol"
-	"github.com/li904338203/tabtv/backend/internal/provider/transport"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
+	"github.com/li904338203/xtv/backend/internal/provider/protocol"
+	"github.com/li904338203/xtv/backend/internal/provider/transport"
 )
 
 // snapshot 是任务参数快照里 `_snapshot` 段的一部分。

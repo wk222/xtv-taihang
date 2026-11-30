@@ -11,7 +11,7 @@
  *    `agent.openProject`。写只发生在用户发送 / 提交卡片 / 改偏好时。
  * 「在画布中查看」= 跳画布页并带 `?node=`（画布页只平移选中、不写数据）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { ArrowUpRight, Brain, FolderOpen, History, LoaderCircle, Plus, SlidersHorizontal, Sparkles } from "@lucide/vue";
 import AgentPanel from "~/components/agent/panel/AgentPanel.vue";
 import { AGENT_PANEL_BRIDGE } from "~/utils/agentPanelBridge";
@@ -83,7 +83,7 @@ onBeforeUnmount(() => {
         <template #topbar="{ openMemory, openHistory, openFiles, openPrefs, newSession, filesOpen, memoryOpen, historyOpen }">
           <header class="agent-chat-topbar">
             <div class="agent-chat-left">
-              <NuxtLink to="/video/projects" class="agent-chat-mark" title="返回项目"><img class="aitv-mark" src="/brand/logo-mark.png" alt="tabtv" draggable="false"></NuxtLink>
+              <NuxtLink to="/video/projects" class="agent-chat-mark" title="返回项目"><img class="aitv-mark" src="/brand/logo-mark.png" alt="xtv" draggable="false"></NuxtLink>
               <span class="agent-chat-project" :title="projectName">{{ projectName || '未命名项目' }}</span>
               <span v-if="sessionTitle" class="agent-chat-session" :title="sessionTitle">
                 <LoaderCircle v-if="agent.anyWorking" :size="12" class="spin" />

@@ -9,7 +9,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	genapp "github.com/li904338203/tabtv/backend/internal/generation/app"
+	genapp "github.com/li904338203/xtv/backend/internal/generation/app"
 )
 
 // stubMediaWithDuration 额外实现 MediaDurationResolver。

@@ -9,7 +9,7 @@
  * 「创意助手」与运营配置的技能入口（`isQuickEntry`，按 sort 取前 6）切到 Agent 模式并插入技能胶囊；
  * 没有任何技能入口时不显示第二条分隔线及其后的部分。技能目录只在登录后读取（只读）。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { Image as ImageIcon, LayoutGrid, LoaderCircle, Music, Sparkles, Video, Zap } from "@lucide/vue";
 import AgentComposer from "~/components/agent/composer/AgentComposer.vue";
 import type { QuickMode } from "~/utils/quickGenerate";

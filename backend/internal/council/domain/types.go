@@ -20,7 +20,7 @@ const (
 )
 
 // AgentGoModel 是「发言模型」里留给 AgentGo 的保留名：Config.Model 取这个值，这场会就由 AgentGo 的会话发言，
-// 不再从 tabtv 的文本模型目录里挑（AgentGo 用它自己配好的模型）。设置 council.model 或会商指令
+// 不再从 xtv 的文本模型目录里挑（AgentGo 用它自己配好的模型）。设置 council.model 或会商指令
 // 「@会商 模型=agentgo」都能选它。发言人认的是记录里这个值，所以一场会从头到尾是同一个发言人，
 // 中途改设置不会换人。
 const AgentGoModel = "agentgo"

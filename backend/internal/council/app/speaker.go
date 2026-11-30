@@ -3,7 +3,7 @@ package app
 import (
 	"context"
 
-	"github.com/li904338203/tabtv/backend/internal/council/engine"
+	"github.com/li904338203/xtv/backend/internal/council/engine"
 )
 
 // TextCompleter 是「同步调一次文本模型」的口（provider 域的 HTTPProvider 满足，见 adapters.go）。
@@ -15,7 +15,7 @@ type TextCompleter interface {
 // operationLog 是发言调用记进上游请求日志时的操作名，设置 → 调用日志里按它能筛出评审会的请求。
 const operationLog = "council"
 
-// TextModelSpeaker 让 tabtv 自己的文本模型来发言（默认的发言人）。
+// TextModelSpeaker 让 xtv 自己的文本模型来发言（默认的发言人）。
 // 每次发言都是独立的一问一答，角色靠系统指令区分；换成有会话记忆的发言人（AgentGo）时，
 // 只要换一个 engine.Speaker 的实现，引擎不动。
 type TextModelSpeaker struct{ C TextCompleter }

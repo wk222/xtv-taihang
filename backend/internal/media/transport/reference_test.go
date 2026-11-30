@@ -3,7 +3,7 @@ package transport
 import (
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/media/domain"
+	"github.com/li904338203/xtv/backend/internal/media/domain"
 )
 
 // 参考上传只有 file 必填（MKT-T-01）：mediaType 缺省 = 不限定大类，

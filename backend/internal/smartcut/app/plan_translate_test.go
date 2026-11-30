@@ -8,8 +8,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/li904338203/tabtv/backend/internal/smartcut/domain"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/smartcut/domain"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
 )
 
 // echoTranslator 按请求里的序号回译文（「EN:原文」）；skip 里的序号不回，shuffle 时倒着回（考对齐靠 n 不靠位置）。

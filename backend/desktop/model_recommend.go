@@ -9,10 +9,10 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	catalogdomain "github.com/li904338203/tabtv/backend/internal/catalog/domain"
-	catalogrepo "github.com/li904338203/tabtv/backend/internal/catalog/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	catalogdomain "github.com/li904338203/xtv/backend/internal/catalog/domain"
+	catalogrepo "github.com/li904338203/xtv/backend/internal/catalog/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // 自建模型的「推荐配置」（2026-11-03 用户反馈：新建模型直接打开「启用」会被拒 ——「至少需要绑定并启用一个操作」，

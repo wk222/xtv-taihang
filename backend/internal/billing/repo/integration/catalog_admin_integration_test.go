@@ -12,10 +12,10 @@ import (
 	"errors"
 	"testing"
 
-	billingapp "github.com/li904338203/tabtv/backend/internal/billing/app"
-	"github.com/li904338203/tabtv/backend/internal/billing/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	billingapp "github.com/li904338203/xtv/backend/internal/billing/app"
+	"github.com/li904338203/xtv/backend/internal/billing/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 func bizCode(err error) errcode.Code {

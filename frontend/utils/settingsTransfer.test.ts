@@ -12,15 +12,15 @@ describe("parseImport", () => {
   it("非法文件的错误文案", () => {
     const cases: Array<[string, string]> = [
       ["{oops", "不是合法的 JSON 文件"],
-      [file({ items: [] }), "不是 tabtv 设置导出的文件"],
-      [file({ format: "tabtv.settings", kind: "presets", version: 1, items: [] }), "这是「图片预设」的导出文件，不能导入到「Agent 技能」"],
-      [file({ format: "tabtv.settings", kind: "what", version: 1, items: [] }), "文件类型「what」认不出"],
-      [file({ format: "tabtv.settings", kind: "skills", version: 9, items: [] }), "比本应用新"],
-      [file({ format: "tabtv.settings", kind: "skills", version: 1 }), "没有 items 列表"],
-      [file({ format: "tabtv.settings", kind: "skills", version: 1, items: [] }), "一条都没有"],
-      [file({ format: "tabtv.settings", kind: "skills", version: 1, items: [3] }), "第 1 项不是对象"],
-      [file({ format: "tabtv.settings", kind: "skills", version: 1, items: [{ name: "x" }] }), "第 1 项缺少 code"],
-      [file({ format: "tabtv.settings", kind: "skills", version: 1, items: [{ code: "a" }, { code: " a " }] }), "第 2 项的 code「a」与前面重复"]
+      [file({ items: [] }), "不是 xtv 设置导出的文件"],
+      [file({ format: "xtv.settings", kind: "presets", version: 1, items: [] }), "这是「图片预设」的导出文件，不能导入到「Agent 技能」"],
+      [file({ format: "xtv.settings", kind: "what", version: 1, items: [] }), "文件类型「what」认不出"],
+      [file({ format: "xtv.settings", kind: "skills", version: 9, items: [] }), "比本应用新"],
+      [file({ format: "xtv.settings", kind: "skills", version: 1 }), "没有 items 列表"],
+      [file({ format: "xtv.settings", kind: "skills", version: 1, items: [] }), "一条都没有"],
+      [file({ format: "xtv.settings", kind: "skills", version: 1, items: [3] }), "第 1 项不是对象"],
+      [file({ format: "xtv.settings", kind: "skills", version: 1, items: [{ name: "x" }] }), "第 1 项缺少 code"],
+      [file({ format: "xtv.settings", kind: "skills", version: 1, items: [{ code: "a" }, { code: " a " }] }), "第 2 项的 code「a」与前面重复"]
     ];
     for (const [text, want] of cases) {
       const r = parseImport(text, "skills");
@@ -29,14 +29,14 @@ describe("parseImport", () => {
     }
   });
   it("提示词按用途 + 模型去重", () => {
-    const f = (items: unknown[]) => file({ format: "tabtv.settings", kind: "prompts", version: 1, items });
+    const f = (items: unknown[]) => file({ format: "xtv.settings", kind: "prompts", version: 1, items });
     expect(parseImport(f([{ code: "a" }, { code: "a", modelCode: "m" }]), "prompts").ok).toBe(true);
     const r = parseImport(f([{ code: "a", modelCode: "m" }, { code: "a", modelCode: "m" }]), "prompts");
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error).toContain("a/m");
   });
   it("营销角色按名称做主键", () => {
-    const r = parseImport(file({ format: "tabtv.settings", kind: "marketing-characters", version: 1, items: [{ code: "x" }] }), "marketing-characters");
+    const r = parseImport(file({ format: "xtv.settings", kind: "marketing-characters", version: 1, items: [{ code: "x" }] }), "marketing-characters");
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error).toContain("缺少 name");
   });
@@ -53,6 +53,6 @@ describe("planImport / importSummary / exportFileName", () => {
     expect(importSummary(0, 0, [{ key: "a", message: "坏了" }])).toContain("1 条失败：a（坏了）");
   });
   it("文件名带日期", () => {
-    expect(exportFileName("presets", new Date(2026, 10, 2))).toBe("tabtv-presets-20261102.json");
+    expect(exportFileName("presets", new Date(2026, 10, 2))).toBe("xtv-presets-20261102.json");
   });
 });

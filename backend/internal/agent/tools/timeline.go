@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/li904338203/tabtv/backend/internal/agent/app"
-	"github.com/li904338203/tabtv/backend/internal/agent/domain"
-	"github.com/li904338203/tabtv/backend/internal/canvasgen"
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
+	"github.com/li904338203/xtv/backend/internal/agent/app"
+	"github.com/li904338203/xtv/backend/internal/agent/domain"
+	"github.com/li904338203/xtv/backend/internal/canvasgen"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
 )
 
 // 时间线工具（AGT-50）：timeline_assemble（免费）→ render（付费，export）。

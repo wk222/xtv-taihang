@@ -1,5 +1,5 @@
 import type { components } from '~/types/legacy';
-import type { components as ApiComponents } from "@tabtv/api-client";
+import type { components as ApiComponents } from "@xtv/api-client";
 import { asObject } from "~/utils/canvas";
 
 /**

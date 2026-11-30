@@ -14,7 +14,7 @@
  * ⚠️ 只在客户端请求：接口是公开的（不需要登录），但服务端渲染时带不上会话与工作区，
  *    且侧栏在服务端渲染出的「显示 / 隐藏」与客户端不一致会造成水合闪动。
  */
-import type { components } from "@tabtv/api-client";
+import type { components } from "@xtv/api-client";
 import { marketingFailureState, type MarketingConfigState } from "~/utils/sidebarNav";
 
 export type MarketingConfig = components["schemas"]["MarketingConfig"];

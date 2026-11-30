@@ -16,7 +16,7 @@ build/third_party/
 backend/assets/fonts/*.otf
 backend/assets/fonts/*.ttf
 # 本地数据目录（开发运行）
-.tabtv-data/
+.xtv-data/
 # 杂项
 .DS_Store
 *.log

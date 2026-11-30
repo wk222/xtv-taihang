@@ -60,7 +60,7 @@ while read -r name plat ver url sum; do
   [ "$want_plat" != "all" ] && [ "$want_plat" != "$plat" ] && continue
   found=1
   dest="$OUT/$name/$plat"
-  stamp="$dest/.tabtv-sha256"
+  stamp="$dest/.xtv-sha256"
   if [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$sum" ]; then
     echo "✓ $name $plat $ver 已就绪"
     continue

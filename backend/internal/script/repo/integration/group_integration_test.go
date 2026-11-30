@@ -17,12 +17,12 @@ import (
 	"sync/atomic"
 	"testing"
 
-	billingrepo "github.com/li904338203/tabtv/backend/internal/billing/repo"
-	scriptapp "github.com/li904338203/tabtv/backend/internal/script/app"
-	"github.com/li904338203/tabtv/backend/internal/script/domain"
-	"github.com/li904338203/tabtv/backend/internal/script/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
+	scriptapp "github.com/li904338203/xtv/backend/internal/script/app"
+	"github.com/li904338203/xtv/backend/internal/script/domain"
+	"github.com/li904338203/xtv/backend/internal/script/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // fakeGroupGen 是可编程的组子项生成器，并照受理入口的幂等语义：

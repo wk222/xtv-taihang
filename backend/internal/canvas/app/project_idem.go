@@ -5,12 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 
-	collab "github.com/li904338203/tabtv/backend/internal/collaboration/domain"
+	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
 
-	"github.com/li904338203/tabtv/backend/internal/canvas/domain"
-	"github.com/li904338203/tabtv/backend/internal/canvas/repo"
-	"github.com/li904338203/tabtv/backend/internal/transport/errcode"
-	"github.com/li904338203/tabtv/backend/internal/transport/httpx"
+	"github.com/li904338203/xtv/backend/internal/canvas/domain"
+	"github.com/li904338203/xtv/backend/internal/canvas/repo"
+	"github.com/li904338203/xtv/backend/internal/transport/errcode"
+	"github.com/li904338203/xtv/backend/internal/transport/httpx"
 )
 
 // CreateWithIdemKey 按创建幂等键建项目（MCPT-11 的 projects.create，开发 01 §12 R15）：

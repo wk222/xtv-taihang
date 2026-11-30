@@ -7,7 +7,7 @@
  *   1. 静态依赖里不得出现剪辑台（剪辑台、预览引擎、面板只能经 defineAsyncComponent 懒加载）；
  *   2. 静态 chunk 的 gzip 总和相对基线（智能剪辑接入画布之前，批次 3 提交 bf27c04 的构建）增长不得超过 20 KB。
  *
- * 用法：先 `pnpm --filter @tabtv/web build`，再
+ * 用法：先 `pnpm --filter @xtv/web build`，再
  *   node scripts/smartcut-bundle-check.mjs            # 比对基线
  *   node scripts/smartcut-bundle-check.mjs --record   # 写基线（只在接入智能剪辑之前的构建上跑一次）
  *
@@ -49,7 +49,7 @@ function fail(code, message) {
 
 async function loadManifest() {
   if (!existsSync(manifestPath)) {
-    fail(2, `找不到生产构建清单 ${manifestPath}，请先 pnpm --filter @tabtv/web build`);
+    fail(2, `找不到生产构建清单 ${manifestPath}，请先 pnpm --filter @xtv/web build`);
   }
   const mod = await import(pathToFileURL(manifestPath).href);
   const data = mod.default;
