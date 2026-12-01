@@ -11,7 +11,7 @@ import (
 	agentrepo "github.com/li904338203/xtv/backend/internal/agent/repo"
 )
 
-const gateSkillVersion = 2
+const gateSkillVersion = 3
 
 // 【太行二开】Agent 技能「视频出片（先评审、再批准）」（M5）。
 //
@@ -139,10 +139,12 @@ const gateSkillBody = `# 视频出片（先评审、再批准）
 ## 步骤
 1. 弄清需求（需要用户确认）：确认镜头内容、画幅、时长、用哪个视频模型、有没有台词。缺任何一项且会改变成片时，用 ask_user 一次问完。时长以模型目录为准：不同模型的单次最长时长不同，拿不准就用 quote 按计划时长报价，报不出来就是超了上限。
 2. 确认费用（需要用户确认）：用 submit_plan 提交。写清要生成的内容与模型、时长；金额由平台报价，你不写价格。免费通道的模型单价是 0，照实说「该模型不收费」；用户若把这个模型设成了「免批准」，提交后会直接开始生成，不会停在等待批准。
-3. 评审提示词：用 canvas_apply 建一个文本节点（model 填 taihang_council，prompt 写提示词初稿）、一个视频节点（model、画幅 aspect_ratio、时长 duration，prompt 留空），再 add_edge 从文本节点连到视频节点（连线让用户在画布上看清「评审定稿 → 视频」）。然后对文本节点调用 generate（operationCode=text2text，modelCode=taihang_council，wait=true）开评审会。会开完，文本节点的产出就是评审定稿（用 read_canvas 读出来）。
-   - 结论是通过：照常往下走。
-   - 结论是没通过（轮数用完仍有必改项）：把评审指出的问题原样告诉用户，问用户是改需求重来、还是明确放行；不要自己把意见抹掉或换个说法蒙混。
-4. 提交视频：对视频节点调用 generate，wait=false，prompt 填上一步读到的评审定稿（原文，不要改写）。必须同时给 durationSec 和 params.duration，两者是同一个数：视频协议只读 params.duration，计价读 durationSec，只写一个会出现「按 5 秒出片、按 10 秒计价」的错位。画幅写在 params.aspect_ratio。
+3. 评审提示词：用 canvas_apply 建一个文本节点（model 填 taihang_council，prompt 写提示词初稿）、一个视频节点（model、画幅 aspect_ratio、时长 duration，prompt 留空），再 add_edge 从文本节点连到视频节点（连线让用户在画布上看清「评审定稿 → 视频」）。然后对文本节点调用 generate（operationCode=text2text，modelCode=taihang_council，wait=true）开评审会。会开完，用 read_canvas 读文本节点：generation.councilVerdict 是结论（READY = 通过，BLOCKED = 没通过），generation.output.text 是定稿，councilIssues 是没通过时的必改项。结论只看 councilVerdict，不要看定稿读起来顺不顺、也不要自己判断「大概过了」。
+   - councilVerdict=READY：照常往下走。
+   - councilVerdict=BLOCKED（轮数用完仍有必改项）：不准提交视频，也不准对用户说「评审通过」。先照 councilIssues 里的必改项把提示词改好：用 update_node 改文本节点的 prompt（画布上能看到改了什么），再对文本节点重新开一次评审会；这样最多再改一轮。还是 BLOCKED，就把 councilIssues 原样告诉用户，问用户是改需求重来、还是明确放行；不要自己把意见抹掉或换个说法蒙混。
+   - 没读到 councilVerdict（空）：说明会还没开完或读取失败，不要提交，告诉用户情况。
+   - 画布要像一张工作板，不要只放一个评审节点：保留 plan.md；评审节点标题写清是哪一镜、哪一版；每一镜一个评审节点 + 一个视频节点并连线；用角色参考图出片时，把「用了哪几张参考图（角色名）」写进视频节点标题或 plan.md，让用户在画布上就能看到依据；评审改过的提示词留在文本节点里，不要另起一个看不见的版本。
+4. 提交视频：只有 councilVerdict=READY（或用户明确说「放行」）才可以。对视频节点调用 generate，wait=false，prompt 填上一步读到的评审定稿（原文，不要改写）。必须同时给 durationSec 和 params.duration，两者是同一个数：视频协议只读 params.duration，计价读 durationSec，只写一个会出现「按 5 秒出片、按 10 秒计价」的错位。画幅写在 params.aspect_ratio。
 5. 等用户批准：generate 返回的状态是「等待批准」就是成功受理了（返回别的状态说明这个模型被设成了免批准，已经开始生成，按普通生成等结果即可）。告诉用户：任务已提交到待批准队列，在界面右上角的待批准徽标或视频节点上核对提示词、估价与评审结论后批准；批准前不会提交上游、不会花钱。然后结束本轮，不要轮询，不要重复提交同样的生成（会被拦下，提示已有一个在等批准）。
 
 ## 要求
@@ -152,7 +154,7 @@ const gateSkillBody = `# 视频出片（先评审、再批准）
 - 用户驳回或批准过期后，才可以按新的理由重新提交。
 
 ## 总结
-- 第一句说「已提交到待批准队列，等你批准后才会生成」，再列出模型、时长、画幅与评审结论。
+- 第一句说「已提交到待批准队列，等你批准后才会生成」，再列出模型、时长、画幅与评审结论（评审结论照抄 councilVerdict：READY 才能写「通过」，用户放行的要写明「评审未通过，按你的放行提交」）。
 - 你没有看过成片：不要声称视频里一定出现了什么画面、动作或台词。
 - 不要说「已经批准」「已经出片」，除非用户明确告诉你批准过、且任务状态是成功。
 `

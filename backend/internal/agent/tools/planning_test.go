@@ -465,7 +465,8 @@ func TestReadCanvas_带出文本产物正文(t *testing.T) {
 	e.canvas.data = bigCanvas(2, "初稿")
 	long := strings.Repeat("长", maxOutputTextRunes+10)
 	e.deps.Generations = ptGens{
-		"n0": {GenerationID: 1, Status: "success", OutputType: "text", OutputText: "评审定稿：大黄蜂回头"},
+		"n0": {GenerationID: 1, Status: "success", OutputType: "text", OutputText: "评审定稿：大黄蜂回头",
+			CouncilVerdict: "BLOCKED", CouncilRounds: 3, CouncilIssues: "删掉对口型"},
 		"n1": {GenerationID: 2, Status: "success", OutputType: "text", OutputText: long},
 	}
 	res, err := run(t, e.tool(domain.ToolReadCanvas), ptRC(domain.StatePlanning), `{}`)
@@ -474,6 +475,11 @@ func TestReadCanvas_带出文本产物正文(t *testing.T) {
 	}
 	if !strings.Contains(string(res.Content), "评审定稿：大黄蜂回头") || !strings.Contains(string(res.Content), `"textTruncated":true`) {
 		t.Fatalf("应带出正文并标注长文本被截断: %s", res.Content)
+	}
+	for _, want := range []string{`"councilVerdict":"BLOCKED"`, `"councilRounds":3`, `"councilIssues":"删掉对口型"`} {
+		if !strings.Contains(string(res.Content), want) {
+			t.Fatalf("评审没通过时 read_canvas 必须给出结论与必改项，缺 %s: %s", want, res.Content)
+		}
 	}
 	// 指定 nodeIds 时放宽上限，长文本不再截断。
 	res, err = run(t, e.tool(domain.ToolReadCanvas), ptRC(domain.StatePlanning), `{"nodeIds":["n1"]}`)

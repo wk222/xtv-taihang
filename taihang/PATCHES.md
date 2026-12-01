@@ -359,3 +359,11 @@
 | `backend/internal/agent/app/ports_tools.go`、`wiring/agent_tools.go` | `NodeGeneration.OutputText` 贯通 |
 | `backend/internal/agent/tools/read_canvas.go` | 输出 `generation.output.text` / `textTruncated`，描述里告知模型 |
 | 测试 | `planning_test.go`（带出正文与截断）、`node_latest_integration_test.go`（真库） |
+### 8.6 评审结论进 read_canvas
+
+| 文件 | 改了什么 |
+|---|---|
+| `backend/internal/generation/repo/node_latest.go` | `LatestByNode` 左连 `council_run`，带出 verdict / 轮数 / BLOCKED 时的必改项 |
+| `backend/internal/agent/app/ports_tools.go`、`wiring/agent_tools.go`、`agent/tools/read_canvas.go` | `councilVerdict` / `councilRounds` / `councilIssues` 贯通 |
+| `backend/desktop/taihang_skill.go` | 视频出片技能 v3：以 councilVerdict 为准，BLOCKED 不提交，画布要像工作板 |
+| 测试 | `planning_test.go`、`node_latest_integration_test.go`（真库） |

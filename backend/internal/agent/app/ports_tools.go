@@ -22,6 +22,10 @@ type NodeGeneration struct {
 	OutputType    string
 	// OutputText 是文本产物的内容（评审会定稿等）；非文本产物为空。
 	OutputText string
+	// 评审会结论（READY / BLOCKED）、轮数、没通过时的必改项；非评审会任务为空。
+	CouncilVerdict string
+	CouncilRounds  int
+	CouncilIssues  string
 }
 
 // NodeGenerations 按节点取最近一次生成（generation/repo.LatestByNode）。

@@ -14,6 +14,11 @@ type NodeLatest struct {
 	OutputType    string
 	// OutputText 是第一个产物为文本时的内容（评审会定稿）；agent 的 read_canvas 靠它读到定稿。
 	OutputText string
+	// 评审会（taihang_council）任务的结论：READY 通过 / BLOCKED 没通过（轮数用完仍有必改项）；其他任务为空。
+	// CouncilIssues 只在 BLOCKED 时有：最后一轮评审员提的必改项（每条一行）。
+	CouncilVerdict string
+	CouncilRounds  int
+	CouncilIssues  string
 }
 
 // LatestByNode 取项目内每个节点最近一次任务（**任意状态**）与它的第一个产物。
@@ -28,7 +33,12 @@ type NodeLatest struct {
 func (r *Repo) LatestByNode(ctx context.Context, workspaceID, projectID int64) ([]NodeLatest, error) {
 	rows, err := r.pool.Query(ctx, `
 		select l.node_id, l.id, l.status, l.error_code,
-		       coalesce(o.media_object_id, 0), coalesce(o.output_type, ''), coalesce(o.text_content, '')
+		       coalesce(o.media_object_id, 0), coalesce(o.output_type, ''), coalesce(o.text_content, ''),
+		       coalesce(c.verdict, ''), coalesce(jsonb_array_length(c.rounds), 0),
+		       coalesce(case when c.verdict = 'BLOCKED' then (
+		           select string_agg(i, E'\n')
+		           from jsonb_array_elements(c.rounds -> (jsonb_array_length(c.rounds) - 1) -> 'opinions') op,
+		                jsonb_array_elements_text(op -> 'issues') i) end, '')
 		from (
 			select distinct on (g.node_id) g.node_id, g.id, g.status, coalesce(g.error_code, '') as error_code
 			from generation g
@@ -39,6 +49,8 @@ func (r *Repo) LatestByNode(ctx context.Context, workspaceID, projectID int64) (
 			select go.media_object_id, go.output_type, go.text_content from generation_output go
 			where go.generation_id = l.id order by go.idx limit 1
 		) o on true
+		-- 评审会结论：读画布的智能体要据此如实说「过了没有」，不能只看到定稿文本就当通过
+		left join council_run c on c.generation_id = l.id and c.workspace_id = $1
 		order by l.node_id`, workspaceID, projectID)
 	if err != nil {
 		return nil, err
@@ -48,7 +60,8 @@ func (r *Repo) LatestByNode(ctx context.Context, workspaceID, projectID int64) (
 	for rows.Next() {
 		var n NodeLatest
 		if err := rows.Scan(&n.NodeID, &n.GenerationID, &n.Status, &n.ErrorCode,
-			&n.OutputMediaID, &n.OutputType, &n.OutputText); err != nil {
+			&n.OutputMediaID, &n.OutputType, &n.OutputText,
+			&n.CouncilVerdict, &n.CouncilRounds, &n.CouncilIssues); err != nil {
 			return nil, err
 		}
 		out = append(out, n)

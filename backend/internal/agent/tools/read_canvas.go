@@ -34,6 +34,7 @@ func (ReadCanvas) Action() collab.Action { return collab.ActionView }
 
 func (ReadCanvas) Description() string {
 	return "读取当前画布：节点 ID / 类型 / 标题 / 状态 / 是否由你创建、每个节点最近一次生成的状态与第一个产出，以及连线。" +
+		"评审会节点还会给 councilVerdict（READY 通过 / BLOCKED 没通过）和没通过时的必改项 councilIssues。" +
 		"文本节点的生成产出（如评审会定稿）直接在 generation.output.text 里；过长时 textTruncated=true，传 nodeIds 读更长的全文。" +
 		"默认不含节点参数全文；需要某几个节点的完整参数时传 nodeIds。"
 }
@@ -68,6 +69,11 @@ type rcGeneration struct {
 	Status    string    `json:"status"`
 	ErrorCode string    `json:"errorCode,omitempty"`
 	Output    *rcOutput `json:"output,omitempty"`
+	// 评审会结论：READY = 通过；BLOCKED = 没通过（councilIssues 是最后一轮的必改项）。
+	// 没有 READY 就不能对用户说「评审通过」。
+	CouncilVerdict string `json:"councilVerdict,omitempty"`
+	CouncilRounds  int    `json:"councilRounds,omitempty"`
+	CouncilIssues  string `json:"councilIssues,omitempty"`
 }
 
 type rcNode struct {
@@ -130,7 +136,9 @@ func (t ReadCanvas) Run(ctx context.Context, rc RunContext, args json.RawMessage
 		found[n.ID] = true
 		node := rcNode{ID: n.ID, Type: n.Type, Title: n.Title, Status: n.Status, ByAgent: n.ByAgent}
 		if g, ok := gens[n.ID]; ok {
-			rg := &rcGeneration{ID: fmt.Sprint(g.GenerationID), Status: g.Status, ErrorCode: g.ErrorCode}
+			rg := &rcGeneration{ID: fmt.Sprint(g.GenerationID), Status: g.Status, ErrorCode: g.ErrorCode,
+				CouncilVerdict: g.CouncilVerdict, CouncilRounds: g.CouncilRounds}
+			rg.CouncilIssues, _ = ptCutRunes(g.CouncilIssues, 1500)
 			if g.OutputMediaID != 0 || g.OutputType != "" {
 				rg.Output = &rcOutput{Type: g.OutputType}
 				if g.OutputMediaID != 0 {

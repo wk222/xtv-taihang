@@ -61,6 +61,13 @@ func TestLatestByNode_含失败与运行中且每节点一条(t *testing.T) {
 		values ($1,$2,0,'text','评审定稿：大黄蜂回头')`, ok4*10, ok4); err != nil {
 		t.Fatal(err)
 	}
+	// node-4 是评审会：没通过（BLOCKED），最后一轮有必改项，要带出来给 agent 看。
+	if _, err := pool.Exec(ctx, `insert into council_run (id, workspace_id, generation_id, status, verdict, version, config, rounds)
+		values ($1,$2,$3,'done','BLOCKED',1,'{}'::jsonb,
+		 '[{"index":1,"opinions":[{"issues":["旧问题"]}]},{"index":2,"opinions":[{"issues":[]},{"issues":["删掉对口型","缩短第三段"]}]}]'::jsonb)`,
+		ok4*10+1, ws, ok4); err != nil {
+		t.Fatal(err)
+	}
 	// 别的工作区同项目号的任务不能漏进来（CD-04）。
 	foreign := acc("node-1", "z1", "2026-01-09T00:00:00Z")
 	if _, err := pool.Exec(ctx, `update generation set workspace_id=$2 where id=$1`, foreign, ws+1); err != nil {
@@ -83,6 +90,13 @@ func TestLatestByNode_含失败与运行中且每节点一条(t *testing.T) {
 	}
 	if n := by["node-4"]; n.OutputType != "text" || n.OutputText != "评审定稿：大黄蜂回头" || n.OutputMediaID != 0 {
 		t.Fatalf("node-4 应带出文本正文: %+v", n)
+	}
+	if n := by["node-4"]; n.CouncilVerdict != "BLOCKED" || n.CouncilRounds != 2 ||
+		n.CouncilIssues != "删掉对口型\n缩短第三段" {
+		t.Fatalf("node-4 应带出评审结论、轮数与最后一轮必改项: %+v", n)
+	}
+	if n := by["node-2"]; n.CouncilVerdict != "" || n.CouncilIssues != "" {
+		t.Fatalf("非评审会任务不应有评审结论: %+v", n)
 	}
 	if n := by["node-1"]; n.GenerationID != fail1 || n.Status != "failed" || n.ErrorCode != "provider_rejected" {
 		t.Fatalf("node-1 应取最近一次（失败）: %+v", n)
