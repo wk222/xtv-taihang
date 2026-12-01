@@ -130,7 +130,9 @@ type Folder struct {
 	Name         string
 	Sort         int
 	ProjectCount int
-	CreatedAt    time.Time
+	// IsSeries 这个文件夹是不是系列（连续剧，迁移 09005）。
+	IsSeries  bool
+	CreatedAt time.Time
 }
 
 type Template struct {
@@ -630,7 +632,7 @@ func scanIDs(rows pgx.Rows, err error) ([]int64, error) {
 func (r *Repo) ListFolders(ctx context.Context, workspaceID int64) ([]Folder, error) {
 	// 项目计数只算活动项目：回收站里的还算在文件夹里会让用户以为没删干净。
 	rows, err := r.pool.Query(ctx, `
-		select f.id, f.name, f.sort, f.created_at,
+		select f.id, f.name, f.sort, f.created_at, f.is_series,
 		       (select count(*) from project p
 		         where p.folder_id = f.id and p.status = 'active') as cnt
 		from folder f where f.workspace_id = $1
@@ -642,7 +644,7 @@ func (r *Repo) ListFolders(ctx context.Context, workspaceID int64) ([]Folder, er
 	var out []Folder
 	for rows.Next() {
 		var f Folder
-		if err := rows.Scan(&f.ID, &f.Name, &f.Sort, &f.CreatedAt, &f.ProjectCount); err != nil {
+		if err := rows.Scan(&f.ID, &f.Name, &f.Sort, &f.CreatedAt, &f.IsSeries, &f.ProjectCount); err != nil {
 			return nil, err
 		}
 		out = append(out, f)
@@ -661,8 +663,8 @@ func (r *Repo) InsertFolder(ctx context.Context, id, workspaceID int64, name str
 	var f Folder
 	err := r.pool.QueryRow(ctx, `
 		insert into folder (id, workspace_id, name) values ($1, $2, $3)
-		returning id, name, sort, created_at`, id, workspaceID, name).
-		Scan(&f.ID, &f.Name, &f.Sort, &f.CreatedAt)
+		returning id, name, sort, created_at, is_series`, id, workspaceID, name).
+		Scan(&f.ID, &f.Name, &f.Sort, &f.CreatedAt, &f.IsSeries)
 	return f, mapDuplicate(err)
 }
 
@@ -671,8 +673,8 @@ func (r *Repo) RenameFolder(ctx context.Context, workspaceID, id int64, name str
 	err := r.pool.QueryRow(ctx, `
 		update folder set name = $3, updated_at = now()
 		where id = $1 and workspace_id = $2
-		returning id, name, sort, created_at`, id, workspaceID, name).
-		Scan(&f.ID, &f.Name, &f.Sort, &f.CreatedAt)
+		returning id, name, sort, created_at, is_series`, id, workspaceID, name).
+		Scan(&f.ID, &f.Name, &f.Sort, &f.CreatedAt, &f.IsSeries)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return f, ErrNotFound
 	}

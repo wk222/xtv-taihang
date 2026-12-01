@@ -300,3 +300,31 @@
 | 后端 | `go build ./...`、`go vet`、`gofmt` 干净；`go test ./desktop/`（454 秒）、`platform`（含 pgembed 205 秒）、`council`、`agent` 全过 |
 | 桌面版 | 重新构建（前端 627 秒 + 编译 28 秒）→ `xtv.exe` 76.4 MB；设 `XTV_DATA_DIR` 启动，进到设置页，新数据目录里生成 `xtv.json`，关窗后进程与 postgres 都退干净 |
 | 改名脚本 | `rename_xtv.ps1` 在样例目录验证：改代码、保护网址与历史文档名、跳过 node_modules、改文件名；对当前仓库再跑为 0 改动 |
+
+## 8. 系列（连续剧）功能（2026-12-01）
+
+文件夹 = 系列，一集 = 文件夹里的一个项目（一块画布）；系列设定（梗概 / 精简记忆 / 全剧圣经 / 角色卡）存库，智能体每轮自动读取，并可用 `series_update` 工具写入。
+
+### 8.1 新增文件
+
+| 路径 | 作用 |
+|---|---|
+| `backend/migrations/09005_series.sql` | `folder` 加 `is_series / logline / bible / memory`；`project` 加 `episode_no`；新表 `series_character` |
+| `backend/internal/canvas/repo/series.go`、`app/series.go`、`transport/series.go`（+ 测试） | 读写、校验与上限、`UpdateSeriesForProject`（按名建 / 复用文件夹并归入）、四个 HTTP 接口 |
+| `backend/internal/agent/tools/series.go`（+ 测试） | `series_update` 工具（免费、编辑类、规划 / 执行态可用） |
+| `frontend/pages/video/series/[folderId].vue` | 系列主页：总览 / 角色 / 分集，一键新建一集 |
+
+### 8.2 对上游文件的补丁
+
+| 文件 | 改了什么 |
+|---|---|
+| `api/openapi.yaml`（+ 两份生成产物） | 4 个路径、`Series*` 三个模式、`Folder.isSeries` |
+| `backend/internal/canvas/repo/repo.go` | `Folder.IsSeries`，列表 / 新建 / 重命名带出该列 |
+| `backend/internal/canvas/transport/http.go` | `folderResp.isSeries`、挂载 `mountSeries` |
+| `backend/internal/agent/app/{ports,runner,context,loop}.go` | `Series` 端口；提示词里「## 系列设定」一节 |
+| `backend/internal/agent/domain/tools.go`、`tools/planning.go` | 登记第 10 个工具 `series_update`（测试里的工具清单同步更新） |
+| `backend/internal/wiring/{agent,agent_tools}.go` | 适配器接线 |
+| `backend/internal/platform/migrate/integration/migrate_integration_test.go` | 业务表数 123 → 124 |
+| `frontend/pages/video/projects.vue`、`assets/css/main.css` | 系列文件夹角标、点击进系列主页、菜单「系列主页 / 设为系列…」 |
+
+> 预算：此处新增的上游源文件补丁（canvas repo/transport、agent 6 处、wiring 2 处、projects.vue、main.css）按「用户明确要求的新功能」单列，不计入 §1 的 35 个。

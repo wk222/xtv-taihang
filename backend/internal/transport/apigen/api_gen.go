@@ -7889,8 +7889,11 @@ type Folder struct {
 	CreatedAt *time.Time `json:"createdAt,omitempty"`
 
 	// Id Snowflake id。内部 int64，**对外一律 string**（GO-34）。
-	Id   Id     `json:"id"`
-	Name string `json:"name"`
+	Id Id `json:"id"`
+
+	// IsSeries 这个文件夹是不是系列（连续剧）；是的话卡片上显示「系列」角标，点进去是系列主页
+	IsSeries *bool  `json:"isSeries,omitempty"`
+	Name     string `json:"name"`
 
 	// ProjectCount 夹内活动项目数（不含回收站里的）
 	ProjectCount int  `json:"projectCount"`
@@ -10194,6 +10197,45 @@ type SecretFieldInput struct {
 
 // SecretFieldInputAction defines model for SecretFieldInput.Action.
 type SecretFieldInputAction string
+
+// Series defines model for Series.
+type Series struct {
+	// Bible 全剧圣经（集数表、场景表、画面与声音规则）
+	Bible      string            `json:"bible"`
+	Characters []SeriesCharacter `json:"characters"`
+	Episodes   []SeriesEpisode   `json:"episodes"`
+	FolderId   string            `json:"folderId"`
+	IsSeries   bool              `json:"isSeries"`
+	Logline    string            `json:"logline"`
+
+	// Memory 精简记忆（≤1500 字），每一轮都会进智能体系统提示词
+	Memory string `json:"memory"`
+	Name   string `json:"name"`
+}
+
+// SeriesCharacter defines model for SeriesCharacter.
+type SeriesCharacter struct {
+	// Appearance 固定外观描述：每一集每一镜的提示词里逐字复用，保跨集长相不漂
+	Appearance *string `json:"appearance,omitempty"`
+	Id         *string `json:"id,omitempty"`
+	Name       string  `json:"name"`
+	Note       *string `json:"note,omitempty"`
+
+	// RefMediaIds 参考图的媒体 ID
+	RefMediaIds *[]string `json:"refMediaIds,omitempty"`
+	Voice       *string   `json:"voice,omitempty"`
+}
+
+// SeriesEpisode defines model for SeriesEpisode.
+type SeriesEpisode struct {
+	DisplayCoverMediaId *string `json:"displayCoverMediaId,omitempty"`
+	EpisodeNo           *int    `json:"episodeNo,omitempty"`
+
+	// Id Snowflake id。内部 int64，**对外一律 string**（GO-34）。
+	Id        Id         `json:"id"`
+	Name      string     `json:"name"`
+	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+}
 
 // Shot defines model for Shot.
 type Shot struct {
@@ -13428,6 +13470,18 @@ type DuplicateProjectParams struct {
 	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
 }
 
+// SetProjectEpisodeJSONBody defines parameters for SetProjectEpisode.
+type SetProjectEpisodeJSONBody struct {
+	EpisodeNo *int `json:"episodeNo,omitempty"`
+}
+
+// SetProjectEpisodeParams defines parameters for SetProjectEpisode.
+type SetProjectEpisodeParams struct {
+	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
+}
+
 // GetGroupByNodeParams defines parameters for GetGroupByNode.
 type GetGroupByNodeParams struct {
 	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
@@ -14126,6 +14180,40 @@ type GenerateStoryboardParams struct {
 	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
 }
 
+// GetSeriesParams defines parameters for GetSeries.
+type GetSeriesParams struct {
+	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
+}
+
+// UpdateSeriesJSONBody defines parameters for UpdateSeries.
+type UpdateSeriesJSONBody struct {
+	Bible    *string `json:"bible,omitempty"`
+	IsSeries *bool   `json:"isSeries,omitempty"`
+	Logline  *string `json:"logline,omitempty"`
+	Memory   *string `json:"memory,omitempty"`
+}
+
+// UpdateSeriesParams defines parameters for UpdateSeries.
+type UpdateSeriesParams struct {
+	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
+}
+
+// ReplaceSeriesCharactersJSONBody defines parameters for ReplaceSeriesCharacters.
+type ReplaceSeriesCharactersJSONBody struct {
+	Characters []SeriesCharacter `json:"characters"`
+}
+
+// ReplaceSeriesCharactersParams defines parameters for ReplaceSeriesCharacters.
+type ReplaceSeriesCharactersParams struct {
+	// XWorkspaceId 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+	// ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+	XWorkspaceId WorkspaceId `json:"X-Workspace-Id"`
+}
+
 // UpdateAppSettingsJSONBody defines parameters for UpdateAppSettings.
 type UpdateAppSettingsJSONBody map[string]interface{}
 
@@ -14799,6 +14887,9 @@ type UpdateProjectDocumentJSONRequestBody UpdateProjectDocumentJSONBody
 // DuplicateProjectJSONRequestBody defines body for DuplicateProject for application/json ContentType.
 type DuplicateProjectJSONRequestBody DuplicateProjectJSONBody
 
+// SetProjectEpisodeJSONRequestBody defines body for SetProjectEpisode for application/json ContentType.
+type SetProjectEpisodeJSONRequestBody SetProjectEpisodeJSONBody
+
 // ResolveNodeInputsJSONRequestBody defines body for ResolveNodeInputs for application/json ContentType.
 type ResolveNodeInputsJSONRequestBody ResolveNodeInputsJSONBody
 
@@ -14885,6 +14976,12 @@ type SaveShotPromptJSONRequestBody SaveShotPromptJSONBody
 
 // GenerateStoryboardJSONRequestBody defines body for GenerateStoryboard for application/json ContentType.
 type GenerateStoryboardJSONRequestBody = StoryboardRequest
+
+// UpdateSeriesJSONRequestBody defines body for UpdateSeries for application/json ContentType.
+type UpdateSeriesJSONRequestBody UpdateSeriesJSONBody
+
+// ReplaceSeriesCharactersJSONRequestBody defines body for ReplaceSeriesCharacters for application/json ContentType.
+type ReplaceSeriesCharactersJSONRequestBody ReplaceSeriesCharactersJSONBody
 
 // UpdateAppSettingsJSONRequestBody defines body for UpdateAppSettings for application/json ContentType.
 type UpdateAppSettingsJSONRequestBody UpdateAppSettingsJSONBody
@@ -18554,6 +18651,9 @@ type ServerInterface interface {
 	// (POST /projects/{projectId}/duplicate)
 	DuplicateProject(w http.ResponseWriter, r *http.Request, projectId ProjectId, params DuplicateProjectParams)
 
+	// (PUT /projects/{projectId}/episode)
+	SetProjectEpisode(w http.ResponseWriter, r *http.Request, projectId string, params SetProjectEpisodeParams)
+
 	// (GET /projects/{projectId}/nodes/{nodeId}/group)
 	GetGroupByNode(w http.ResponseWriter, r *http.Request, projectId ProjectId, nodeId string, params GetGroupByNodeParams)
 
@@ -18715,6 +18815,15 @@ type ServerInterface interface {
 
 	// (POST /scripts/{scriptId}/storyboard)
 	GenerateStoryboard(w http.ResponseWriter, r *http.Request, scriptId ScriptId, params GenerateStoryboardParams)
+
+	// (GET /series/{folderId})
+	GetSeries(w http.ResponseWriter, r *http.Request, folderId string, params GetSeriesParams)
+
+	// (PUT /series/{folderId})
+	UpdateSeries(w http.ResponseWriter, r *http.Request, folderId string, params UpdateSeriesParams)
+
+	// (PUT /series/{folderId}/characters)
+	ReplaceSeriesCharacters(w http.ResponseWriter, r *http.Request, folderId string, params ReplaceSeriesCharactersParams)
 
 	// (GET /settings)
 	GetAppSettings(w http.ResponseWriter, r *http.Request)
@@ -20024,6 +20133,11 @@ func (_ Unimplemented) DuplicateProject(w http.ResponseWriter, r *http.Request, 
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// (PUT /projects/{projectId}/episode)
+func (_ Unimplemented) SetProjectEpisode(w http.ResponseWriter, r *http.Request, projectId string, params SetProjectEpisodeParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // (GET /projects/{projectId}/nodes/{nodeId}/group)
 func (_ Unimplemented) GetGroupByNode(w http.ResponseWriter, r *http.Request, projectId ProjectId, nodeId string, params GetGroupByNodeParams) {
 	w.WriteHeader(http.StatusNotImplemented)
@@ -20291,6 +20405,21 @@ func (_ Unimplemented) SaveShotPrompt(w http.ResponseWriter, r *http.Request, sc
 
 // (POST /scripts/{scriptId}/storyboard)
 func (_ Unimplemented) GenerateStoryboard(w http.ResponseWriter, r *http.Request, scriptId ScriptId, params GenerateStoryboardParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// (GET /series/{folderId})
+func (_ Unimplemented) GetSeries(w http.ResponseWriter, r *http.Request, folderId string, params GetSeriesParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// (PUT /series/{folderId})
+func (_ Unimplemented) UpdateSeries(w http.ResponseWriter, r *http.Request, folderId string, params UpdateSeriesParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// (PUT /series/{folderId}/characters)
+func (_ Unimplemented) ReplaceSeriesCharacters(w http.ResponseWriter, r *http.Request, folderId string, params ReplaceSeriesCharactersParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -30812,6 +30941,60 @@ func (siw *ServerInterfaceWrapper) DuplicateProject(w http.ResponseWriter, r *ht
 	handler.ServeHTTP(w, r)
 }
 
+// SetProjectEpisode operation middleware
+func (siw *ServerInterfaceWrapper) SetProjectEpisode(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "projectId" -------------
+	var projectId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "projectId", chi.URLParam(r, "projectId"), &projectId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "projectId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SetProjectEpisodeParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Workspace-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Workspace-Id")]; found {
+		var XWorkspaceId WorkspaceId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Workspace-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Workspace-Id", valueList[0], &XWorkspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Workspace-Id", Err: err})
+			return
+		}
+
+		params.XWorkspaceId = XWorkspaceId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Workspace-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Workspace-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetProjectEpisode(w, r, projectId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetGroupByNode operation middleware
 func (siw *ServerInterfaceWrapper) GetGroupByNode(w http.ResponseWriter, r *http.Request) {
 
@@ -34199,6 +34382,168 @@ func (siw *ServerInterfaceWrapper) GenerateStoryboard(w http.ResponseWriter, r *
 	handler.ServeHTTP(w, r)
 }
 
+// GetSeries operation middleware
+func (siw *ServerInterfaceWrapper) GetSeries(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "folderId" -------------
+	var folderId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "folderId", chi.URLParam(r, "folderId"), &folderId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "folderId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetSeriesParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Workspace-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Workspace-Id")]; found {
+		var XWorkspaceId WorkspaceId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Workspace-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Workspace-Id", valueList[0], &XWorkspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Workspace-Id", Err: err})
+			return
+		}
+
+		params.XWorkspaceId = XWorkspaceId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Workspace-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Workspace-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetSeries(w, r, folderId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateSeries operation middleware
+func (siw *ServerInterfaceWrapper) UpdateSeries(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "folderId" -------------
+	var folderId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "folderId", chi.URLParam(r, "folderId"), &folderId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "folderId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UpdateSeriesParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Workspace-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Workspace-Id")]; found {
+		var XWorkspaceId WorkspaceId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Workspace-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Workspace-Id", valueList[0], &XWorkspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Workspace-Id", Err: err})
+			return
+		}
+
+		params.XWorkspaceId = XWorkspaceId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Workspace-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Workspace-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateSeries(w, r, folderId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReplaceSeriesCharacters operation middleware
+func (siw *ServerInterfaceWrapper) ReplaceSeriesCharacters(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "folderId" -------------
+	var folderId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "folderId", chi.URLParam(r, "folderId"), &folderId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "folderId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ReplaceSeriesCharactersParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Workspace-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Workspace-Id")]; found {
+		var XWorkspaceId WorkspaceId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Workspace-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Workspace-Id", valueList[0], &XWorkspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Workspace-Id", Err: err})
+			return
+		}
+
+		params.XWorkspaceId = XWorkspaceId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Workspace-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Workspace-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReplaceSeriesCharacters(w, r, folderId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetAppSettings operation middleware
 func (siw *ServerInterfaceWrapper) GetAppSettings(w http.ResponseWriter, r *http.Request) {
 
@@ -36427,6 +36772,18 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Patch(options.BaseURL+"/folders/{folderId}", wrapper.RenameFolder)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/series/{folderId}", wrapper.GetSeries)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/series/{folderId}", wrapper.UpdateSeries)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/series/{folderId}/characters", wrapper.ReplaceSeriesCharacters)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/projects/{projectId}/episode", wrapper.SetProjectEpisode)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/project-templates", wrapper.ListProjectTemplates)
@@ -49701,6 +50058,66 @@ func (response DuplicateProject404JSONResponse) VisitDuplicateProjectResponse(w 
 	return err
 }
 
+type SetProjectEpisodeRequestObject struct {
+	ProjectId string `json:"projectId"`
+	Params    SetProjectEpisodeParams
+	Body      *SetProjectEpisodeJSONRequestBody
+}
+
+type SetProjectEpisodeResponseObject interface {
+	VisitSetProjectEpisodeResponse(w http.ResponseWriter) error
+}
+
+type SetProjectEpisode204Response struct {
+}
+
+func (response SetProjectEpisode204Response) VisitSetProjectEpisodeResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type SetProjectEpisode400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response SetProjectEpisode400JSONResponse) VisitSetProjectEpisodeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetProjectEpisode403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response SetProjectEpisode403JSONResponse) VisitSetProjectEpisodeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetProjectEpisode404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response SetProjectEpisode404JSONResponse) VisitSetProjectEpisodeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetGroupByNodeRequestObject struct {
 	ProjectId ProjectId `json:"projectId"`
 	NodeId    string    `json:"nodeId"`
@@ -52635,6 +53052,203 @@ func (response GenerateStoryboard502JSONResponse) VisitGenerateStoryboardRespons
 	return err
 }
 
+type GetSeriesRequestObject struct {
+	FolderId string `json:"folderId"`
+	Params   GetSeriesParams
+}
+
+type GetSeriesResponseObject interface {
+	VisitGetSeriesResponse(w http.ResponseWriter) error
+}
+
+type GetSeries200JSONResponse Series
+
+func (response GetSeries200JSONResponse) VisitGetSeriesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetSeries403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response GetSeries403JSONResponse) VisitGetSeriesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetSeries404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response GetSeries404JSONResponse) VisitGetSeriesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateSeriesRequestObject struct {
+	FolderId string `json:"folderId"`
+	Params   UpdateSeriesParams
+	Body     *UpdateSeriesJSONRequestBody
+}
+
+type UpdateSeriesResponseObject interface {
+	VisitUpdateSeriesResponse(w http.ResponseWriter) error
+}
+
+type UpdateSeries200JSONResponse Series
+
+func (response UpdateSeries200JSONResponse) VisitUpdateSeriesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateSeries400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response UpdateSeries400JSONResponse) VisitUpdateSeriesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateSeries403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response UpdateSeries403JSONResponse) VisitUpdateSeriesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateSeries404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response UpdateSeries404JSONResponse) VisitUpdateSeriesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReplaceSeriesCharactersRequestObject struct {
+	FolderId string `json:"folderId"`
+	Params   ReplaceSeriesCharactersParams
+	Body     *ReplaceSeriesCharactersJSONRequestBody
+}
+
+type ReplaceSeriesCharactersResponseObject interface {
+	VisitReplaceSeriesCharactersResponse(w http.ResponseWriter) error
+}
+
+type ReplaceSeriesCharacters200JSONResponse Series
+
+func (response ReplaceSeriesCharacters200JSONResponse) VisitReplaceSeriesCharactersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReplaceSeriesCharacters400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response ReplaceSeriesCharacters400JSONResponse) VisitReplaceSeriesCharactersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReplaceSeriesCharacters403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response ReplaceSeriesCharacters403JSONResponse) VisitReplaceSeriesCharactersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReplaceSeriesCharacters404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response ReplaceSeriesCharacters404JSONResponse) VisitReplaceSeriesCharactersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReplaceSeriesCharacters409JSONResponse struct{ ConflictJSONResponse }
+
+func (response ReplaceSeriesCharacters409JSONResponse) VisitReplaceSeriesCharactersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetAppSettingsRequestObject struct {
 }
 
@@ -54989,6 +55603,9 @@ type StrictServerInterface interface {
 	// (POST /projects/{projectId}/duplicate)
 	DuplicateProject(ctx context.Context, request DuplicateProjectRequestObject) (DuplicateProjectResponseObject, error)
 
+	// (PUT /projects/{projectId}/episode)
+	SetProjectEpisode(ctx context.Context, request SetProjectEpisodeRequestObject) (SetProjectEpisodeResponseObject, error)
+
 	// (GET /projects/{projectId}/nodes/{nodeId}/group)
 	GetGroupByNode(ctx context.Context, request GetGroupByNodeRequestObject) (GetGroupByNodeResponseObject, error)
 
@@ -55150,6 +55767,15 @@ type StrictServerInterface interface {
 
 	// (POST /scripts/{scriptId}/storyboard)
 	GenerateStoryboard(ctx context.Context, request GenerateStoryboardRequestObject) (GenerateStoryboardResponseObject, error)
+
+	// (GET /series/{folderId})
+	GetSeries(ctx context.Context, request GetSeriesRequestObject) (GetSeriesResponseObject, error)
+
+	// (PUT /series/{folderId})
+	UpdateSeries(ctx context.Context, request UpdateSeriesRequestObject) (UpdateSeriesResponseObject, error)
+
+	// (PUT /series/{folderId}/characters)
+	ReplaceSeriesCharacters(ctx context.Context, request ReplaceSeriesCharactersRequestObject) (ReplaceSeriesCharactersResponseObject, error)
 
 	// (GET /settings)
 	GetAppSettings(ctx context.Context, request GetAppSettingsRequestObject) (GetAppSettingsResponseObject, error)
@@ -62187,6 +62813,40 @@ func (sh *strictHandler) DuplicateProject(w http.ResponseWriter, r *http.Request
 	}
 }
 
+// SetProjectEpisode operation middleware
+func (sh *strictHandler) SetProjectEpisode(w http.ResponseWriter, r *http.Request, projectId string, params SetProjectEpisodeParams) {
+	var request SetProjectEpisodeRequestObject
+
+	request.ProjectId = projectId
+	request.Params = params
+
+	var body SetProjectEpisodeJSONRequestBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.SetProjectEpisode(ctx, request.(SetProjectEpisodeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetProjectEpisode")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SetProjectEpisodeResponseObject); ok {
+		if err := validResponse.VisitSetProjectEpisodeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetGroupByNode operation middleware
 func (sh *strictHandler) GetGroupByNode(w http.ResponseWriter, r *http.Request, projectId ProjectId, nodeId string, params GetGroupByNodeParams) {
 	var request GetGroupByNodeRequestObject
@@ -63874,6 +64534,101 @@ func (sh *strictHandler) GenerateStoryboard(w http.ResponseWriter, r *http.Reque
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GenerateStoryboardResponseObject); ok {
 		if err := validResponse.VisitGenerateStoryboardResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetSeries operation middleware
+func (sh *strictHandler) GetSeries(w http.ResponseWriter, r *http.Request, folderId string, params GetSeriesParams) {
+	var request GetSeriesRequestObject
+
+	request.FolderId = folderId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetSeries(ctx, request.(GetSeriesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetSeries")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetSeriesResponseObject); ok {
+		if err := validResponse.VisitGetSeriesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateSeries operation middleware
+func (sh *strictHandler) UpdateSeries(w http.ResponseWriter, r *http.Request, folderId string, params UpdateSeriesParams) {
+	var request UpdateSeriesRequestObject
+
+	request.FolderId = folderId
+	request.Params = params
+
+	var body UpdateSeriesJSONRequestBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateSeries(ctx, request.(UpdateSeriesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateSeries")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateSeriesResponseObject); ok {
+		if err := validResponse.VisitUpdateSeriesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ReplaceSeriesCharacters operation middleware
+func (sh *strictHandler) ReplaceSeriesCharacters(w http.ResponseWriter, r *http.Request, folderId string, params ReplaceSeriesCharactersParams) {
+	var request ReplaceSeriesCharactersRequestObject
+
+	request.FolderId = folderId
+	request.Params = params
+
+	var body ReplaceSeriesCharactersJSONRequestBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ReplaceSeriesCharacters(ctx, request.(ReplaceSeriesCharactersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ReplaceSeriesCharacters")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ReplaceSeriesCharactersResponseObject); ok {
+		if err := validResponse.VisitReplaceSeriesCharactersResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

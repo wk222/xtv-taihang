@@ -19,6 +19,8 @@ const (
 	ToolCancelTask   ToolName = "cancel_task"
 	ToolLoadSkill    ToolName = "load_skill"
 	ToolReadSkillRef ToolName = "read_skill_ref"
+	// ToolSeriesUpdate 改本项目所属系列（连续剧）的设定：梗概、圣经、记忆、角色卡、集号（免费、只改文字设定）。
+	ToolSeriesUpdate ToolName = "series_update"
 )
 
 // 第二期（多段）工具（AGT-50）：驱动脚本线 → 时间线 → 渲染。**只在执行态下发**。
@@ -116,6 +118,7 @@ var toolSpecs = []ToolSpec{
 	{Name: ToolCancelTask, Action: ActionGenerate, States: execOnly},
 	{Name: ToolLoadSkill, Action: ActionView, States: planAndExec},
 	{Name: ToolReadSkillRef, Action: ActionView, States: planAndExec},
+	{Name: ToolSeriesUpdate, Action: ActionEdit, States: planAndExec},
 	// ---- 第二期：多段（AGT-50）。全部只在执行态；规划态一个都不下发（付费的由硬规则兜底，
 	// 免费的 script_create / timeline_assemble 也会写画布或时间线，同样不是规划态该做的事）。
 	// script_create 免费，但会建脚本节点并建脚本。

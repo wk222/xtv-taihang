@@ -268,6 +268,9 @@ func (r *Runner) assemble(ctx context.Context, run *turnRun) (ContextOutput, []d
 			r.d.Logger.Debug("读取项目记忆失败，跳过", "projectId", run.sess.ProjectID, "error", err)
 		}
 	}
+	if r.d.Series != nil {
+		in.Series = r.d.Series.SeriesContext(ctx, run.sess.WorkspaceID, run.sess.ProjectID)
+	}
 	if r.d.Canvas != nil {
 		if v, err := r.d.Canvas.Read(ctx, run.sess.WorkspaceID, run.sess.ProjectID); err == nil {
 			in.CanvasData = v.CanvasData

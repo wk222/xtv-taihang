@@ -52,7 +52,7 @@ func TestAllowedTools_规划态不含画布写工具(t *testing.T) {
 func TestAllowedTools_规划与执行的集合(t *testing.T) {
 	plan := AllowedTools(StatePlanning, nil)
 	wantPlan := []ToolName{ToolReadCanvas, ToolListAssets, ToolQuote, ToolAskUser,
-		ToolReadDoc, ToolWriteDoc, ToolSubmitPlan, ToolLoadSkill, ToolReadSkillRef}
+		ToolReadDoc, ToolWriteDoc, ToolSubmitPlan, ToolLoadSkill, ToolReadSkillRef, ToolSeriesUpdate}
 	if !reflect.DeepEqual(plan, wantPlan) {
 		t.Errorf("planning 得到 %v，期望 %v", plan, wantPlan)
 	}
@@ -291,9 +291,9 @@ func TestDomain_不依赖数据库与网络(t *testing.T) {
 // MKR-10：营销改动不得泄漏到通用会话。列表写死成改动前的样子（逐字），多一个、少一个、换顺序都红。
 func TestToolSpecs_营销工具只在营销会话下发(t *testing.T) {
 	generalPlan := []ToolName{"read_canvas", "list_assets", "quote", "ask_user", "read_doc", "write_doc",
-		"submit_plan", "load_skill", "read_skill_ref"}
+		"submit_plan", "load_skill", "read_skill_ref", "series_update"}
 	generalExec := []ToolName{"read_canvas", "list_assets", "quote", "ask_user", "read_doc", "write_doc",
-		"canvas_apply", "generate", "cancel_task", "load_skill", "read_skill_ref", "script_create",
+		"canvas_apply", "generate", "cancel_task", "load_skill", "read_skill_ref", "series_update", "script_create",
 		"script_storyboard", "script_assets", "script_compose", "group_create", "group_execute", "run_workflow",
 		"timeline_assemble", "render",
 		// 3D 导演台（DRT-29）：通用工具，只在执行态。

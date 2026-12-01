@@ -112,6 +112,7 @@ type RunnerDeps struct {
 	MemberLevels MemberLevels
 	Events       Events
 	Documents    Documents
+	Series       Series // 项目所属系列（连续剧）的设定；nil = 不写「系列设定」一节
 	Canvas       Canvas
 	Tools        ToolSet
 	SkillRender  SkillRenderer     // 渲染技能正文（AGT-23）；nil = 原样拼进系统提示词

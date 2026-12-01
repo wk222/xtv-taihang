@@ -2231,6 +2231,89 @@ export interface paths {
         patch: operations["renameFolder"];
         trace?: never;
     };
+    "/series/{folderId}": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                folderId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * @description 系列（连续剧）主页：系列 = 文件夹，一集 = 文件夹里的一个项目。
+         *     返回设定（梗概、圣经、记忆）、角色卡与分集列表（集号升序，没有集号的排最后）。
+         *     文件夹还不是系列时照样返回（`isSeries=false`），前端据此显示「设为系列」。
+         */
+        get: operations["getSeries"];
+        /**
+         * @description 局部更新系列设定（没给的字段不改）。写了梗概 / 圣经 / 记忆就自动把文件夹当系列用。
+         *     `memory` 每一轮都会进智能体系统提示词，所以限 1500 字。
+         */
+        put: operations["updateSeries"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/series/{folderId}/characters": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                folderId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** @description 整表替换系列的角色卡（最多 40 个，角色名不重名）。提交被拒时已有角色卡原样保留。 */
+        put: operations["replaceSeriesCharacters"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectId}/episode": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** @description 设置 / 清除项目的集号（`episodeNo=null` 清除）。同一系列里集号不要求唯一（允许一集多个版本）。 */
+        put: operations["setProjectEpisode"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/project-templates": {
         parameters: {
             query?: never;
@@ -8334,8 +8417,40 @@ export interface components {
             sort?: number;
             /** @description 夹内活动项目数（不含回收站里的） */
             projectCount: number;
+            /** @description 这个文件夹是不是系列（连续剧）；是的话卡片上显示「系列」角标，点进去是系列主页 */
+            isSeries?: boolean;
             /** Format: date-time */
             createdAt?: string;
+        };
+        SeriesCharacter: {
+            id?: string;
+            name: string;
+            /** @description 固定外观描述：每一集每一镜的提示词里逐字复用，保跨集长相不漂 */
+            appearance?: string;
+            voice?: string;
+            note?: string;
+            /** @description 参考图的媒体 ID */
+            refMediaIds?: string[];
+        };
+        SeriesEpisode: {
+            id: components["schemas"]["Id"];
+            name: string;
+            episodeNo?: number | null;
+            displayCoverMediaId?: string | null;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        Series: {
+            folderId: string;
+            name: string;
+            isSeries: boolean;
+            logline: string;
+            /** @description 全剧圣经（集数表、场景表、画面与声音规则） */
+            bible: string;
+            /** @description 精简记忆（≤1500 字），每一轮都会进智能体系统提示词 */
+            memory: string;
+            characters: components["schemas"]["SeriesCharacter"][];
+            episodes: components["schemas"]["SeriesEpisode"][];
         };
         ProjectTemplate: {
             code: string;
@@ -15583,6 +15698,149 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    getSeries: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                folderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 系列视图 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Series"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateSeries: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                folderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    isSeries?: boolean;
+                    logline?: string;
+                    bible?: string;
+                    memory?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description 更新后的系列视图 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Series"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    replaceSeriesCharacters: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                folderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    characters: components["schemas"]["SeriesCharacter"][];
+                };
+            };
+        };
+        responses: {
+            /** @description 更新后的系列视图 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Series"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    setProjectEpisode: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description 当前工作区。服务端必须校验：① 调用者是该工作区 active 成员；
+                 *     ② 被访问资源的 workspace_id 与之一致。两条都过才算通过（AC-02）。
+                 */
+                "X-Workspace-Id": components["parameters"]["WorkspaceId"];
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    episodeNo?: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description 已设置 */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listProjectTemplates: {

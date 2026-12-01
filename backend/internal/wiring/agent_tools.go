@@ -143,6 +143,7 @@ func NewAgentPlanningTools(in AgentPlanningToolsInput) []agentapp.Tool {
 		Ops:         AgentOperationCatalog{Catalog: in.Catalog},
 		Balances:    AgentAccounts{Billing: in.Billing},
 		Documents:   AgentDocuments{in.Canvas},
+		Series:      AgentSeries{in.Canvas},
 		Skills:      AgentSkillRenderer{},
 		MaxVariants: in.MaxVariants,
 		NextID:      in.NextID,

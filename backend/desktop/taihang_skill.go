@@ -71,8 +71,8 @@ func taihangSkills() []taihangSkill {
 		}},
 		{version: seriesSkillVersion, in: agentapp.SkillInput{
 			Code: seriesSkillCode, Name: "连续剧规划", Category: "视频生成",
-			Description: "多集内容：先写全剧圣经（集数表、角色卡、场景表）存进项目文档，再一轮只展开一集，" +
-				"每集收尾更新项目记忆里的进度，下一集接着做。",
+			Description: "多集内容：系列 = 文件夹、一集 = 一个项目。先用 series_update 写全剧设定（梗概、角色卡、圣经、记忆），" +
+				"再一轮只展开一集，每集收尾更新进度；同一系列的每一集自动带上系列设定。",
 			Tags: []string{"连续剧", "分集", "系列", "角色一致"},
 			Body: seriesSkillBody + "\n\n" + skillMarker(seriesSkillVersion),
 			Steps: []agentdomain.SkillStep{

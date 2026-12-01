@@ -2987,6 +2987,114 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /series/{folderId}:
+    parameters:
+      - name: folderId
+        in: path
+        required: true
+        schema: { type: string }
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      tags: [project]
+      operationId: getSeries
+      description: |
+        系列（连续剧）主页：系列 = 文件夹，一集 = 文件夹里的一个项目。
+        返回设定（梗概、圣经、记忆）、角色卡与分集列表（集号升序，没有集号的排最后）。
+        文件夹还不是系列时照样返回（`isSeries=false`），前端据此显示「设为系列」。
+      responses:
+        '200':
+          description: 系列视图
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Series' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [project]
+      operationId: updateSeries
+      description: |
+        局部更新系列设定（没给的字段不改）。写了梗概 / 圣经 / 记忆就自动把文件夹当系列用。
+        `memory` 每一轮都会进智能体系统提示词，所以限 1500 字。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                isSeries: { type: boolean }
+                logline: { type: string, maxLength: 500 }
+                bible: { type: string, maxLength: 20000 }
+                memory: { type: string, maxLength: 1500 }
+      responses:
+        '200':
+          description: 更新后的系列视图
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Series' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /series/{folderId}/characters:
+    parameters:
+      - name: folderId
+        in: path
+        required: true
+        schema: { type: string }
+      - $ref: '#/components/parameters/WorkspaceId'
+    put:
+      tags: [project]
+      operationId: replaceSeriesCharacters
+      description: 整表替换系列的角色卡（最多 40 个，角色名不重名）。提交被拒时已有角色卡原样保留。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [characters]
+              properties:
+                characters:
+                  type: array
+                  maxItems: 40
+                  items: { $ref: '#/components/schemas/SeriesCharacter' }
+      responses:
+        '200':
+          description: 更新后的系列视图
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Series' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /projects/{projectId}/episode:
+    parameters:
+      - name: projectId
+        in: path
+        required: true
+        schema: { type: string }
+      - $ref: '#/components/parameters/WorkspaceId'
+    put:
+      tags: [project]
+      operationId: setProjectEpisode
+      description: 设置 / 清除项目的集号（`episodeNo=null` 清除）。同一系列里集号不要求唯一（允许一集多个版本）。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                episodeNo: { type: integer, minimum: 1, maximum: 9999, nullable: true }
+      responses:
+        '204': { description: 已设置 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /project-templates:
     get:
       tags: [project]
@@ -10691,7 +10799,55 @@ components:
         projectCount:
           type: integer
           description: 夹内活动项目数（不含回收站里的）
+        isSeries:
+          type: boolean
+          description: 这个文件夹是不是系列（连续剧）；是的话卡片上显示「系列」角标，点进去是系列主页
         createdAt: { type: string, format: date-time }
+
+    SeriesCharacter:
+      type: object
+      required: [name]
+      properties:
+        id: { type: string }
+        name: { type: string, minLength: 1, maxLength: 64 }
+        appearance:
+          type: string
+          maxLength: 500
+          description: 固定外观描述：每一集每一镜的提示词里逐字复用，保跨集长相不漂
+        voice: { type: string, maxLength: 200 }
+        note: { type: string, maxLength: 500 }
+        refMediaIds:
+          type: array
+          maxItems: 8
+          items: { type: string }
+          description: 参考图的媒体 ID
+
+    SeriesEpisode:
+      type: object
+      required: [id, name]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+        episodeNo: { type: integer, nullable: true }
+        displayCoverMediaId: { type: string, nullable: true }
+        updatedAt: { type: string, format: date-time }
+
+    Series:
+      type: object
+      required: [folderId, name, isSeries, logline, bible, memory, characters, episodes]
+      properties:
+        folderId: { type: string }
+        name: { type: string }
+        isSeries: { type: boolean }
+        logline: { type: string }
+        bible: { type: string, description: 全剧圣经（集数表、场景表、画面与声音规则） }
+        memory: { type: string, description: 精简记忆（≤1500 字），每一轮都会进智能体系统提示词 }
+        characters:
+          type: array
+          items: { $ref: '#/components/schemas/SeriesCharacter' }
+        episodes:
+          type: array
+          items: { $ref: '#/components/schemas/SeriesEpisode' }
 
     ProjectTemplate:
       type: object

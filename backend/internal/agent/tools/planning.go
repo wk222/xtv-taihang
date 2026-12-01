@@ -59,6 +59,8 @@ type PlanningDeps struct {
 	Balances  app.Balances
 	Documents app.Documents
 	Skills    app.SkillRenderer
+	// Series 项目所属系列（连续剧）；nil = series_update 报「系列功能未接入」。
+	Series app.Series
 	// Scene 营销会话规划（MKT-T-20）：选图上限、选项钉版本、口播提示。nil = 未接入，
 	// 营销会话的 submit_plan 报错（不退回通用规划：那样卡片上没有条目键与选图，执行时对不上）。
 	Scene app.PlanScene
@@ -88,6 +90,7 @@ func PlanningTools(d PlanningDeps) []Tool {
 		SubmitPlan{d: d},
 		LoadSkill{d: d},
 		ReadSkillRef{d: d},
+		SeriesUpdate{Series: d.Series},
 	}
 }
 

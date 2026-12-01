@@ -2,7 +2,7 @@
 import type { components as ApiComponents } from "@xtv/api-client";
 import { projectCoverUrl } from "~/utils/authorizedMedia";
 import { PROJECT_KIND_OPTIONS, projectBadgeVariant, projectCanvasPath, projectKindEmptyText, projectOpenPath, readProjectKind, writeProjectKind, type ProjectKind } from "~/utils/projectKind";
-import { ChevronLeft, FolderClosed, FolderPlus, MoreHorizontal, Pencil, Plus, Search, SquareArrowOutUpRight, Trash2, Upload, Video } from "@lucide/vue";
+import { ChevronLeft, Clapperboard, FolderClosed, FolderPlus, MoreHorizontal, Pencil, Plus, Search, SquareArrowOutUpRight, Trash2, Upload, Video } from "@lucide/vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 
 // 模板里不直接调 navigateTo：自动导入在模板上下文里 vue-tsc 解析不到（运行时没问题，但门禁会红）。
@@ -121,7 +121,15 @@ async function loadFolders() {
   }
 }
 
+/** 【太行二开】系列主页（文件夹 = 系列，一集 = 一块画布）。 */
+function openSeries(folder: Folder) {
+  closeMenu();
+  void go(`/video/series/${encodeURIComponent(folder.id ?? "")}`);
+}
+
 function openFolder(folder: Folder) {
+  // 系列文件夹点开是系列主页（分集、角色卡、设定）；想看平铺的项目，主页顶部有「文件夹」返回
+  if (folder.isSeries) return openSeries(folder);
   closeMenu();
   currentFolder.value = folder.id ?? "";
   syncQuery();
@@ -364,6 +372,7 @@ onBeforeUnmount(() => {
           <article v-for="folder in folders" :key="`f-${folder.id}`" class="library-card">
             <button type="button" class="library-thumb folder" @click="openFolder(folder)">
               <FolderClosed :size="34" />
+              <span v-if="folder.isSeries" class="series-tag">系列</span>
             </button>
             <div class="library-meta">
               <div class="library-meta-text">
@@ -401,6 +410,9 @@ onBeforeUnmount(() => {
                 <div v-if="menuOpenId === `f-${folder.id}`" class="library-actions-menu" role="menu">
                   <button type="button" role="menuitem" @click="openFolder(folder)">
                     <SquareArrowOutUpRight :size="15" />打开
+                  </button>
+                  <button type="button" role="menuitem" @click="openSeries(folder)">
+                    <Clapperboard :size="15" />{{ folder.isSeries ? "系列主页" : "设为系列…" }}
                   </button>
                   <button type="button" role="menuitem" @click="startEdit(`f-${folder.id}`, folder.name ?? '')">
                     <Pencil :size="15" />重命名

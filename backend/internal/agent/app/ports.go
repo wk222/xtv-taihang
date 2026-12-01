@@ -293,6 +293,38 @@ type Documents interface {
 	Put(ctx context.Context, in PutDocumentInput) (Document, error)
 }
 
+// SeriesCharacterInput 是 series_update 里的一张角色卡。字段为空 = 不改（新角色则留空）。
+type SeriesCharacterInput struct {
+	Name       string
+	Appearance string
+	Voice      string
+	Note       string
+}
+
+// SeriesUpdate 是 series_update 对「本项目所属系列」的一次修改。指针 nil = 不改。
+type SeriesUpdate struct {
+	Name       string
+	Logline    *string
+	Bible      *string
+	Memory     *string
+	Characters []SeriesCharacterInput
+	EpisodeNo  *int
+}
+
+// SeriesUpdateResult 是修改结果。
+type SeriesUpdateResult struct {
+	SeriesName string
+	Created    bool
+	Characters int
+}
+
+// Series 是项目所属系列（连续剧）：读 = 系统提示词里的「系列设定」，写 = series_update 工具。
+// 项目不属于任何系列时 SeriesContext 返回空串。
+type Series interface {
+	SeriesContext(ctx context.Context, ws, projectID int64) string
+	UpdateSeries(ctx context.Context, ws, projectID int64, role collab.Role, in SeriesUpdate) (SeriesUpdateResult, error)
+}
+
 // ---------------------------------------------------------------- 工具
 
 // RunContext 是一次工具执行的上下文（dev/01 §5.1）。

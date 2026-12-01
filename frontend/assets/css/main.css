@@ -554,7 +554,8 @@ img.creator-dot { object-fit: cover; }
 .library-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .library-thumb.create { border-style: dashed; border-color: var(--portal-cyan-line); color: var(--portal-cyan); background: var(--portal-cyan-soft); }
 /* 文件夹卡用产品色实底，与项目封面一眼区分 */
-.library-thumb.folder { color: var(--portal-cyan); background: var(--portal-cyan-soft); }
+.library-thumb.folder { position: relative; color: var(--portal-cyan); background: var(--portal-cyan-soft); }
+.library-thumb .series-tag { position: absolute; top: 8px; left: 8px; padding: 2px 8px; border: 1px solid var(--portal-cyan-line); border-radius: 999px; color: var(--portal-cyan); background: var(--portal-bg); font-size: 11px; }
 
 .library-meta { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 8px; margin-top: 10px; }
 .library-meta-text { min-width: 0; }

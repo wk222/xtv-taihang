@@ -28,10 +28,10 @@ func planPayload(t *testing.T, c repo.Card) domain.PlanConfirmPayload {
 
 // ---------------------------------------------------------------- 装配与动作
 
-func TestPlanningTools_九个工具且动作与规格一致(t *testing.T) {
+func TestPlanningTools_十个工具且动作与规格一致(t *testing.T) {
 	ts := PlanningTools(newPtEnv().deps)
-	if len(ts) != 9 {
-		t.Fatalf("应有 9 个工具，实际 %d", len(ts))
+	if len(ts) != 10 {
+		t.Fatalf("应有 10 个工具，实际 %d", len(ts))
 	}
 	reg, err := NewRegistry(ts...)
 	if err != nil {
@@ -54,8 +54,8 @@ func TestPlanningTools_九个工具且动作与规格一致(t *testing.T) {
 		}
 	}
 	// 规划态下发的工具全部已实现。
-	if got := reg.Schemas(domain.AllowedTools(domain.StatePlanning, nil)); len(got) != 9 {
-		t.Fatalf("规划态应下发 9 个工具，实际 %d", len(got))
+	if got := reg.Schemas(domain.AllowedTools(domain.StatePlanning, nil)); len(got) != 10 {
+		t.Fatalf("规划态应下发 10 个工具，实际 %d", len(got))
 	}
 }
 

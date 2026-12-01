@@ -19,6 +19,7 @@ import (
 	billingrepo "github.com/li904338203/xtv/backend/internal/billing/repo"
 	canvasapp "github.com/li904338203/xtv/backend/internal/canvas/app"
 	canvasdomain "github.com/li904338203/xtv/backend/internal/canvas/domain"
+	canvasrepo "github.com/li904338203/xtv/backend/internal/canvas/repo"
 	catalogapp "github.com/li904338203/xtv/backend/internal/catalog/app"
 	collab "github.com/li904338203/xtv/backend/internal/collaboration/domain"
 	collabrepo "github.com/li904338203/xtv/backend/internal/collaboration/repo"
@@ -266,6 +267,29 @@ func (a AgentCanvas) Apply(ctx context.Context, in agentapp.ApplyOpsInput) (agen
 		Replayed: r.Replayed}, nil
 }
 
+// AgentSeries 把系列（连续剧，canvas 域）接成 agent 的 Series 端口。
+type AgentSeries struct{ Svc *canvasapp.Service }
+
+func (a AgentSeries) SeriesContext(ctx context.Context, ws, projectID int64) string {
+	return a.Svc.SeriesContext(ctx, ws, projectID)
+}
+
+func (a AgentSeries) UpdateSeries(ctx context.Context, ws, projectID int64, role collab.Role,
+	in agentapp.SeriesUpdate) (agentapp.SeriesUpdateResult, error) {
+	chars := make([]canvasrepo.SeriesCharacter, 0, len(in.Characters))
+	for _, c := range in.Characters {
+		chars = append(chars, canvasrepo.SeriesCharacter{Name: c.Name, Appearance: c.Appearance,
+			Voice: c.Voice, Note: c.Note})
+	}
+	res, err := a.Svc.UpdateSeriesForProject(ctx, ws, projectID, role, canvasapp.SeriesProjectUpdate{
+		Name: in.Name, Logline: in.Logline, Bible: in.Bible, Memory: in.Memory,
+		Characters: chars, EpisodeNo: in.EpisodeNo})
+	if err != nil {
+		return agentapp.SeriesUpdateResult{}, err
+	}
+	return agentapp.SeriesUpdateResult{SeriesName: res.SeriesName, Created: res.Created, Characters: res.Characters}, nil
+}
+
 // AgentDocuments 把项目文档（canvas 域，AGT-09）接成 agent 的 Documents 端口。
 type AgentDocuments struct{ Svc *canvasapp.Service }
 
@@ -341,6 +365,7 @@ func NewAgentRunner(in AgentRunnerInput) *agentapp.Runner {
 		MemberLevels: AgentMemberLevels{in.BillingSvc},
 		Events:       AgentEvents{in.Bus},
 		Documents:    AgentDocuments{in.Canvas},
+		Series:       AgentSeries{in.Canvas},
 		Canvas:       AgentCanvas{in.Canvas},
 		Tools:        in.Tools,
 		SkillRender:  AgentSkillRenderer{},

@@ -74,6 +74,8 @@ func (h *Handler) Mount(r chi.Router, requireUser func(http.Handler) http.Handle
 			r.Post("/folders", h.createFolder)
 			r.Patch("/folders/{folderId}", h.renameFolder)
 			r.Delete("/folders/{folderId}", h.deleteFolder)
+			// 系列（连续剧）：系列 = 文件夹，一集 = 文件夹里的一个项目。
+			h.mountSeries(r)
 		})
 	})
 }
@@ -516,11 +518,12 @@ type folderResp struct {
 	Name         string `json:"name"`
 	Sort         int    `json:"sort"`
 	ProjectCount int    `json:"projectCount"`
+	IsSeries     bool   `json:"isSeries"`
 	CreatedAt    string `json:"createdAt"`
 }
 
 func toFolder(f repo.Folder) folderResp {
-	return folderResp{idStr(f.ID), f.Name, f.Sort, f.ProjectCount,
+	return folderResp{idStr(f.ID), f.Name, f.Sort, f.ProjectCount, f.IsSeries,
 		f.CreatedAt.UTC().Format(time.RFC3339)}
 }
 

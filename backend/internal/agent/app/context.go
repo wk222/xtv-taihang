@@ -42,6 +42,8 @@ type ContextInput struct {
 	Skills []SkillPrompt
 	// Memory 项目记忆（/.memory.md 正文）；空 = 没有。
 	Memory string
+	// Series 项目所属系列的设定（canvas/app.SeriesContextText 的结果）；空 = 不属于任何系列，不写这一节。
+	Series string
 	// CanvasData 画布原文；只取摘要，不含 params 全文。
 	CanvasData json.RawMessage
 	// Messages 会话消息，按 seq 升序（可能只是最近的一段）。
@@ -166,6 +168,10 @@ func buildSystem(in ContextInput, summary string) string {
 	if m := strings.TrimSpace(in.Memory); m != "" {
 		b.WriteString("\n\n## 项目记忆（" + MemoryDocPath + "）\n")
 		b.WriteString(m)
+	}
+	if v := strings.TrimSpace(in.Series); v != "" {
+		b.WriteString("\n\n## 系列设定\n")
+		b.WriteString(v)
 	}
 	if v := strings.TrimSpace(in.VideoModel); v != "" {
 		b.WriteString("\n\n## 当前视频模型\n")

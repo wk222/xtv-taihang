@@ -58,11 +58,12 @@ func TestIntegration_空库迁移与回滚(t *testing.T) {
 	// 而不是某次迁移顺手删表后没人发现。新增建表的迁移时同步改这里。
 	if got := count(t, r.DB(),
 		`select count(*) from information_schema.tables
-		 where table_schema='public' and table_name<>'schema_migration'`); got != 123 {
+		 where table_schema='public' and table_name<>'schema_migration'`); got != 124 {
 		// 【太行二开】119 → 121：09001 新增 gate_record、gate_model_policy；
 		// 121 → 122：09002 新增 council_run（评审会记录）；
-		// 122 → 123：09004 新增 qc_record（出片质检与人审）。
-		t.Errorf("期望 123 张业务表，实际 %d", got)
+		// 122 → 123：09004 新增 qc_record（出片质检与人审）；
+		// 123 → 124：09005 新增 series_character（系列角色卡）。
+		t.Errorf("期望 124 张业务表，实际 %d", got)
 	}
 
 	// 版本号不写死：它随每次迁移递增，写死等于每加一条迁移就改一次测试，
