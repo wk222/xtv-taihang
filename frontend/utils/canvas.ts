@@ -679,6 +679,36 @@ export function ruleOf(rule: ConnectionTargetRule) {
 }
 
 /**
+ * 拖拽连线时的即时裁决（CANVAS_SOTA_ROADMAP 第 2 步）：在松手之前告诉用户这条线连不连得通。
+ *
+ * 只管**成对结构性**判断（自连、重复连、规则表 pairwise allowed）；
+ * 模式与数量约束（首尾帧必须恰好 2 张图之类）取决于完整输入清单，仍由落线后的服务端
+ * `/canvas/connections/validate` 把关 —— 与后端 catalog/domain/connection.go 的两层设计同构。
+ *
+ * 规则表还没加载完时**放行**（返回 null 表示「不表态」）：服务端终审就在几毫秒后，
+ * 没必要因为配置没就绪把用户挡在拖拽阶段。
+ */
+export function connectionVerdict(
+  rules: readonly ConnectionTargetRule[] | undefined,
+  edges: readonly CanvasEdge[],
+  sourceId: string,
+  targetId: string,
+  typeOf: (id: string) => string | undefined
+): { ok: boolean; reason?: string } | null {
+  if (sourceId === targetId) return { ok: false, reason: "不能把节点连到它自己" };
+  if (edges.some(edge => edge.source === sourceId && edge.target === targetId)) {
+    return { ok: false, reason: "这两个节点已经连过了" };
+  }
+  if (!rules?.length) return null;
+  const sourceType = typeOf(sourceId);
+  const targetType = typeOf(targetId);
+  if (!sourceType || !targetType) return null;
+  const hit = rules.map(ruleOf).find(rule => rule.source === sourceType && rule.target === targetType);
+  if (!hit || !hit.allowed) return { ok: false, reason: `不允许从 ${sourceType} 连到 ${targetType}` };
+  return { ok: true };
+}
+
+/**
  * 图片预设的字段归一 —— 同 `ruleOf`，**只此一处**。
  *
  * ⚠️ 老后端：`{id, group, params:{presetCode}}`；新后端：**`{code, presetGroup}`**

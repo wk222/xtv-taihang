@@ -64,6 +64,7 @@ import {
   connectedVideoMode,
   connectionRejection,
   connectionTargetOptions,
+  connectionVerdict,
   nextInputOrder,
   orderedTargetEdges,
   referenceResources,
@@ -298,6 +299,24 @@ async function validateConnection(targetType: string, mode: unknown, inputs: Arr
       inputs
     }
   });
+}
+
+/**
+ * 拖拽连线过程中的即时裁决（CANVAS_SOTA_ROADMAP 第 2 步）：松手前就用 Vue Flow 的无效态告诉用户
+ * 这条线连不连得通 —— 以前是落线后等服务端 validate 才报错，用户已经完成了一次无效操作。
+ * 只做结构性/成对判断；模式与数量约束仍由落线后的服务端终审（见 connect）。
+ */
+function isConnectionValid(connection: Connection) {
+  if (!connection.source || !connection.target) return false;
+  const verdict = connectionVerdict(
+    config.config?.connectionRules,
+    canvas.edges,
+    connection.source,
+    connection.target,
+    id => canvas.nodes.find(node => node.id === id)?.data.nodeType
+  );
+  // null = 规则表未加载，不表态放行（服务端终审兜底）
+  return verdict === null || verdict.ok;
 }
 
 async function connect(connection: Connection) {
@@ -1869,7 +1888,7 @@ onBeforeUnmount(() => {
     <main ref="stageRef" class="canvas-stage" tabindex="-1">
       <CanvasConflictBar />
       <button v-if="!sidebarOpen" class="sidebar-open" type="button" title="展开侧栏" @click="sidebarOpen = true"><PanelLeftOpen :size="17" /></button>
-      <VueFlow v-model:nodes="canvas.nodes" v-model:edges="canvas.edges" class="aitv-flow" :class="{ connecting, 'edges-hidden': edgesHidden }" :min-zoom="CANVAS_MIN_ZOOM" :max-zoom="CANVAS_MAX_ZOOM" :snap-to-grid="viewPrefs.snapToGrid" :snap-grid="CANVAS_SNAP_GRID" :default-viewport="canvas.viewport" :delete-key-code="null" :multi-selection-key-code="'Shift'" selection-on-drag pan-on-scroll :nodes-draggable="true" :nodes-connectable="true" :elements-selectable="true" @connect="connect" @connect-start="onConnectStart" @connect-end="onConnectEnd" @node-drag-start="onDragStart" @node-drag-stop="onDragStop" @viewport-change-end="onViewport" @pane-click="onPaneClick" @edge-double-click="onEdgeDoubleClick" @node-context-menu="onNodeContextMenu">
+      <VueFlow v-model:nodes="canvas.nodes" v-model:edges="canvas.edges" class="aitv-flow" :class="{ connecting, 'edges-hidden': edgesHidden }" :min-zoom="CANVAS_MIN_ZOOM" :max-zoom="CANVAS_MAX_ZOOM" :snap-to-grid="viewPrefs.snapToGrid" :snap-grid="CANVAS_SNAP_GRID" :default-viewport="canvas.viewport" :delete-key-code="null" :multi-selection-key-code="'Shift'" selection-on-drag pan-on-scroll :nodes-draggable="true" :nodes-connectable="true" :is-valid-connection="isConnectionValid" :elements-selectable="true" @connect="connect" @connect-start="onConnectStart" @connect-end="onConnectEnd" @node-drag-start="onDragStart" @node-drag-stop="onDragStop" @viewport-change-end="onViewport" @pane-click="onPaneClick" @edge-double-click="onEdgeDoubleClick" @node-context-menu="onNodeContextMenu">
         <Background variant="dots" :gap="CANVAS_GRID_SIZE" :size="1.2" :color="dotColor" />
         <template #node-aitv="nodeProps"><BaseNode v-bind="nodeProps" @select-node="selectCanvasNode" @open-script="openScriptStudio" @choose-script-source="chooseScriptSource" @script-action="handleScriptAction" @update-group="updateGroupNode" @ungroup="materializeGroup" @open-director="openDirectorStudio" @open-smartcut="openSmartcutStudio" @duplicate-node="duplicateCanvasNode" @locate-node="(id: string) => locateNodes([id])" /></template>
         <template #node-frame="nodeProps"><FrameNode v-bind="nodeProps" /></template>

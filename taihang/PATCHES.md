@@ -190,6 +190,8 @@
 | `utils/agentState.ts` | **收口轮**：删掉与 `utils/agentMessages.ts` 重复的 `AgentMessage/AgentStep/AgentCard/AgentTurn` 四个类型导出，改为 type-only import | Nuxt 自动导入重名警告（且可能解析错来源）；唯一导出点是 `agentMessages.ts` | 上游若再加重复导出，继续收编到 agentMessages |
 | `stores/agent.ts` | **收口轮**：`AgentTurnLedger` 导出同样收编；消息类型改从 `~/utils/agentMessages` import | 同上 | — |
 | `scripts/director-bundle-check.mjs` / `scripts/smartcut-bundle-check.mjs` | **收口轮**：基线路径从 `../..` 修正为脚本同目录。原来落在仓库外的 `docs/agent/*/evidence/`（docs 根本不在版本库），基线永远无法提交，CI 门禁在设计上就不可能成立——这正是它一直没进 CI 的根因。基线已记录并入库（`frontend/scripts/bundle-baseline.*.json`），CI Ubuntu 腿在 build 后跑两个检查 | 上游若改脚本注意保留仓库内基线路径 |
+| `utils/canvas.ts` | **SOTA-2**：① `newNodePosition` 旁加 `findFreeNodePosition`（行优先宽网格+碰撞扫描，收口轮落位修复）；② `ruleOf` 旁加 `connectionVerdict`（拖拽连线即时裁决：自连/重复/规则表 pairwise，模式数量约束仍归服务端终审） | 都是纯函数追加，不改既有函数行为 | 合并时注意 `connectionVerdict` 依赖 `ruleOf` 的字段归一 |
+| `components/canvas/CanvasBoard.vue` | **SOTA-2**：`isConnectionValid` + VueFlow 挂 `:is-valid-connection`——拖拽过程即时反馈，松手前就知道连不连得通（此前落线后才服务端报错）；import 加 `connectionVerdict`。**收口轮**：`addNode` 落位换 `findFreeNodePosition` | 上游若改 connect 流程注意保留 isValidConnection 绑定 |
 
 ### 3.7 桌面壳：Wails v2 → v3.1.0（M5）
 
