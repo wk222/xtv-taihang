@@ -309,6 +309,10 @@ async function validateConnection(targetType: string, mode: unknown, inputs: Arr
  * 只做结构性/成对判断；模式与数量约束仍由落线后的服务端终审（见 connect）。
  */
 function isConnectionValid(connection: Connection) {
+  // ⚠️ 只在**拖拽连线**时裁决。Vue Flow 把这个回调当成整张图的准入检查：v-model 里每条边
+  // （Agent 批建 / 打开项目载入的）进来时都会再过一遍，而那时它自己已经在 canvas.edges 里，
+  // 「重复连」判据会把它自己拒掉，整批连线静默消失（并随下一次自动保存落库，不可恢复）。
+  if (!connecting.value) return true;
   if (!connection.source || !connection.target) return false;
   const verdict = connectionVerdict(
     config.config?.connectionRules,
