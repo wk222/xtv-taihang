@@ -5,7 +5,7 @@
  * 只管显示和收点击：三个开关走 v-model，动作抛给 CanvasBoard —— 同样的动作快捷键也要用
  * （⌥⇧F / ⌘+ / ⌘- / ⌘0，见 utils/canvasShortcuts），实现只放在一处。
  */
-import { LayoutGrid, Magnet, MapPinned, Spline } from "@lucide/vue";
+import { LayoutGrid, Magnet, MapPinned, Spline, Workflow } from "@lucide/vue";
 import { CANVAS_ZOOM_PRESETS, parseZoomPercent, zoomPercent } from "~/utils/canvasView";
 
 const props = defineProps<{
@@ -15,12 +15,17 @@ const props = defineProps<{
   canTidy: boolean;
   /** 快捷键按平台显示：Mac 是 ⌘ / ⌥⇧，其余是 Ctrl / Alt+Shift。 */
   mac: boolean;
+  /** 【太行二开】级联执行中：按钮禁用并显示进度（SOTA 路线第 3 步）。 */
+  cascadeRunning?: boolean;
+  /** 级联进度文本，如 2/5；未在跑为空串。 */
+  cascadeProgress?: string;
 }>();
 const minimap = defineModel<boolean>("minimap", { required: true });
 const edgesHidden = defineModel<boolean>("edgesHidden", { required: true });
 const snapToGrid = defineModel<boolean>("snapToGrid", { required: true });
 const emit = defineEmits<{
   tidy: [];
+  cascade: [];
   zoomIn: [];
   zoomOut: [];
   fit: [];
@@ -96,6 +101,16 @@ onBeforeUnmount(unlisten);
     <button type="button" class="view-tool" :disabled="!canTidy" aria-label="整理画布" @click="emit('tidy')">
       <LayoutGrid :size="16" />
       <span class="view-tip">整理画布<kbd>{{ keys.tidy }}</kbd></span>
+    </button>
+    <button
+      type="button"
+      class="view-tool"
+      :disabled="cascadeRunning"
+      aria-label="级联重跑"
+      @click="emit('cascade')"
+    >
+      <Workflow :size="16" />
+      <span class="view-tip">{{ cascadeRunning ? `级联重跑中 ${cascadeProgress}` : "级联重跑：过期与未生成的节点按拓扑序重新生成" }}</span>
     </button>
     <button type="button" class="view-tool" :class="{ active: minimap }" :aria-pressed="minimap" aria-label="画布小地图" @click="minimap = !minimap">
       <MapPinned :size="16" />

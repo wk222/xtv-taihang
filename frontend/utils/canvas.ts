@@ -65,7 +65,7 @@ export function videoModeOptions(
   });
 }
 
-export function orderedTargetEdges(edges: CanvasEdge[], targetId: string) {
+export function orderedTargetEdges(edges: readonly CanvasEdge[], targetId: string) {
   return edges
     .filter(edge => edge.target === targetId)
     .sort((left, right) => (left.data?.order ?? 0) - (right.data?.order ?? 0));
@@ -574,7 +574,7 @@ export function generationInputReady(input: GenerationInput) {
   return ["text", "script"].includes(input.kind) && Boolean(input.text?.trim());
 }
 
-export function operationForNode(node: CanvasNode, edges: CanvasEdge[]) {
+export function operationForNode(node: CanvasNode, edges: readonly CanvasEdge[]) {
   if (node.data.nodeType === "video") {
     // 视频以选中的 mode 为准。⚠️ `image_reference` 是画布上的**模式名**，
     // 不是操作码 —— 直接发给后端会报「操作不存在」。

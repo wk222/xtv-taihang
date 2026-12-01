@@ -192,6 +192,9 @@
 | `scripts/director-bundle-check.mjs` / `scripts/smartcut-bundle-check.mjs` | **收口轮**：基线路径从 `../..` 修正为脚本同目录。原来落在仓库外的 `docs/agent/*/evidence/`（docs 根本不在版本库），基线永远无法提交，CI 门禁在设计上就不可能成立——这正是它一直没进 CI 的根因。基线已记录并入库（`frontend/scripts/bundle-baseline.*.json`），CI Ubuntu 腿在 build 后跑两个检查 | 上游若改脚本注意保留仓库内基线路径 |
 | `utils/canvas.ts` | **SOTA-2**：① `newNodePosition` 旁加 `findFreeNodePosition`（行优先宽网格+碰撞扫描，收口轮落位修复）；② `ruleOf` 旁加 `connectionVerdict`（拖拽连线即时裁决：自连/重复/规则表 pairwise，模式数量约束仍归服务端终审） | 都是纯函数追加，不改既有函数行为 | 合并时注意 `connectionVerdict` 依赖 `ruleOf` 的字段归一 |
 | `components/canvas/CanvasBoard.vue` | **SOTA-2**：`isConnectionValid` + VueFlow 挂 `:is-valid-connection`——拖拽过程即时反馈，松手前就知道连不连得通（此前落线后才服务端报错）；import 加 `connectionVerdict`。**收口轮**：`addNode` 落位换 `findFreeNodePosition` | 上游若改 connect 流程注意保留 isValidConnection 绑定 |
+| `components/canvas/ParamPanel.vue` | **SOTA-3**：`requestInputs` 换共享装配 `buildRequestInputs`（utils/generationRequest）——级联执行器与面板同源，输入构造全项目一处 | 逻辑等价搬运，无行为变化 | 上游若改输入装配，注意真正的构造处在 utils/generationRequest.ts |
+| `components/canvas/CanvasViewTools.vue` | **SOTA-3**：级联重跑按钮（Workflow 图标，整理画布旁）+ `cascade` emit + `cascadeRunning/cascadeProgress` props | 纯展示组件，动作仍抛给 CanvasBoard | 上游若改工具条注意保留 cascade emit 连线 |
+| `stores/cascade.ts`（新增）/ `utils/canvasCascade.ts`（新增）/ `utils/generationRequest.ts`（新增） | **SOTA-3** 级联执行：规划器（脏+自脏+失败者，深度序拓扑）+ 执行器（逐节点现构造请求、等终态、断点续跑语义）+ 共享输入装配 | 太行新增文件 | —— |
 
 ### 3.7 桌面壳：Wails v2 → v3.1.0（M5）
 

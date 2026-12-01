@@ -17,7 +17,8 @@ import VideoModeControl from "./VideoModeControl.vue";
 import VideoTopTools from "./VideoTopTools.vue";
 import VoicePicker from "./VoicePicker.vue";
 import type { CanvasNodeData, JsonObject } from "~/types/canvas";
-import { VIDEO_MODE_LABELS, applyImagePreset, asObject, canvasMediaRole, canvasRoleCharacters, connectionRejection, upstreamNotReadyText, isGeneratorKind, isVideoModeAvailable, normalizeLegacyParams, presetCodeOf, ruleOf, clearImagePreset, shouldSpawnPresetNode, generationInputReady, generationInputs, mergeMaterialReferences, mergeObjects, modelReconcileRules, nextInputOrder, operationForNode, orderedTargetEdges, reconcileParams, referenceResources, videoModeForInputs, videoModeOptions, insertTextAt, upstreamShotTextOf, estimateRejectionText, type CanvasRoleCharacter } from "~/utils/canvas";
+import { VIDEO_MODE_LABELS, applyImagePreset, asObject, canvasMediaRole, canvasRoleCharacters, connectionRejection, upstreamNotReadyText, isGeneratorKind, isVideoModeAvailable, normalizeLegacyParams, presetCodeOf, ruleOf, clearImagePreset, shouldSpawnPresetNode, generationInputReady, mergeMaterialReferences, mergeObjects, modelReconcileRules, nextInputOrder, operationForNode, orderedTargetEdges, reconcileParams, referenceResources, videoModeForInputs, videoModeOptions, insertTextAt, upstreamShotTextOf, estimateRejectionText, type CanvasRoleCharacter } from "~/utils/canvas";
+import { buildRequestInputs } from "~/utils/generationRequest";
 import type { MarketingPickedCharacter } from "~/utils/marketingLibrary";
 import { canvasCameraMove, type MaterialPlazaType } from "~/utils/materialPlaza";
 import { applyVoiceSelection } from "~/utils/voice";
@@ -82,27 +83,11 @@ const smartcuts = useSmartcuts();
 const uploadedReferences = computed(() => referenceResources(props.data.params.reference));
 /** 视频节点「角色库」选的角色：主图作为参考图，排在上传的参考之后。 */
 const roleCharacters = computed(() => canvasRoleCharacters(props.data.params.roleLib));
-const requestInputs = computed(() => {
-  const inputs = generationInputs(canvas.nodes, canvas.edges, props.nodeId, smartcuts.outputs.value);
-  // 上传的参考排在连线输入之后，角色排在上传之后，角标顺延；后端按 order 定角标，这里不能出现重号
-  uploadedReferences.value.forEach((reference) => {
-    inputs.push({
-      // ⚠️ 受理侧认的是 **`kind`**（老后端 `type`）与 **`sourceNodeId`**
-      //    （老后端 `nodeId`）。名字不对时服务端读到空 kind，
-      //    报「输入类型非法」——指向输入内容，而真因是字段名。
-      kind: reference.type,
-      sourceNodeId: props.nodeId,
-      order: inputs.length + 1,
-      referenceId: reference.id
-    });
-  });
-  roleCharacters.value.forEach((character) => {
-    // 同一张图已经作为上传的参考在里面了就不再占一个角标（上游会白收两张一样的图）
-    if (inputs.some(input => input.referenceId === character.mediaId)) return;
-    inputs.push({ kind: "image", sourceNodeId: props.nodeId, order: inputs.length + 1, referenceId: character.mediaId });
-  });
-  return inputs;
-});
+// 【太行二开】输入装配已提取到 buildRequestInputs（utils/generationRequest）——级联执行器
+// 在没有面板的情况下要构造同一份输入，顺序与 order 顺延规则全项目只有那一处（SOTA 路线第 3 步）
+const requestInputs = computed(() =>
+  buildRequestInputs({ id: props.nodeId, data: props.data }, canvas.nodes, canvas.edges, smartcuts.outputs.value)
+);
 const unresolvedInputs = computed(() => requestInputs.value.filter(input => !generationInputReady(input)));
 const referencesReady = computed(() => unresolvedInputs.value.length === 0);
 const referenceTypes = new Set(["text", "script", "image", "video", "audio"]);

@@ -134,6 +134,8 @@ type PendingConnectionLine = {
 type ScriptStudioAction = "storyboard" | "video";
 const canvas = useCanvasStore();
 const config = useCanvasConfigStore();
+// 【太行二开】级联执行（SOTA 路线第 3 步）：store 在模块作用域单例，按钮状态与进度直接读它
+const cascadeStore = useCascadeStore();
 // 顶栏不再单独放主题开关与保存按钮（2026-11-01 按用户要求）：主题在头像悬停面板的「模式切换」里，
 // 画布本来就自动保存（项目名旁的保存状态照常显示）。这里只读当前主题给点阵底纹配色。
 const { resolved: theme } = useTheme();
@@ -1965,7 +1967,10 @@ onBeforeUnmount(() => {
           :zoom="flowViewport.zoom"
           :can-tidy="canvas.nodes.length > 1"
           :mac="isMac"
+          :cascade-running="cascadeStore.running"
+          :cascade-progress="cascadeStore.running ? `${cascadeStore.done}/${cascadeStore.total}` : ''"
           @tidy="runViewAction('tidy')"
+          @cascade="cascadeStore.run()"
           @zoom-in="runViewAction('zoomIn')"
           @zoom-out="runViewAction('zoomOut')"
           @fit="runViewAction('fit')"
