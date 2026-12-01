@@ -9,9 +9,9 @@
  * ⚠️ 角色整表保存：提交被拒（重名、超长）时服务端保留原样，页面上的草稿不丢。
  */
 import type { components as ApiComponents } from "@xtv/api-client";
-import { ChevronLeft, Plus, Sparkles, Trash2, Video } from "@lucide/vue";
+import { ChevronLeft, Image as ImageIcon, LoaderCircle, Plus, Sparkles, Trash2, Upload, Video, X } from "@lucide/vue";
 import { ElMessage } from "element-plus";
-import { projectCoverUrl } from "~/utils/authorizedMedia";
+import { mediaThumbUrl, projectCoverUrl } from "~/utils/authorizedMedia";
 import { projectCanvasPath } from "~/utils/projectKind";
 
 definePageMeta({ layout: "platform" });
@@ -40,6 +40,15 @@ const draft = reactive({ logline: "", bible: "", memory: "" });
 const chars = ref<Character[]>([]);
 
 const { urls: coverUrls, appendAll: loadCovers } = useAuthenticatedMedia();
+const { urls: refUrls, appendAll: loadRefs } = useAuthenticatedMedia();
+const { upload } = useReferenceUpload();
+const REFS_MAX = 8;
+const fileInput = ref<HTMLInputElement>();
+const uploadTarget = ref(-1);
+const uploadingIndex = ref(-1);
+const libraryIndex = ref<number | null>(null);
+const library = ref<{ id: string }[]>([]);
+const libraryLoading = ref(false);
 
 const overviewDirty = computed(() => !!series.value
   && (draft.logline !== series.value.logline || draft.bible !== series.value.bible || draft.memory !== series.value.memory));
@@ -104,6 +113,71 @@ async function enableSeries() {
     ElMessage.error(errText(cause, "设置失败"));
   }
 }
+
+// ---------------------------------------------------------------- 角色参考图（角色 = 资产）
+
+/** 参考图：上传到本工作区媒体库，或从素材库挑；存的是媒体 ID，智能体生成时直接引用。 */
+async function pickFile(index: number) {
+  uploadTarget.value = index;
+  fileInput.value?.click();
+}
+
+async function onFiles(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const files = Array.from(input.files ?? []);
+  input.value = "";
+  const target = chars.value[uploadTarget.value];
+  if (!target || !files.length) return;
+  uploadingIndex.value = uploadTarget.value;
+  try {
+    for (const file of files) {
+      if ((target.refMediaIds ?? []).length >= REFS_MAX) {
+        ElMessage.warning(`每个角色最多 ${REFS_MAX} 张参考图`);
+        break;
+      }
+      const id = await upload(file, { mediaType: "image" });
+      addRefTo(target, id);
+    }
+  } catch (cause) {
+    ElMessage.error(errText(cause, "上传失败"));
+  } finally {
+    uploadingIndex.value = -1;
+  }
+}
+
+function addRefTo(c: Character, id: string) {
+  const list = c.refMediaIds ?? [];
+  if (list.includes(id) || list.length >= REFS_MAX) return;
+  c.refMediaIds = [...list, id];
+}
+
+function removeRef(c: Character, id: string) {
+  c.refMediaIds = (c.refMediaIds ?? []).filter(item => item !== id);
+}
+
+async function openLibrary(index: number) {
+  libraryIndex.value = index;
+  libraryLoading.value = true;
+  try {
+    const page = await api<{ items?: { id: string | number }[] }>("/media", { query: { kind: "image", limit: 40 } });
+    library.value = (page.items ?? []).map(item => ({ id: String(item.id) }));
+    void loadRefs(library.value.map(m => ({ key: m.id, url: mediaThumbUrl(m.id, 160) })));
+  } catch {
+    library.value = [];
+  } finally {
+    libraryLoading.value = false;
+  }
+}
+
+function addRef(id: string) {
+  const target = libraryIndex.value === null ? undefined : chars.value[libraryIndex.value];
+  if (target) addRefTo(target, id);
+  libraryIndex.value = null;
+}
+
+watch(chars, list => {
+  void loadRefs(list.flatMap(c => c.refMediaIds ?? []).map(id => ({ key: id, url: mediaThumbUrl(id, 160) })));
+}, { deep: true });
 
 function addChar() {
   chars.value.push({ name: "", appearance: "", voice: "", note: "", refMediaIds: [] });
@@ -244,9 +318,40 @@ onMounted(load);
               <label class="series-field"><span>音色</span><input v-model="c.voice" maxlength="200" placeholder="例：低沉沙哑"></label>
               <label class="series-field"><span>备注</span><input v-model="c.note" maxlength="500" placeholder="性格、禁忌"></label>
             </div>
-            <p v-if="c.refMediaIds?.length" class="series-hint">已关联 {{ c.refMediaIds.length }} 张参考图</p>
+            <div class="series-field">
+              <span>参考图 <em>{{ (c.refMediaIds ?? []).length }}/{{ REFS_MAX }}</em><small>生成含该角色的镜头时，智能体会自动当参考图用</small></span>
+              <div class="series-refs">
+                <div v-for="id in c.refMediaIds ?? []" :key="id" class="series-ref">
+                  <img v-if="refUrls[id]" :src="refUrls[id]" alt="角色参考图">
+                  <ImageIcon v-else :size="18" />
+                  <button type="button" class="series-ref-x" title="移除这张图" @click="removeRef(c, id)"><X :size="12" /></button>
+                </div>
+                <template v-if="(c.refMediaIds ?? []).length < REFS_MAX">
+                  <button type="button" class="series-ref add" :disabled="uploadingIndex === index" title="上传图片" @click="pickFile(index)">
+                    <LoaderCircle v-if="uploadingIndex === index" :size="16" class="spin" /><Upload v-else :size="16" /><span>上传</span>
+                  </button>
+                  <button type="button" class="series-ref add" title="从素材库选" @click="openLibrary(index)"><ImageIcon :size="16" /><span>素材库</span></button>
+                </template>
+              </div>
+            </div>
           </article>
           <button type="button" class="series-char add" @click="addChar"><Plus :size="22" />添加角色</button>
+        </div>
+        <input ref="fileInput" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden @change="onFiles">
+
+        <!-- 从素材库选图：只列图片，点一张就加到当前角色 -->
+        <div v-if="libraryIndex !== null" class="series-lib-mask" @click.self="libraryIndex = null">
+          <div class="series-lib" role="dialog" aria-label="从素材库选图">
+            <header><strong>从素材库选图</strong><button type="button" class="series-icon" title="关闭" @click="libraryIndex = null"><X :size="15" /></button></header>
+            <div v-if="libraryLoading" class="series-hint">加载中…</div>
+            <div v-else-if="!library.length" class="series-hint">素材库里还没有图片，先用「上传」。</div>
+            <div v-else class="series-lib-grid">
+              <button v-for="m in library" :key="m.id" type="button" class="series-ref" @click="addRef(m.id)">
+                <img v-if="refUrls[m.id]" :src="refUrls[m.id]" alt="素材">
+                <ImageIcon v-else :size="18" />
+              </button>
+            </div>
+          </div>
         </div>
         <div class="series-actions">
           <button type="button" class="library-command primary" :disabled="!charsDirty || saving" @click="saveChars">
@@ -306,6 +411,21 @@ onMounted(load);
 .series-char-head input { font-weight: 600; }
 .series-icon { flex: none; width: 36px; border: 1px solid var(--portal-line); border-radius: 8px; color: var(--portal-muted); background: transparent; display: grid; place-items: center; }
 .series-icon:hover { color: #e5484d; border-color: #e5484d; }
+.spin { animation: series-spin 1s linear infinite; }
+@keyframes series-spin { to { transform: rotate(360deg); } }
+.series-refs { display: flex; flex-wrap: wrap; gap: 8px; }
+.series-ref { position: relative; width: 64px; height: 64px; display: grid; place-items: center; overflow: hidden; padding: 0; border: 1px solid var(--portal-line); border-radius: 8px; color: var(--portal-muted); background: var(--portal-surface-2); cursor: default; }
+.series-ref img { width: 100%; height: 100%; object-fit: cover; }
+.series-ref.add { gap: 2px; align-content: center; border-style: dashed; font-size: 11px; cursor: pointer; }
+.series-ref.add:hover:not(:disabled) { border-color: var(--portal-cyan-line); color: var(--portal-cyan); }
+.series-ref-x { position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; display: none; place-items: center; border: 0; border-radius: 50%; color: #fff; background: rgba(0, 0, 0, .6); cursor: pointer; }
+.series-ref:hover .series-ref-x { display: grid; }
+.series-lib-mask { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(0, 0, 0, .4); }
+.series-lib { width: min(560px, 92vw); max-height: 80vh; overflow: auto; padding: 16px; border: 1px solid var(--portal-line); border-radius: 12px; background: var(--portal-elevated); }
+.series-lib header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.series-lib-grid { display: grid; grid-template-columns: repeat(auto-fill, 84px); gap: 8px; }
+.series-lib-grid .series-ref { width: 84px; height: 84px; cursor: pointer; }
+.series-lib-grid .series-ref:hover { border-color: var(--portal-cyan-line); }
 .series-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .series-epno { display: inline-flex; align-items: center; gap: 4px; color: var(--portal-muted); font-size: 12px; white-space: nowrap; }
 .series-epno input { width: 44px; padding: 4px 6px; text-align: center; }

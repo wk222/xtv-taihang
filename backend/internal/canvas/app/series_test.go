@@ -19,7 +19,7 @@ func TestSeriesContextText_角色逐字列出且提示复用(t *testing.T) {
 		EpisodeNo: &no,
 	})
 	for _, want := range []string{"《太行犬》的第 2 集", "一句话梗概：四条狗的一天", "黑狗：黑色短毛太行犬，耳尖直立",
-		"音色：低沉", "有 2 张参考图", "花狗：（还没有写固定外观）", "逐字写进每一镜", "全片无人，写实",
+		"音色：低沉", "参考图 2 张，mediaId：1、2", "referenceId", "花狗：（还没有写固定外观）", "逐字写进每一镜", "全片无人，写实",
 		"第1集 开口", "series_update"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("系列设定里应有 %q，实际：\n%s", want, got)

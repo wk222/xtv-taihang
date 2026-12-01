@@ -8,6 +8,7 @@ package integration
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 
@@ -98,6 +99,7 @@ func TestSeries_智能体建系列_合并角色_分集排序(t *testing.T) {
 func TestSeries_角色校验与整表替换(t *testing.T) {
 	r, _, next := setup(t)
 	svc := canvasapp.New(r, next)
+	svc.SetMediaLookup(fakeSeriesMedia{})
 	ctx := context.Background()
 	f, err := svc.CreateFolder(ctx, ws, collab.RoleOwner, "短剧")
 	if err != nil {
@@ -108,11 +110,20 @@ func TestSeries_角色校验与整表替换(t *testing.T) {
 	if err := svc.ReplaceSeriesCharacters(ctx, ws, f.ID, collab.RoleOwner, good); err != nil {
 		t.Fatal(err)
 	}
+	// 角色参考图是资产：被引用的图能被「删除保护」查到（计算式，当场查表）。
+	if ids, err := r.SeriesMediaReferences(ctx, 123); err != nil || len(ids) != 1 {
+		t.Fatalf("参考图 123 应被 1 个角色引用：%v %v", ids, err)
+	}
+	if ids, err := r.SeriesMediaReferences(ctx, 124); err != nil || len(ids) != 0 {
+		t.Fatalf("参考图 124 没人引用：%v %v", ids, err)
+	}
 	for name, bad := range map[string][]repo.SeriesCharacter{
-		"重名":    {{Name: "甲"}, {Name: "甲"}},
-		"没名字":   {{Name: "  "}},
-		"参考图非法": {{Name: "丙", RefMediaIDs: []string{"abc"}}},
-		"外观超长":  {{Name: "丁", Appearance: strings.Repeat("字", 501)}},
+		"重名":         {{Name: "甲"}, {Name: "甲"}},
+		"没名字":        {{Name: "  "}},
+		"参考图非法":      {{Name: "丙", RefMediaIDs: []string{"abc"}}},
+		"参考图不是本工作区的": {{Name: "丙", RefMediaIDs: []string{"900"}}},
+		"参考图不是图片":    {{Name: "丙", RefMediaIDs: []string{"901"}}},
+		"外观超长":       {{Name: "丁", Appearance: strings.Repeat("字", 501)}},
 	} {
 		if err := svc.ReplaceSeriesCharacters(ctx, ws, f.ID, collab.RoleOwner, bad); err == nil {
 			t.Errorf("%s应被拒", name)
@@ -171,4 +182,19 @@ func TestSeries_JoinSeries_领下一个集号且幂等(t *testing.T) {
 	if err := svc.JoinSeries(ctx, ws, a, f.ID, collab.RoleViewer); err == nil {
 		t.Fatal("只读角色不能加入系列")
 	}
+}
+
+// fakeSeriesMedia：123 / 124 是本工作区的图片，900 是别的工作区的图片，901 是本工作区的视频。
+type fakeSeriesMedia struct{}
+
+func (fakeSeriesMedia) LookupInWorkspace(_ context.Context, _ int64, id int64) (canvasapp.MediaInfo, error) {
+	switch id {
+	case 123, 124:
+		return canvasapp.MediaInfo{WorkspaceID: ws, Kind: "image"}, nil
+	case 900:
+		return canvasapp.MediaInfo{WorkspaceID: ws + 1, Kind: "image"}, nil
+	case 901:
+		return canvasapp.MediaInfo{WorkspaceID: ws, Kind: "video"}, nil
+	}
+	return canvasapp.MediaInfo{}, errors.New("not found")
 }

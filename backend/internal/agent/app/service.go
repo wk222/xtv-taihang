@@ -411,10 +411,10 @@ type CreateSessionInput struct {
 	// CreateProjectFolderID 非 0：新项目放进这个系列（文件夹）并领下一个集号（太行二开）。
 	CreateProjectFolderID int64
 	Title                 string
-	Text              string
-	Refs              []RefInput
-	SkillCode         string
-	Prefs             json.RawMessage
+	Text                  string
+	Refs                  []RefInput
+	SkillCode             string
+	Prefs                 json.RawMessage
 	// Scene 会话场景；空 = general（通用会话的请求体不带它，行为逐字不变）。建后不可改。
 	Scene domain.Scene
 	// Marketing 营销输入（只在 scene=marketing 时有意义；通用会话带了一律 400）。

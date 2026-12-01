@@ -342,3 +342,12 @@
 | `api/openapi.yaml`（+ 生成产物） | `AgentCreateSessionRequest.createProject.folderId` |
 | `backend/internal/agent/transport/http.go`、`agent/app/service.go`、`wiring/agent_api.go` | 解析 `folderId`；建会话之前调 `JoinSeries`（可选接口，不动端口定义，测试替身不受影响） |
 | 新增 | `components/taihang/SeriesPicker.vue`、`composables/useCurrentSeries.ts`、`pages/video/series/index.vue`、`canvas/app.Service.JoinSeries`（+ 集成测试） |
+### 8.4 角色参考图（角色即资产）
+
+| 文件 | 改了什么 |
+|---|---|
+| `backend/internal/canvas/app/series.go` | 保存角色时校验参考图：须是本工作区的图片；系列上下文写入每个角色的 mediaId 和「用 `{kind:"reference",referenceId}` 引用」的规则 |
+| `backend/internal/canvas/repo/series.go` | `SeriesMediaReferences`：按 mediaId 反查哪些角色在用 |
+| `backend/desktop/adapters.go` | 向媒体删除保护 / GC 注册「系列角色」引用检查器（被角色用着的图删不掉） |
+| `frontend/pages/video/series/[folderId].vue` | 角色卡「参考图 n/8」：上传、从素材库选、移除 |
+| 新增 `taihang/scripts/agent_run_page.js` | 在桌面页里驱动真实智能体跑一集（遇闸门即停，不批准） |

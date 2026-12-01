@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -119,11 +120,35 @@ func (s *Service) ReplaceSeriesCharacters(ctx context.Context, ws, folderID int6
 			if !isDecimalID(id) {
 				return httpx.Errf(errcode.InvalidArgument, c.Name+"的参考图 ID 非法")
 			}
+			if err := s.checkSeriesImage(ctx, ws, c.Name, id); err != nil {
+				return err
+			}
 		}
 		out = append(out, c)
 	}
 	err := s.repo.ReplaceCharacters(ctx, ws, folderID, s.nextID, out)
 	return wrapRepo(err)
+}
+
+// checkSeriesImage 校验角色参考图：必须是本工作区的图片。
+// ⚠️ 不区分「不存在」与「不是你的」（同输入解析，CD-23）；查询端口没接时拒绝而不是放行 ——
+// 放行等于把别人的文件当成已授权资产写进提示词。
+func (s *Service) checkSeriesImage(ctx context.Context, ws int64, who, id string) error {
+	if s.mediaLookup == nil {
+		return httpx.Errf(errcode.Internal, "媒体查询未接入，无法校验角色参考图")
+	}
+	mid, err := strconv.ParseInt(id, 10, 64)
+	if err != nil {
+		return httpx.Errf(errcode.InvalidArgument, who+"的参考图 ID 非法")
+	}
+	info, err := s.mediaLookup.LookupInWorkspace(ctx, ws, mid)
+	if err != nil || info.WorkspaceID != ws {
+		return httpx.Errf(errcode.InvalidArgument, who+"的参考图不存在")
+	}
+	if info.Kind != "image" {
+		return httpx.Errf(errcode.InvalidArgument, who+"的参考图必须是图片")
+	}
+	return nil
 }
 
 // SetEpisodeNo 设置 / 清除一个项目的集号。
@@ -326,7 +351,9 @@ func SeriesContextText(ps repo.ProjectSeries) string {
 				b.WriteString("；备注：" + c.Note)
 			}
 			if n := len(c.RefMediaIDs); n > 0 {
-				fmt.Fprintf(&b, "；有 %d 张参考图", n)
+				// 参考图 mediaId 直接给模型：generate 的 inputs 里写 {kind:"reference",referenceId} 就能用，
+				// 不用也不该让用户再去上传一遍。
+				fmt.Fprintf(&b, "；参考图 %d 张，mediaId：%s", n, strings.Join(c.RefMediaIDs, "、"))
 			}
 		}
 	}
@@ -339,6 +366,14 @@ func SeriesContextText(ps repo.ProjectSeries) string {
 			b.WriteString(string(r[:seriesBibleInContext]) + "\n……（圣经过长，后面省略）")
 		} else {
 			b.WriteString(t)
+		}
+	}
+	for _, c := range ps.Characters {
+		if len(c.RefMediaIDs) > 0 {
+			b.WriteString("\n- 角色参考图规则：某一镜里出现了有参考图的角色，这一镜的 generate 就要把该角色的参考图作为输入" +
+				"（inputs 里 {kind:\"reference\", referenceId:\"<mediaId>\", order:N}，mediaId 见上面角色卡），" +
+				"生成方式用带参考图的（图生视频 / 参考生视频），不要退回纯文字；同一镜里多个角色就放多张。参考图是用户已经上传好的，不要让用户再传。")
+			break
 		}
 	}
 	b.WriteString("\n要改系列设定（记忆、圣经、梗概、角色卡）用 series_update；它改的是整个系列，不只是这一集。")

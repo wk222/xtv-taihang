@@ -64,6 +64,8 @@ func registerMediaRefs(m *mediaapp.Service, pool *pgxpool.Pool, nextID func() in
 	add(mediaapp.UsageMarketingProduct, marketingrepo.New(pool).ProductMediaReferences)
 	add(mediaapp.UsageMarketingCharacter, marketingrepo.New(pool).CharacterMediaReferences)
 	add(mediaapp.UsageDirectorScene, canvasrepo.New(pool).DirectorMediaReferences)
+	// 【太行二开】系列角色的参考图：角色是资产，图被角色引用着就删不掉、收不走。Kind 直接写成人话文案。
+	add("系列角色", canvasrepo.New(pool).SeriesMediaReferences)
 }
 
 type mediaRefChecker struct {

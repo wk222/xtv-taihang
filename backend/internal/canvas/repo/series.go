@@ -264,3 +264,26 @@ func (r *Repo) ListSeriesCharacters(ctx context.Context, ws, folderID int64) ([]
 
 // IDString 把 int64 ID 转成对外的字符串。
 func IDString(id int64) string { return strconv.FormatInt(id, 10) }
+
+// SeriesMediaReferences 返回把该媒体当角色参考图的系列角色 ID（媒体删除保护 / 回收器用，计算式：当场查表）。
+// ⚠️ 不按工作区过滤：删除保护要看全库（见 media/app/references.go）。
+func (r *Repo) SeriesMediaReferences(ctx context.Context, mediaID int64) ([]int64, error) {
+	ref, err := json.Marshal([]string{strconv.FormatInt(mediaID, 10)})
+	if err != nil {
+		return nil, err
+	}
+	rows, err := r.pool.Query(ctx, `select id from series_character where ref_media_ids @> $1::jsonb order by id`, string(ref))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		out = append(out, id)
+	}
+	return out, rows.Err()
+}
