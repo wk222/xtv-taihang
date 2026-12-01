@@ -1,3 +1,5 @@
+import { computed } from "vue";
+import { computeDirtyNodeIds } from "~/utils/canvasDirty";
 import type { components } from '~/types/legacy';
 import type {
   CanvasDocument,
@@ -1069,6 +1071,12 @@ export const useCanvasStore = defineStore("canvas", () => {
   function updateParams(id: string, params: JsonObject) {
     const node = nodes.value.find(item => item.id === id);
     if (!node) return;
+    // 内容真变了才戳「参数编辑时间」（脏标记传播的锚点之一）：
+    // 挂载补默认值、切模型对齐这类同值重写不该弄脏下游；改动来自用户还是 Agent 都戳 ——
+    // 下游关心的是输入变没变，不关心谁改的。
+    if (JSON.stringify(node.data.params) !== JSON.stringify(params)) {
+      node.data.paramsEditedAt = Date.now();
+    }
     node.data.params = params;
     scheduleSave();
   }
@@ -1100,6 +1108,12 @@ export const useCanvasStore = defineStore("canvas", () => {
   function reload() {
     return load(projectId.value);
   }
+
+  /**
+   * 脏节点集合（CANVAS_SOTA_ROADMAP 第 1 步）：任一祖先在最后生成之后重生成/改过参数的节点。
+   * 派生态现场算，不进文档；BaseNode 的「上游已更新」徽标读它。纯逻辑见 utils/canvasDirty.ts。
+   */
+  const dirtyNodeIds = computed(() => computeDirtyNodeIds(nodes.value, edges.value));
 
   return {
     projectId,
@@ -1150,6 +1164,7 @@ export const useCanvasStore = defineStore("canvas", () => {
     updateParams,
     fitNodeWidth,
     updateModelOverrides,
+    dirtyNodeIds,
     updateGeneration
   };
 });

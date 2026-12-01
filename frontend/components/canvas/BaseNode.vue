@@ -87,6 +87,7 @@ const CouncilNodeChip = defineAsyncComponent(() => import("../taihang/CouncilNod
 const CouncilFailedReason = defineAsyncComponent(() => import("../taihang/CouncilFailedReason.vue"));
 /** 【太行二开】已出片视频节点的产后质检角标（缺口 A，按需加载不进画布首屏包）。 */
 const QcNodeChip = defineAsyncComponent(() => import("../taihang/QcNodeChip.vue"));
+const DirtyNodeChip = defineAsyncComponent(() => import("./DirtyNodeChip.vue"));
 const SmartcutSourceBadge = defineAsyncComponent(() => import("./SmartcutSourceBadge.vue"));
 /**
  * 图片工具条的四个编辑器（docs/agent/imagetools IMGD-21，IMG-N-06）：**只能异步引入** —— 画布页首屏包体只剩约 5 KB 余量，
@@ -122,6 +123,8 @@ const icon = computed(() => icons[props.data.nodeType as keyof typeof icons] ?? 
 const generation = computed(() => props.data.generation);
 /** 【太行二开】评审会节点（文本节点 + 评审会模型）：节点上出评审角标，失败时写出评审记录里的真实原因。 */
 const councilNode = computed(() => props.data.nodeType === "text" && councilIsCouncilModel(props.data.params.model));
+/** 脏标记传播：任一上游祖先在最后生成之后重生成/改过参数 → 显示「上游已更新」徽标。 */
+const isDirty = computed(() => canvas.dirtyNodeIds.has(props.id));
 
 /** 【太行二开】未出图但已写入参数/提示词的节点：显示紧凑摘要卡，替代空白的「尝试：…」占位。 */
 const paramSummary = computed(() => {
@@ -830,6 +833,7 @@ const suggestionIcons: Record<string, Component> = {
       <component :is="GateNodeOverlay" v-if="generation?.status === 'awaiting_approval'" :generation-id="generation.id" />
       <component :is="CouncilNodeChip" v-if="councilNode && generation?.id" :generation-id="generation.id" :status="generation.status" />
       <component :is="QcNodeChip" v-if="data.nodeType === 'video' && generation?.status === 'success' && generation.id" :generation-id="generation.id" />
+      <component :is="DirtyNodeChip" v-if="isDirty" />
       <div v-if="generation?.status === 'failed'" class="node-status-overlay failed"><strong>{{ generation.errorCode === 'cancelled' ? '已取消' : '生成失败' }}</strong><small>{{ generation.error }}</small><component :is="CouncilFailedReason" v-if="councilNode && generation.id" :generation-id="generation.id" /><button v-if="generation.id" type="button" title="重试生成" @click.stop="generationStore.retry(id, generation.id)"><RefreshCw :size="13" />重试</button></div>
       <DirectorSourceBadge
         v-if="publishedNode"

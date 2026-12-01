@@ -242,7 +242,8 @@ export const useGenerationStore = defineStore("generation", () => {
       status: cancelled ? "failed" : response.status,
       ...(cancelled ? { errorCode: "cancelled" } : {}),
       progress: response.progress,
-      error: response.errorMessage ?? response.error ?? (cancelled ? "已取消" : undefined)
+      error: response.errorMessage ?? response.error ?? (cancelled ? "已取消" : undefined),
+      updatedAt: response.updatedAt
     });
     // ⚠️ 节点不在当前画布上（换了项目，上一个项目的任务刚好落定）就不存盘：保存不判断有没有改动，
     //    存一次版本号就进一位，在别人也开着这个项目时害他下一次保存 409。

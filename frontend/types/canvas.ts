@@ -21,6 +21,11 @@ export type GenerationView = {
   previewUrl?: string;
   errorCode?: string;
   error?: string;
+  /**
+   * 服务端给的最后一次状态更新时间（ISO）。脏标记传播的锚点（utils/canvasDirty.ts）：
+   * 只有 status === "success" 时它才是「产出落成时间」。随画布文档持久化，刷新后不丢。
+   */
+  updatedAt?: string;
 };
 
 /**
@@ -54,6 +59,8 @@ export type CanvasNodeData = {
   params: JsonObject;
   modelOverrides?: JsonObject;
   generation?: GenerationView;
+  /** 参数内容最后一次变化时间（ms epoch，前端戳）：脏标记传播用。内容没变只换 key 顺序不戳。 */
+  paramsEditedAt?: number;
   agent?: AgentMeta;
   /** MCP 来源（MCPT-09）；与 `agent` 可能同时存在，解析见 `nodeOrigin`。 */
   origin?: OriginMeta;
@@ -92,6 +99,8 @@ export type StoredCanvasNode = {
   size?: { w: number; h: number };
   params?: JsonObject;
   result?: GenerationView;
+  /** 参数内容最后变化时间（ms epoch）：脏标记传播的锚点之一，显式建模不走 unknown 往返。 */
+  paramsEditedAt?: number;
   agent?: AgentMeta;
   origin?: OriginMeta;
   /** 未知字段：存储形状是开放的，前端不认识的键也要原样带回。 */

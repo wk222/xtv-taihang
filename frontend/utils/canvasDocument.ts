@@ -19,7 +19,7 @@ import type {
 } from "~/types/canvas";
 
 /** 存储节点上前端认识的键；其余一律进 `data.stored`。 */
-const NODE_KEYS = new Set(["id", "type", "title", "position", "size", "params", "result", "agent", "origin"]);
+const NODE_KEYS = new Set(["id", "type", "title", "position", "size", "params", "paramsEditedAt", "result", "agent", "origin"]);
 /**
  * 画框（`type:"frame"`，AGT-11）多认一个 `members`。只对画框认：普通节点上的同名键是未知字段，原样往返。
  * ⚠️ 画框与组节点（group，带执行与计费语义）严格区分，不复用 group。
@@ -110,6 +110,7 @@ export function storedToCanvasNode(node: StoredCanvasNode, options: NodeHydrateO
       nodeType: node.type,
       title: node.title ?? `${node.type} 节点 ${options.index + 1}`,
       params: options.params,
+      ...(typeof node.paramsEditedAt === "number" ? { paramsEditedAt: node.paramsEditedAt } : {}),
       generation: node.result,
       ...source,
       ...(stored ? { stored } : {})
@@ -167,6 +168,7 @@ export function canvasNodeToStored(node: CanvasNode, size: { w: number; h: numbe
       ? { ...cloneValue(data.generation), previewUrl: undefined, outputText: undefined }
       : undefined
   };
+  if (data.paramsEditedAt) stored.paramsEditedAt = data.paramsEditedAt;
   if (data.agent) stored.agent = cloneValue(data.agent);
   if (data.origin) stored.origin = cloneValue(data.origin);
   return stored;
