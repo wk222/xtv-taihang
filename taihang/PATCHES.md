@@ -330,3 +330,15 @@
 | `frontend/pages/video/projects.vue`、`assets/css/main.css` | 系列文件夹角标、点击进系列主页、菜单「系列主页 / 设为系列…」 |
 
 > 预算：此处新增的上游源文件补丁（canvas repo/transport、agent 6 处、wiring 2 处、projects.vue、main.css）按「用户明确要求的新功能」单列，不计入 §1 的 35 个。
+### 8.3 主界面入口（同日补）
+
+用户反馈「主界面没体现出来」后补：侧栏「系列」、创造页的系列选择条、创造时自动归入系列并编集号。
+
+| 文件 | 改了什么 |
+|---|---|
+| `frontend/components/AppSidebar.vue` | 侧栏加「系列」项；系列页下「画布创造」不再一起高亮 |
+| `frontend/pages/create.vue` | 挂 `SeriesPicker`；「空白画布」选了系列时也归入系列 |
+| `frontend/components/agent/composer/AgentModeComposer.vue`、`utils/quickGenerate.ts` | 创造页发送带 `createProject.folderId` |
+| `api/openapi.yaml`（+ 生成产物） | `AgentCreateSessionRequest.createProject.folderId` |
+| `backend/internal/agent/transport/http.go`、`agent/app/service.go`、`wiring/agent_api.go` | 解析 `folderId`；建会话之前调 `JoinSeries`（可选接口，不动端口定义，测试替身不受影响） |
+| 新增 | `components/taihang/SeriesPicker.vue`、`composables/useCurrentSeries.ts`、`pages/video/series/index.vue`、`canvas/app.Service.JoinSeries`（+ 集成测试） |

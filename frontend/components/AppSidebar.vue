@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   Blocks,
+  Clapperboard,
   FilePenLine,
   FolderHeart,
   Megaphone,
@@ -50,6 +51,8 @@ function active(path: string, code?: string) {
   // 画布是视频域的沉浸式子页面，停在那里时 AI 视频菜单要保持激活。
   // /canvas/ 是迁移前的旧地址，重定向生效前的一瞬间也要认。
   // /video 下的所有子页（画布、全部项目）都保持 AI 视频菜单激活
+  // 【太行二开】系列页在 /video/series 下，但有自己的菜单项，不让「画布创造」一起亮
+  if (code === "video" && (route.path === "/video/series" || route.path.startsWith("/video/series/"))) return false;
   if (code === "video" && (route.path.startsWith("/video/") || route.path.startsWith("/canvas/"))) {
     return true;
   }
@@ -124,6 +127,16 @@ watch(() => route.fullPath, closeMobile);
       >
         <Megaphone :size="18" :stroke-width="ICON_STROKE" />
         <span>营销 Agent</span>
+      </NuxtLink>
+
+      <!-- 【太行二开】系列（连续剧）：角色卡、设定与分集；写死在这里，不进产品清单 -->
+      <NuxtLink
+        to="/video/series"
+        :class="['product-link', 'product-series', { active: route.path === '/video/series' || route.path.startsWith('/video/series/') }]"
+        title="系列"
+      >
+        <Clapperboard :size="18" :stroke-width="ICON_STROKE" />
+        <span>系列</span>
       </NuxtLink>
 
       <!-- 「创造」顶替了原「工作台」的首位（2026-10-20）；分组之间用细线分开（产品 / 内容），读屏仍能读到分组名 -->

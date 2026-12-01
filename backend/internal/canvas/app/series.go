@@ -137,6 +137,38 @@ func (s *Service) SetEpisodeNo(ctx context.Context, ws, projectID int64, role co
 	return wrapRepo(s.repo.SetEpisodeNo(ctx, ws, projectID, no))
 }
 
+// JoinSeries 把项目放进系列（文件夹），并给它下一个集号（现有最大集号 + 1）。
+// 创造页「在系列里创作」用：项目与会话一起建，智能体第一轮就要读得到系列设定，所以在建会话之前完成。
+// 项目已经有集号时保留不动（幂等重放不会让集号跳号）。
+func (s *Service) JoinSeries(ctx context.Context, ws, projectID, folderID int64, role collab.Role) error {
+	if err := requireRole(role, collab.ActionEdit); err != nil {
+		return err
+	}
+	view, err := s.repo.GetSeries(ctx, ws, folderID)
+	if err != nil {
+		return wrapRepo(err)
+	}
+	if err := s.repo.MoveProjectToFolder(ctx, ws, projectID, folderID); err != nil {
+		return wrapRepo(err)
+	}
+	next := 1
+	for _, e := range view.Episodes {
+		if e.ID == projectID {
+			if e.EpisodeNo != nil {
+				return nil
+			}
+			continue
+		}
+		if e.EpisodeNo != nil && *e.EpisodeNo >= next {
+			next = *e.EpisodeNo + 1
+		}
+	}
+	if next > seriesEpisodeMax {
+		return nil
+	}
+	return wrapRepo(s.repo.SetEpisodeNo(ctx, ws, projectID, &next))
+}
+
 // SeriesProjectUpdate 是智能体（series_update 工具）对「本项目所属系列」的一次修改。
 // 字符串指针与 EpisodeNo：nil = 不改；Characters 按名字合并（见 UpdateSeriesForProject）。
 type SeriesProjectUpdate struct {

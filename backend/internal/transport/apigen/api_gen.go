@@ -6353,7 +6353,9 @@ type AgentCardStatus string
 // AgentCreateSessionRequest defines model for AgentCreateSessionRequest.
 type AgentCreateSessionRequest struct {
 	CreateProject *struct {
-		Name *string `json:"name,omitempty"`
+		// FolderId 太行二开：把新项目放进这个系列（文件夹）并领下一个集号；建会话之前完成，第一轮就读得到系列设定
+		FolderId *string `json:"folderId,omitempty"`
+		Name     *string `json:"name,omitempty"`
 	} `json:"createProject,omitempty"`
 
 	// Marketing 建营销会话的营销输入（只在 scene=marketing 时可带）

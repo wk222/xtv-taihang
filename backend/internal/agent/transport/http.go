@@ -380,6 +380,8 @@ type createReq struct {
 	ProjectID     string `json:"projectId"`
 	CreateProject *struct {
 		Name string `json:"name"`
+		// FolderID：放进这个系列（文件夹）并领下一个集号（太行二开，十进制字符串）。
+		FolderID string `json:"folderId"`
 	} `json:"createProject"`
 	Title   string `json:"title"`
 	Message struct {
@@ -479,6 +481,14 @@ func parseCreate(w http.ResponseWriter, r *http.Request) (app.CreateSessionInput
 	if req.CreateProject != nil {
 		name := req.CreateProject.Name
 		in.CreateProjectName = &name
+		if req.CreateProject.FolderID != "" {
+			fid, err := strconv.ParseInt(req.CreateProject.FolderID, 10, 64)
+			if err != nil || fid <= 0 {
+				httpx.Fail(w, r, httpx.Errf(errcode.InvalidArgument, "createProject.folderId 非法"))
+				return app.CreateSessionInput{}, false
+			}
+			in.CreateProjectFolderID = fid
+		}
 	} else if req.ProjectID != "" {
 		id, err := strconv.ParseInt(req.ProjectID, 10, 64)
 		if err != nil || id <= 0 {

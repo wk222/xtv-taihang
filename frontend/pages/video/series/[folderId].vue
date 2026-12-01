@@ -9,7 +9,7 @@
  * ⚠️ 角色整表保存：提交被拒（重名、超长）时服务端保留原样，页面上的草稿不丢。
  */
 import type { components as ApiComponents } from "@xtv/api-client";
-import { ChevronLeft, Plus, Trash2, Video } from "@lucide/vue";
+import { ChevronLeft, Plus, Sparkles, Trash2, Video } from "@lucide/vue";
 import { ElMessage } from "element-plus";
 import { projectCoverUrl } from "~/utils/authorizedMedia";
 import { projectCanvasPath } from "~/utils/projectKind";
@@ -28,6 +28,7 @@ const go = navigateTo;
 const route = useRoute();
 const folderId = computed(() => String(route.params.folderId ?? ""));
 const api = useApi();
+const { select } = useCurrentSeries();
 
 const series = ref<Series | null>(null);
 const loadError = ref("");
@@ -134,6 +135,13 @@ async function createEpisode() {
   }
 }
 
+/** 把这个系列设为创造页的当前系列，去那里用对话创作新的一集（项目自动放进系列并编集号）。 */
+function createWithAgent() {
+  if (!series.value) return;
+  select({ id: series.value.folderId, name: series.value.name });
+  void go("/create");
+}
+
 async function setEpisodeNo(id: string, raw: string) {
   const text = raw.trim();
   const no = text === "" ? null : Number(text);
@@ -156,13 +164,16 @@ onMounted(load);
   <main class="portal-page series-page">
     <header class="library-head">
       <div class="library-crumb">
-        <NuxtLink :to="`/video/projects?folder=${folderId}`" class="crumb-back"><ChevronLeft :size="15" />文件夹</NuxtLink>
+        <NuxtLink to="/video/series" class="crumb-back"><ChevronLeft :size="15" />系列</NuxtLink>
         <span class="crumb-divider" />
-        <h1>系列 / <strong>{{ series?.name ?? "…" }}</strong></h1>
+        <h1><strong>{{ series?.name ?? "…" }}</strong></h1>
       </div>
       <div class="library-tools">
+        <button v-if="series?.isSeries" type="button" class="library-command" title="去创造页，用对话创作新的一集" @click="createWithAgent">
+          <Sparkles :size="15" />对话创作第 {{ nextEpisodeNo }} 集
+        </button>
         <button v-if="series?.isSeries" type="button" class="library-command" :disabled="creating" @click="createEpisode">
-          <Plus :size="15" />新建第 {{ nextEpisodeNo }} 集
+          <Plus :size="15" />空白画布
         </button>
       </div>
     </header>

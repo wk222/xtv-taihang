@@ -39,6 +39,11 @@ func (a AgentAPIProjects) EnsureProject(ctx context.Context, ws, userID int64, r
 	return p.ID, err
 }
 
+// JoinSeries 把新项目放进系列并领下一个集号（太行二开；agent/app 里以可选接口使用）。
+func (a AgentAPIProjects) JoinSeries(ctx context.Context, ws, projectID, folderID int64, role collab.Role) error {
+	return a.Svc.JoinSeries(ctx, ws, projectID, folderID, role)
+}
+
 func (a AgentAPIProjects) ProjectNodes(ctx context.Context, ws, projectID int64) (
 	map[string]agentapp.ProjectNode, error) {
 	nodes, err := a.Svc.AgentProject(ctx, ws, projectID)

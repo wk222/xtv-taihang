@@ -527,10 +527,13 @@ function onEditorFocus() {
 
 // ---------------------------------------------------------------- 发送 / 停止
 
+/** 【太行二开】创造页选的系列：新项目放进它并领下一个集号。 */
+const { current: currentSeries } = useCurrentSeries();
+
 /** 创造页这次发送意图的幂等键：连点、网络重试只建一个项目；内容一变就是新的意图（见下面的 watch）。 */
 let createKey = "";
 watch(() => JSON.stringify([text.value, skill.value?.code, refs.value.map(item => `${item.kind}:${item.id}`),
-  doneAttachments.value.map(item => item.referenceId), draftPrefs.value]), () => {
+  doneAttachments.value.map(item => item.referenceId), draftPrefs.value, currentSeries.value?.id]), () => {
   createKey = "";
 });
 
@@ -545,6 +548,7 @@ async function submitCreate(outgoing: ReturnType<typeof serializeRefs>) {
       text: text.value,
       refs: outgoing,
       ...(skill.value ? { skillCode: skill.value.code } : {}),
+      ...(currentSeries.value ? { folderId: currentSeries.value.id } : {}),
       prefs: prefsForSend()
     });
     const result = await agent.createSession(body as AgentCreateSessionRequest, createKey);

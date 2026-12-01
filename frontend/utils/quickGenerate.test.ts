@@ -164,6 +164,11 @@ describe("Agent 模式发送体（buildAgentSessionRequest）", () => {
     expect(body).not.toHaveProperty("prefs");
   });
 
+  it("选了系列才带 createProject.folderId（太行二开）", () => {
+    expect(buildAgentSessionRequest({ text: "x", refs: [], folderId: "77" }).createProject).toEqual({ name: "x", folderId: "77" });
+    expect(buildAgentSessionRequest({ text: "x", refs: [] }).createProject).toEqual({ name: "x" });
+  });
+
   it("跳画布带上会话", () => {
     expect(agentCanvasPath("12", "34")).toBe("/video/canvas/12?session=34");
   });

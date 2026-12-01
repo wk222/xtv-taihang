@@ -11237,6 +11237,8 @@ export interface components {
             projectId?: string;
             createProject?: {
                 name?: string;
+                /** @description 太行二开：把新项目放进这个系列（文件夹）并领下一个集号；建会话之前完成，第一轮就读得到系列设定 */
+                folderId?: string;
             };
             /** @description 缺省取首条消息前 20 字（营销会话正文为空时取商品名称） */
             title?: string;

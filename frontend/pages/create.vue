@@ -12,6 +12,7 @@
 import type { components } from "@xtv/api-client";
 import { Image as ImageIcon, LayoutGrid, LoaderCircle, Music, Sparkles, Video, Zap } from "@lucide/vue";
 import AgentComposer from "~/components/agent/composer/AgentComposer.vue";
+import SeriesPicker from "~/components/taihang/SeriesPicker.vue";
 import type { QuickMode } from "~/utils/quickGenerate";
 import { loginPath } from "~/utils/safeRedirect";
 import { quickSkillEntries } from "~/utils/skillEntries";
@@ -20,6 +21,8 @@ definePageMeta({ layout: "platform" });
 
 type Project = components["schemas"]["Project"];
 type AgentSkill = components["schemas"]["AgentSkill"];
+type ApiSeries = components["schemas"]["Series"];
+const { current: currentSeries } = useCurrentSeries();
 
 /** 「创意助手」插入的技能（画布通用技能）；目录里没有就不带技能，由 Agent 自行判断。 */
 const ASSISTANT_SKILL = "canvas_basics";
@@ -71,7 +74,15 @@ async function openBlankCanvas() {
   creating.value = true;
   createError.value = "";
   try {
-    const project = await useApi()<Project>("/projects", { method: "POST", body: { name: "未命名" } });
+    const api = useApi();
+    const project = await api<Project>("/projects", { method: "POST", body: { name: "未命名" } });
+    // 【太行二开】选了系列：放进去并领下一个集号（与 Agent 创作同一个规则）
+    if (project.id && currentSeries.value) {
+      const view = await api<ApiSeries>(`/series/${currentSeries.value.id}`);
+      const no = Math.max(0, ...view.episodes.map(e => e.episodeNo ?? 0)) + 1;
+      await api(`/projects/${project.id}`, { method: "PATCH", body: { folderId: currentSeries.value.id } });
+      await api(`/projects/${project.id}/episode`, { method: "PUT", body: { episodeNo: no } });
+    }
     if (project.id) await navigateTo(`/video/canvas/${project.id}`);
   } catch (cause) {
     createError.value = (cause as { message?: string })?.message || "新建失败，请稍后重试";
@@ -87,6 +98,9 @@ async function openBlankCanvas() {
       <h1>和 AI 一起创作</h1>
       <p>说出你的想法，从这里开始一次创作</p>
     </header>
+
+    <!-- 【太行二开】系列选择：新作品放进系列、自动编集号、智能体读系列设定 -->
+    <SeriesPicker />
 
     <!-- 输入框：Agent 模式（默认，AGT-43）+ 直接生成（AGT-42） -->
     <AgentComposer ref="composer" context="create" />

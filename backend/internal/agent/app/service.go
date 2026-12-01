@@ -408,7 +408,9 @@ type CreateSessionInput struct {
 	// ProjectID 与 CreateProjectName 二选一：后者非 nil 表示顺带建一个新项目（创造页）。
 	ProjectID         int64
 	CreateProjectName *string
-	Title             string
+	// CreateProjectFolderID 非 0：新项目放进这个系列（文件夹）并领下一个集号（太行二开）。
+	CreateProjectFolderID int64
+	Title                 string
 	Text              string
 	Refs              []RefInput
 	SkillCode         string
@@ -501,6 +503,18 @@ func (s *Service) CreateSession(ctx context.Context, a SessionActor, in CreateSe
 			*in.CreateProjectName, in.IdempotencyKey, origin)
 		if err != nil {
 			return SessionWrite{}, err
+		}
+		// 【太行二开】在系列里创作：项目放进系列并领下一个集号，必须赶在第一轮读系列设定之前。
+		if in.CreateProjectFolderID > 0 {
+			joiner, ok := s.p.Projects.(interface {
+				JoinSeries(ctx context.Context, ws, projectID, folderID int64, role collab.Role) error
+			})
+			if !ok {
+				return SessionWrite{}, httpx.Errf(errcode.Internal, "系列端口未接入")
+			}
+			if err := joiner.JoinSeries(ctx, a.WorkspaceID, projectID, in.CreateProjectFolderID, a.Role); err != nil {
+				return SessionWrite{}, err
+			}
 		}
 	} else if projectID <= 0 {
 		return SessionWrite{}, httpx.Errf(errcode.InvalidArgument, "请指定 projectId 或 createProject")

@@ -209,7 +209,8 @@ export type AgentSessionRef = { kind: "node" | "media" | "asset"; id: string };
 
 /** `POST /agent/sessions`（顺带建项目）的请求体。 */
 export type AgentCreateRequest = {
-  createProject: { name: string };
+  /** `folderId`（太行二开）：放进这个系列并领下一个集号。 */
+  createProject: { name: string; folderId?: string };
   message: { text: string; refs: AgentSessionRef[] };
   skillCode?: string;
   prefs?: Record<string, unknown>;
@@ -226,10 +227,12 @@ export function buildAgentSessionRequest(input: {
   refs: readonly AgentSessionRef[];
   skillCode?: string;
   prefs?: Record<string, unknown>;
+  /** 太行二开：当前系列（文件夹）id。 */
+  folderId?: string;
 }): AgentCreateRequest {
   const text = input.text.trim();
   return {
-    createProject: { name: agentProjectName(text) },
+    createProject: { name: agentProjectName(text), ...(input.folderId ? { folderId: input.folderId } : {}) },
     message: { text, refs: input.refs.map(ref => ({ kind: ref.kind, id: ref.id })) },
     ...(input.skillCode ? { skillCode: input.skillCode } : {}),
     ...(input.prefs && Object.keys(input.prefs).length ? { prefs: input.prefs } : {})

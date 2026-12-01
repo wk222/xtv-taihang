@@ -135,3 +135,40 @@ func TestSeries_角色校验与整表替换(t *testing.T) {
 		t.Error("文件夹删除后系列应不存在")
 	}
 }
+
+func TestSeries_JoinSeries_领下一个集号且幂等(t *testing.T) {
+	r, _, next := setup(t)
+	svc := canvasapp.New(r, next)
+	ctx := context.Background()
+	owner := collab.RoleOwner
+
+	a := mustInsert(t, r, next, ws, "甲")
+	b := mustInsert(t, r, next, ws, "乙")
+	f, err := svc.CreateFolder(ctx, ws, owner, "连续剧")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := svc.JoinSeries(ctx, ws, a, f.ID, owner); err != nil {
+		t.Fatal(err)
+	}
+	if err := svc.JoinSeries(ctx, ws, a, f.ID, owner); err != nil { // 幂等重放不跳号
+		t.Fatal(err)
+	}
+	if err := svc.JoinSeries(ctx, ws, b, f.ID, owner); err != nil {
+		t.Fatal(err)
+	}
+	s, err := svc.GetSeries(ctx, ws, f.ID, owner)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(s.Episodes) != 2 || s.Episodes[0].EpisodeNo == nil || *s.Episodes[0].EpisodeNo != 1 ||
+		s.Episodes[1].EpisodeNo == nil || *s.Episodes[1].EpisodeNo != 2 {
+		t.Fatalf("集号应为 1、2：%+v", s.Episodes)
+	}
+	if err := svc.JoinSeries(ctx, ws, a, 999999, owner); err == nil {
+		t.Fatal("不存在的系列应报错")
+	}
+	if err := svc.JoinSeries(ctx, ws, a, f.ID, collab.RoleViewer); err == nil {
+		t.Fatal("只读角色不能加入系列")
+	}
+}
