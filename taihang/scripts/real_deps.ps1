@@ -13,7 +13,7 @@ param(
   [int]$MusePort = 18610, [int]$SecretaryPort = 18090, [int]$AgentGoPort = 8787,
   [string]$MuseLauncher = 'D:\AI短剧\.cache\start_muse2api.py',
   [string]$SecretaryDir = 'D:\云电脑穿透\secretary-api',
-  [string]$AgentGoExe = 'C:\Users\wgk\Documents\GitHub\agentgo\bin\agentgo.exe',
+  [string]$AgentGoExe = $(if ($env:AGENTGO_EXE) { $env:AGENTGO_EXE } else { 'agentgo.exe' }),
   [string]$AgentGoData = 'F:\xtv_fast\agentgo_data',
   [string]$AgentGoModel = 'qwen/qwen3.7-max'
 )
