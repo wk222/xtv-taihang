@@ -33,7 +33,8 @@ func (a AgentNodeGenerations) LatestByNode(ctx context.Context, ws, projectID in
 	out := make(map[string]agentapp.NodeGeneration, len(rows))
 	for _, r := range rows {
 		out[r.NodeID] = agentapp.NodeGeneration{GenerationID: r.GenerationID, Status: r.Status,
-			ErrorCode: r.ErrorCode, OutputMediaID: r.OutputMediaID, OutputType: r.OutputType}
+			ErrorCode: r.ErrorCode, OutputMediaID: r.OutputMediaID, OutputType: r.OutputType,
+			OutputText: r.OutputText}
 	}
 	return out, nil
 }

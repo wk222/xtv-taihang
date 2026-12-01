@@ -54,6 +54,13 @@ func TestLatestByNode_含失败与运行中且每节点一条(t *testing.T) {
 	if _, err := pool.Exec(ctx, `update generation set status='running' where id=$1`, run3); err != nil {
 		t.Fatal(err)
 	}
+	// node-4：文本产物（评审会定稿）没有媒体对象，正文要带出来，agent 靠它读定稿。
+	ok4 := acc("node-4", "d1", "2026-01-04T00:00:00Z")
+	finish(t, pool, ok4, gendomain.StatusSuccess, "2026-01-04T00:01:00Z")
+	if _, err := pool.Exec(ctx, `insert into generation_output (id, generation_id, idx, output_type, text_content)
+		values ($1,$2,0,'text','评审定稿：大黄蜂回头')`, ok4*10, ok4); err != nil {
+		t.Fatal(err)
+	}
 	// 别的工作区同项目号的任务不能漏进来（CD-04）。
 	foreign := acc("node-1", "z1", "2026-01-09T00:00:00Z")
 	if _, err := pool.Exec(ctx, `update generation set workspace_id=$2 where id=$1`, foreign, ws+1); err != nil {
@@ -71,8 +78,11 @@ func TestLatestByNode_含失败与运行中且每节点一条(t *testing.T) {
 		}
 		by[n.NodeID] = n
 	}
-	if len(by) != 3 {
-		t.Fatalf("应有 3 个节点，实际 %d: %+v", len(by), rows)
+	if len(by) != 4 {
+		t.Fatalf("应有 4 个节点，实际 %d: %+v", len(by), rows)
+	}
+	if n := by["node-4"]; n.OutputType != "text" || n.OutputText != "评审定稿：大黄蜂回头" || n.OutputMediaID != 0 {
+		t.Fatalf("node-4 应带出文本正文: %+v", n)
 	}
 	if n := by["node-1"]; n.GenerationID != fail1 || n.Status != "failed" || n.ErrorCode != "provider_rejected" {
 		t.Fatalf("node-1 应取最近一次（失败）: %+v", n)

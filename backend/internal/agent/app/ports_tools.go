@@ -20,6 +20,8 @@ type NodeGeneration struct {
 	ErrorCode     string
 	OutputMediaID int64
 	OutputType    string
+	// OutputText 是文本产物的内容（评审会定稿等）；非文本产物为空。
+	OutputText string
 }
 
 // NodeGenerations 按节点取最近一次生成（generation/repo.LatestByNode）。

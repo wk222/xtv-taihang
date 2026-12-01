@@ -351,3 +351,11 @@
 | `backend/desktop/adapters.go` | 向媒体删除保护 / GC 注册「系列角色」引用检查器（被角色用着的图删不掉） |
 | `frontend/pages/video/series/[folderId].vue` | 角色卡「参考图 n/8」：上传、从素材库选、移除 |
 | 新增 `taihang/scripts/agent_run_page.js` | 在桌面页里驱动真实智能体跑一集（遇闸门即停，不批准） |
+### 8.5 read_canvas 带出文本产物正文
+
+| 文件 | 改了什么 |
+|---|---|
+| `backend/internal/generation/repo/node_latest.go` | `LatestByNode` 多查 `text_content` |
+| `backend/internal/agent/app/ports_tools.go`、`wiring/agent_tools.go` | `NodeGeneration.OutputText` 贯通 |
+| `backend/internal/agent/tools/read_canvas.go` | 输出 `generation.output.text` / `textTruncated`，描述里告知模型 |
+| 测试 | `planning_test.go`（带出正文与截断）、`node_latest_integration_test.go`（真库） |

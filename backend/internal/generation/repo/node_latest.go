@@ -12,6 +12,8 @@ type NodeLatest struct {
 	ErrorCode     string
 	OutputMediaID int64
 	OutputType    string
+	// OutputText 是第一个产物为文本时的内容（评审会定稿）；agent 的 read_canvas 靠它读到定稿。
+	OutputText string
 }
 
 // LatestByNode 取项目内每个节点最近一次任务（**任意状态**）与它的第一个产物。
@@ -26,7 +28,7 @@ type NodeLatest struct {
 func (r *Repo) LatestByNode(ctx context.Context, workspaceID, projectID int64) ([]NodeLatest, error) {
 	rows, err := r.pool.Query(ctx, `
 		select l.node_id, l.id, l.status, l.error_code,
-		       coalesce(o.media_object_id, 0), coalesce(o.output_type, '')
+		       coalesce(o.media_object_id, 0), coalesce(o.output_type, ''), coalesce(o.text_content, '')
 		from (
 			select distinct on (g.node_id) g.node_id, g.id, g.status, coalesce(g.error_code, '') as error_code
 			from generation g
@@ -34,7 +36,7 @@ func (r *Repo) LatestByNode(ctx context.Context, workspaceID, projectID int64) (
 			order by g.node_id, g.created_at desc, g.id desc
 		) l
 		left join lateral (
-			select go.media_object_id, go.output_type from generation_output go
+			select go.media_object_id, go.output_type, go.text_content from generation_output go
 			where go.generation_id = l.id order by go.idx limit 1
 		) o on true
 		order by l.node_id`, workspaceID, projectID)
@@ -46,7 +48,7 @@ func (r *Repo) LatestByNode(ctx context.Context, workspaceID, projectID int64) (
 	for rows.Next() {
 		var n NodeLatest
 		if err := rows.Scan(&n.NodeID, &n.GenerationID, &n.Status, &n.ErrorCode,
-			&n.OutputMediaID, &n.OutputType); err != nil {
+			&n.OutputMediaID, &n.OutputType, &n.OutputText); err != nil {
 			return nil, err
 		}
 		out = append(out, n)

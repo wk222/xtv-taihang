@@ -459,6 +459,32 @@ func TestReadCanvas_不含params全文(t *testing.T) {
 	}
 }
 
+// 评审会定稿是文本产物：read_canvas 必须把正文带出来，否则智能体拿不到「定稿原文」，只能停下来问用户。
+func TestReadCanvas_带出文本产物正文(t *testing.T) {
+	e := newPtEnv()
+	e.canvas.data = bigCanvas(2, "初稿")
+	long := strings.Repeat("长", maxOutputTextRunes+10)
+	e.deps.Generations = ptGens{
+		"n0": {GenerationID: 1, Status: "success", OutputType: "text", OutputText: "评审定稿：大黄蜂回头"},
+		"n1": {GenerationID: 2, Status: "success", OutputType: "text", OutputText: long},
+	}
+	res, err := run(t, e.tool(domain.ToolReadCanvas), ptRC(domain.StatePlanning), `{}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(res.Content), "评审定稿：大黄蜂回头") || !strings.Contains(string(res.Content), `"textTruncated":true`) {
+		t.Fatalf("应带出正文并标注长文本被截断: %s", res.Content)
+	}
+	// 指定 nodeIds 时放宽上限，长文本不再截断。
+	res, err = run(t, e.tool(domain.ToolReadCanvas), ptRC(domain.StatePlanning), `{"nodeIds":["n1"]}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(res.Content), `"textTruncated"`) {
+		t.Fatalf("精确读取不应截断 1510 字: %s", res.Content)
+	}
+}
+
 func TestReadCanvas_结果超长截断(t *testing.T) {
 	e := newPtEnv()
 	e.canvas.data = bigCanvas(400, "x")

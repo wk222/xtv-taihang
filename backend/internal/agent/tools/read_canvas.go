@@ -34,6 +34,7 @@ func (ReadCanvas) Action() collab.Action { return collab.ActionView }
 
 func (ReadCanvas) Description() string {
 	return "读取当前画布：节点 ID / 类型 / 标题 / 状态 / 是否由你创建、每个节点最近一次生成的状态与第一个产出，以及连线。" +
+		"文本节点的生成产出（如评审会定稿）直接在 generation.output.text 里；过长时 textTruncated=true，传 nodeIds 读更长的全文。" +
 		"默认不含节点参数全文；需要某几个节点的完整参数时传 nodeIds。"
 }
 
@@ -50,7 +51,17 @@ type readCanvasArgs struct {
 type rcOutput struct {
 	MediaID string `json:"mediaId,omitempty"`
 	Type    string `json:"type,omitempty"`
+	// Text 是文本产物的内容（评审会定稿）。智能体要拿它原文提交视频，读不到就只能停下来问用户。
+	Text string `json:"text,omitempty"`
+	// TextTruncated 为 true 表示 Text 被截断；要全文就带 nodeIds 再读。
+	TextTruncated bool `json:"textTruncated,omitempty"`
 }
+
+// 文本产物回给模型的字数上限：不带 nodeIds 时给短一点（画布上可能有很多文本节点），带 nodeIds 时放宽。
+const (
+	maxOutputTextRunes     = 1500
+	maxOutputTextRunesPick = 6000
+)
 
 type rcGeneration struct {
 	ID        string    `json:"id"`
@@ -124,6 +135,16 @@ func (t ReadCanvas) Run(ctx context.Context, rc RunContext, args json.RawMessage
 				rg.Output = &rcOutput{Type: g.OutputType}
 				if g.OutputMediaID != 0 {
 					rg.Output.MediaID = fmt.Sprint(g.OutputMediaID)
+				}
+				if g.OutputText != "" {
+					limit := maxOutputTextRunes
+					if len(want) > 0 {
+						limit = maxOutputTextRunesPick
+					}
+					rg.Output.Text = g.OutputText
+					if head, cut := ptCutRunes(g.OutputText, limit); cut {
+						rg.Output.Text, rg.Output.TextTruncated = head, true
+					}
 				}
 			}
 			node.Generation = rg
