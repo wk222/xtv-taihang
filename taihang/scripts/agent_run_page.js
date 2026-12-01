@@ -44,7 +44,8 @@
       answered++; last = ""; await sleep(1500); continue;
     }
     if (st === "waiting_task") {
-      const pend = (await api("GET", "/gate/pending")).json.items ?? [];
+      // 只算本项目的待批准任务；全工作区的会把别的集的旧任务算进来，误判为“已到闸门”
+      const pend = ((await api("GET", "/gate/pending")).json.items ?? []).filter(x => String(x.projectId) === String(projectId));
       if (pend.length) { endReason = `智能体在等批准：闸门里有 ${pend.length} 条待批准任务（不批准）`; break; }
     }
     if (["idle", "awaiting_input", "awaiting_approval", "failed", "cancelled"].includes(st)) { endReason = `会话进入 ${st}`; break; }
