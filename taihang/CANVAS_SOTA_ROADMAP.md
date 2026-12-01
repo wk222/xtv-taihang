@@ -61,3 +61,30 @@
 - 前端落位行优先宽网格 + 碰撞扫描（`findFreeNodePosition`，commit c2624cd）；
 - 后端 `AutoPlaceBatch` 无边兜底同款修复（commit 984b419）；
 - 全局整理画布上游已有（`canvasTidy`，⌥⇧F）。
+
+---
+
+## 实施纪要（1~3 步落地后的真实地形，2026-03 追加）
+
+**与设计假设不同的发现**：
+
+1. **连接校验服务端早已存在**——`/canvas/connections/validate` 落线终审、`/canvas/config`
+   已下发 `connectionRules` 全表、菜单式连线已按规则过滤。第 2 步的真正缺口只是自由拖拽
+   无即时反馈，最终交付为 `connectionVerdict`（utils/canvas.ts）+ Vue Flow `isValidConnection`。
+   schema 自描述**不需要新建**——后端 catalog/domain/connection.go 的 Rule/RuleSet 就是，
+   第 5 步自定义节点直接扩展这张表即可。
+2. **脏语义有两种**——徽标语义只看祖先（「上游已更新」不说自己），执行语义要含自脏
+   （自己被编辑的节点产出也不新鲜）。`computeDirtyNodeIds` 管前者，`planCascadeRuns`
+   内部补 `selfStale` 管后者，不要合并。
+3. **断点续跑没花一分钱**——它从「只跑不新鲜节点」的增量语义里自然长出：失败后重点
+   级联，已完成节点自动跳过。n8n 的 resume 在这里是免费推论。
+4. **请求构造必须现做**——级联执行器在轮到每个节点那一刻才构造请求（输入里嵌着上游
+   产出引用）。输入装配已统一在 `utils/generationRequest.ts` 的 `buildRequestInputs`，
+   第 4/5 步要构造请求时用它，不要抄面板。
+
+**第 4 步（QC reject 自动重跑边）开工提示**：闸门类比已在 cascade.ts 里验证过一条路径
+——`awaiting_approval` 作为暂停信号让级联停链、批准/修复后重点即续跑。reject 重跑边
+可以先复用 `useCascadeStore` 的单节点段，不必新写执行循环。
+
+**已知未做**：逐节点生成进度在画布上的可视化（目前只有按钮 done/total）；级联取消键；
+`awaiting_approval` 节点的批准后续跑自动化（目前是手动重点）。
